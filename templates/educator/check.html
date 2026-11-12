@@ -9,7 +9,7 @@
     {% if group %}<p class="sub">{{ group }} · {% if check %}<span class="pill pill-approved">Odoslaná</span>{% else %}<span class="pill pill-neutral">Otvorená</span>{% endif %}</p>{% endif %}
   </div>
   {% if groups|length > 1 %}
-    <form method="get" style="min-width:13rem">
+    <form method="get" class="head-control">
       <label class="visually-hidden" for="check-group">Skupina</label>
       <select id="check-group" name="group" onchange="this.form.submit()">
         {% for g in groups %}<option value="{{ g.pk }}" {% if g.pk == group.pk %}selected{% endif %}>{{ g }}</option>{% endfor %}

@@ -27,7 +27,13 @@ def open_as(browser: Browser, username: str, viewport: dict) -> Page:
 
 
 def shot(page: Page, name: str) -> None:
-    page.screenshot(path=OUT / f"{name}.png", full_page=True)
+    """Screenshot celej stránky. Okno sa natiahne na výšku obsahu, aby pevné prvky
+    (spodná lišta, bočné menu) boli na snímke tam, kde ich vidí používateľ."""
+    size = page.viewport_size or DESKTOP
+    height = page.evaluate("document.documentElement.scrollHeight")
+    page.set_viewport_size({"width": size["width"], "height": max(height, size["height"])})
+    page.screenshot(path=OUT / f"{name}.png")
+    page.set_viewport_size(size)
     print("screenshot", name)
 
 
