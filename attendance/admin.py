@@ -25,8 +25,8 @@ class AttendanceEntryInline(admin.TabularInline):
     model = AttendanceEntry
     extra = 0
     can_delete = False
-    readonly_fields = ["student_name", "result", "pass_until", "reason"]
-    fields = readonly_fields
+    readonly_fields = ("student_name", "result", "pass_until", "reason")
+    fields = ("student_name", "result", "pass_until", "reason")
 
     def has_add_permission(self, request, obj=None):
         return False

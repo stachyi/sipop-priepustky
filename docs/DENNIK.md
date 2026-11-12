@@ -26,3 +26,12 @@ Sem sa zapisuje, čo sa urobilo, prečo a aké boli alternatívy. Slúži ako po
 - **Jazyk:** aplikácia je jednojazyčná. Texty UI sú priamo po slovensky, `LANGUAGE_CODE="sk"` dáva slovenské preklady vstavaných textov Djanga (gettext). Obaľovať každý text do `gettext` by bolo zbytočné, keď druhý jazyk nie je v rozsahu.
 - **HTMX** je stiahnutý ako statický súbor (`static/js/htmx.min.js`), nie cez CDN – funguje aj offline a v PWA.
 - **Odchod domov** (`HomeDeparture`) sa neschvaľuje; vrátnik ho vidí v zozname a tlačidlom Odišiel nastaví stav `home`. Vychovávateľ/zborovňa môže stav `home` nastaviť priamo.
+
+### Kostra (kroky 0.4–0.6)
+- **Čo pribudlo:** 6 aplikácií, všetky modely z `docs/datovy-model.md`, admin, `seed_demo`, 26 testov.
+- **Kroky 0.4 a 0.5 spojené:** `StatusEvent` odkazuje na `Pass` a `HomeDeparture`, takže migrácie dávalo zmysel vytvoriť naraz.
+- **Integritné pravidlá v databáze:** `CheckConstraint` „do > od" (priepustka, suplovanie, neprítomnosť), `UniqueConstraint` jedna večerná kontrola na skupinu a deň. Chyba v kóde tak nemôže uložiť nezmysel.
+- **História je v admine len na čítanie** (`StatusEvent`, `AuditLog`) – ani admin ich nemôže prepísať, čo chráni pravidlo „stav len cez event".
+- **`seed_demo`** odmietne bežať pri `DEBUG=False` (bez `--force`), aby sa demo heslá nedostali na ostrý server.
+- **Nová knižnica `django-stubs`** (len vývoj): bez nej pyright hlásil 16 falošných chýb (nerozumie poliam modelov). Nie je potrebná za behu aplikácie. Alternatíva – vypnúť kontroly v pyright – by znížila jeho užitočnosť.
+- **Konzola Windows** zobrazuje diakritiku z `manage.py` zle (kódová stránka); dáta v DB sú v poriadku. Riešenie: `$env:PYTHONUTF8=1` (v README).

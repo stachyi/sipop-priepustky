@@ -41,7 +41,7 @@
   - Test `tests/test_models.py`: `student.current_status == "in_dorm"` bez eventov; po `change_status(student, "home", by=user, source="educator")` je `"home"`.
   - Produkuje: `attendance.services.change_status(student, status, *, by, source, reason="", pass_obj=None, home_departure=None, acting_educator=None) -> StatusEvent`, `Student.current_status` (property), `core.audit.log_action(actor, action, target, *, acting_educator=None, details=None) -> AuditLog`.
 - [x] **0.5** Zvyšné modely (Pass, HomeDeparture, Coverage, Absence, PreferredSubstitute, AttendanceCheck, AttendanceEntry, Event, Notification, PushSubscription), registrácia v admine, migrácie. Test: `makemigrations --check` bez zmien, admin stránky vracajú 200 pre superusera.
-- [ ] **0.6** Príkaz `seed_demo`: 3 skupiny, 20 žiakov, 4 vychovávatelia (jeden bez skupiny), vrátnik, zborovňa, admin, ukážkové priepustky. Idempotentný. Test: dvakrát spustený → rovnaké počty.
+- [x] **0.6** Príkaz `seed_demo`: 3 skupiny, 20 žiakov, 4 vychovávatelia (jeden bez skupiny), vrátnik, zborovňa, admin, ukážkové priepustky. Idempotentný. Test: dvakrát spustený → rovnaké počty.
 
 ## FÁZA 1 – Jadro
 

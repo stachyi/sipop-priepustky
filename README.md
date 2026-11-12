@@ -17,7 +17,7 @@ python -m venv "$env:LOCALAPPDATA\sipop-venv"
 pip install -r requirements.txt
 ```
 
-Aktivácia v každom novom termináli:
+Aktivácia v každom novom termináli (PYTHONUTF8 zapne správnu diakritiku vo výpisoch):
 
 ```powershell
 & "$env:LOCALAPPDATA\sipop-venv\Scripts\Activate.ps1"

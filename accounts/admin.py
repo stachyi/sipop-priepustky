@@ -8,7 +8,7 @@ from .models import Absence, Coverage, Group, PreferredSubstitute, Room, Student
 class UserAdmin(BaseUserAdmin):
     list_display = ["username", "last_name", "first_name", "role", "is_active"]
     list_filter = ["role", "is_active"]
-    fieldsets = (*BaseUserAdmin.fieldsets, ("SIPOP", {"fields": ["role"]}))
+    fieldsets = (*(BaseUserAdmin.fieldsets or ()), ("SIPOP", {"fields": ["role"]}))
     add_fieldsets = (*BaseUserAdmin.add_fieldsets, ("SIPOP", {"fields": ["role"]}))
 
 
