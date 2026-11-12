@@ -7,3 +7,11 @@ def pass_requested(pass_obj) -> None:
 
 def pass_decided(pass_obj) -> None:
     """Schválená/zamietnutá priepustka → žiak."""
+
+
+def coverage_assigned(coverage) -> None:
+    """Pridelený zástup -> zástup aj vychovávateľ skupiny."""
+
+
+def event_created(event) -> None:
+    """Nová kolektívka/akcia -> žiaci skupín."""

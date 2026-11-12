@@ -1,6 +1,46 @@
 {% extends "educator/base_educator.html" %}
-{% block title %}{{ title|default:"Viac" }} – SIPOP{% endblock %}
+{% block title %}Viac – SIPOP{% endblock %}
 {% block content %}
-<h1>{{ title|default:"Viac" }}</h1>
-<p class="empty">Táto časť sa pripravuje.</p>
+<h1>Suplovanie</h1>
+<div class="actions">
+  <a class="btn" href="{% url 'educator:coverage_new' %}">Zvoliť zástup</a>
+  <a class="btn secondary" href="{% url 'educator:absence_new' %}">Nahlásiť neprítomnosť</a>
+  <a class="btn secondary" href="{% url 'educator:preferred' %}">Preferovaní zástupovia</a>
+</div>
+
+<h2>Suplujem</h2>
+<ul class="list panel">
+  {% for c in i_cover %}
+    <li><span><strong>{{ c.group }}</strong> <span class="small muted">za {{ c.group.educator }}</span></span>
+      <span class="small num">{{ c.valid_from|date:"j. n. H:i" }} – {{ c.valid_to|date:"j. n. H:i" }}</span></li>
+  {% empty %}
+    <li class="empty">Momentálne nesupluješ žiadnu skupinu.</li>
+  {% endfor %}
+</ul>
+
+<h2>Za mňa supluje</h2>
+<ul class="list panel">
+  {% for c in covering_me %}
+    <li><span><strong>{{ c.grantee }}</strong> <span class="small muted">{{ c.group }}, {{ c.get_source_display|lower }}</span></span>
+      <span class="small num">{{ c.valid_from|date:"j. n. H:i" }} – {{ c.valid_to|date:"j. n. H:i" }}</span></li>
+  {% empty %}
+    <li class="empty">Nikto za teba nesupluje.</li>
+  {% endfor %}
+</ul>
+
+<h2>Moje neprítomnosti</h2>
+<ul class="list panel">
+  {% for a in absences %}
+    <li><span class="num">{{ a.start|date:"j. n. H:i" }} – {{ a.end|date:"j. n. H:i" }}</span><span class="small muted">{{ a.note }}</span></li>
+  {% empty %}
+    <li class="empty">Žiadna naplánovaná neprítomnosť.</li>
+  {% endfor %}
+</ul>
+
+<h2>Preferovaní zástupovia</h2>
+<ol class="panel">
+  {% for p in preferred %}<li>{{ p.substitute }}</li>{% empty %}<li class="empty">Nenastavené – systém vyberie najmenej vyťaženého.</li>{% endfor %}
+</ol>
+
+{% block events_link %}{% endblock %}
 {% endblock %}

@@ -2,13 +2,17 @@ from datetime import date
 
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.exceptions import ValidationError
 from django.db.models import Q
 from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
-from accounts.models import Student, User
+from accounts.forms import ReassignForm, StaffroomAbsenceForm
+from accounts.models import Absence, Coverage, Student, User
+from accounts.services import create_absence, reassign_coverage
 from attendance.services import daily_summary, students_with_status
 from passes.models import HomeDeparture, Pass
 
@@ -29,12 +33,6 @@ ROLE_HOME = {
 @login_required
 def home(request):
     return redirect(ROLE_HOME.get(request.user.role, "login"))
-
-
-@role_required(User.Role.EDUCATOR, User.Role.STAFFROOM, User.Role.ADMIN)
-def educator_more(request):
-    """Mobilné menu „Viac" (suplovanie, kolektívky) – doplní sa vo fáze 3."""
-    return render(request, "educator/more.html")
 
 
 # ---------- zborovňa ----------
@@ -138,3 +136,67 @@ def staffroom_export_pdf(request):
     response = HttpResponse(exports.export_day_pdf(day), content_type="application/pdf")
     response["Content-Disposition"] = f'attachment; filename="sipop-{day.isoformat()}.pdf"'
     return response
+
+
+# ---------- zborovňa: neprítomnosť a suplovanie ----------
+
+
+@staffroom.staffroom_required
+def staffroom_absence_new(request):
+    """Zborovňa zadá, že vychovávateľ chýba – spustí automatické pridelenie zástupu."""
+    form = StaffroomAbsenceForm(request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        d = form.cleaned_data
+        try:
+            _, coverages = create_absence(
+                d["educator"], d["start"], d["end"], by=request.user, note=d["note"],
+                acting_educator=request.acting_educator,
+            )  # fmt: skip
+        except ValidationError as exc:
+            form.add_error(None, exc.messages[0])
+        else:
+            assigned = ", ".join(f"{c.group}: {c.grantee}" for c in coverages) or "nikto"
+            messages.success(request, f"Neprítomnosť zapísaná. Pridelený zástup: {assigned}.")
+            return redirect("staffroom:coverages")
+    return render(
+        request,
+        "educator/form.html",
+        {
+            "form": form,
+            "title": "Vychovávateľ chýba",
+            "help": "Skupinám bez zástupu systém pridelí zástup automaticky.",
+            "base_template": "staffroom/base_staffroom.html",
+            "back_url": reverse("staffroom:coverages"),
+        },
+    )
+
+
+@staffroom.staffroom_required
+def staffroom_coverages(request):
+    """Aktuálne a plánované suplovania; zborovňa môže zmeniť pridelený zástup."""
+    if request.method == "POST":
+        coverage = get_object_or_404(Coverage, pk=request.POST.get("coverage") or 0)
+        form = ReassignForm(request.POST)
+        if form.is_valid():
+            try:
+                reassign_coverage(
+                    coverage, form.cleaned_data["grantee"], by=request.user,
+                    acting_educator=request.acting_educator,
+                )  # fmt: skip
+                messages.success(request, f"Zástup zmenený: {coverage}.")
+            except ValidationError as exc:
+                messages.error(request, exc.messages[0])
+        return redirect("staffroom:coverages")
+
+    now = timezone.now()
+    coverages = (
+        Coverage.objects.filter(valid_to__gt=now)
+        .select_related("group", "group__educator", "grantee")
+        .order_by("valid_from")
+    )
+    absences = Absence.objects.filter(end__gt=now).select_related("educator").order_by("start")
+    return render(
+        request,
+        "staffroom/coverages.html",
+        {"coverages": coverages, "absences": absences, "reassign_form": ReassignForm()},
+    )

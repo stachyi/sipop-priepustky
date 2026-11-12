@@ -1,0 +1,50 @@
+{% extends "staffroom/base_staffroom.html" %}
+{% block title %}Suplovanie – zborovňa SIPOP{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Suplovanie</h1>
+  <a class="btn" href="{% url 'staffroom:absence_new' %}">Vychovávateľ chýba</a>
+</div>
+
+<h2>Aktuálne a plánované zástupy</h2>
+<div class="table-wrap">
+  <table class="grid">
+    <thead><tr><th>Skupina</th><th>Vlastný vychovávateľ</th><th>Zástup</th><th>Obdobie</th><th>Spôsob</th><th>Zmeniť zástup</th></tr></thead>
+    <tbody>
+      {% for c in coverages %}
+        <tr>
+          <td><strong>{{ c.group }}</strong></td>
+          <td>{{ c.group.educator }}</td>
+          <td><strong>{{ c.grantee }}</strong></td>
+          <td class="num small">{{ c.valid_from|date:"j. n. H:i" }} – {{ c.valid_to|date:"j. n. H:i" }}</td>
+          <td class="small">{{ c.get_source_display }}</td>
+          <td>
+            <form method="post" class="actions">
+              {% csrf_token %}
+              <input type="hidden" name="coverage" value="{{ c.pk }}">
+              <label class="visually-hidden" for="g{{ c.pk }}">Nový zástup pre {{ c.group }}</label>
+              <select id="g{{ c.pk }}" name="grantee" required>
+                {% for value, label in reassign_form.fields.grantee.choices %}
+                  {% if value %}<option value="{{ value }}" {% if value.value == c.grantee_id %}selected{% endif %}>{{ label }}</option>{% endif %}
+                {% endfor %}
+              </select>
+              <button class="btn secondary" type="submit">Zmeniť</button>
+            </form>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="empty">Žiadne suplovanie.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>Neprítomnosti</h2>
+<ul class="list panel">
+  {% for a in absences %}
+    <li><span><strong>{{ a.educator }}</strong> <span class="small muted">{{ a.note }}</span></span><span class="num small">{{ a.start|date:"j. n. H:i" }} – {{ a.end|date:"j. n. H:i" }}</span></li>
+  {% empty %}
+    <li class="empty">Nikto nechýba.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

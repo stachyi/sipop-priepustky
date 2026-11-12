@@ -6,7 +6,7 @@
   {% with name=request.resolver_match.url_name %}
   <a href="{% url 'staffroom:summary' %}" {% if name == 'summary' %}aria-current="page"{% endif %}>Súhrn dňa</a>
   <a href="{% url 'staffroom:students' %}" {% if name == 'students' or name == 'change_status' %}aria-current="page"{% endif %}>Zmena stavu žiaka</a>
-  {% block extra_nav %}{% endblock %}
+  <a href="{% url 'staffroom:coverages' %}" {% if name == 'coverages' or name == 'absence_new' %}aria-current="page"{% endif %}>Suplovanie</a>
   {% endwith %}
   <form method="post" action="{% url 'staffroom:lock' %}">
     {% csrf_token %}

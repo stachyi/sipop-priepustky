@@ -2,6 +2,7 @@
 
 from django.urls import path
 
+from accounts import views as accounts_views
 from attendance import views as attendance_views
 from passes import views as passes_views
 
@@ -21,7 +22,10 @@ educator_patterns = (
     [
         path("", attendance_views.overview, name="overview"),
         path("vecerna-kontrola/", attendance_views.evening_check, name="check"),
-        path("viac/", views.educator_more, name="more"),
+        path("viac/", accounts_views.more, name="more"),
+        path("viac/zastup/", accounts_views.coverage_new, name="coverage_new"),
+        path("viac/nepritomnost/", accounts_views.absence_new, name="absence_new"),
+        path("viac/preferovani/", accounts_views.preferred, name="preferred"),
         path("priepustka/<int:pk>/schvalit/", passes_views.approve, name="approve"),
         path("priepustka/<int:pk>/zamietnut/", passes_views.reject, name="reject"),
         path("ziak/<int:pk>/priepustka/", passes_views.create_pass_for, name="create_pass"),
@@ -48,6 +52,8 @@ staffroom_patterns = (
         path("ziak/<int:pk>/stav/", views.staffroom_change_status, name="change_status"),
         path("export.xlsx", views.staffroom_export_xlsx, name="export_xlsx"),
         path("export.pdf", views.staffroom_export_pdf, name="export_pdf"),
+        path("suplovanie/", views.staffroom_coverages, name="coverages"),
+        path("suplovanie/nepritomnost/", views.staffroom_absence_new, name="absence_new"),
     ],
     "staffroom",
 )
