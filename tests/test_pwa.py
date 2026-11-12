@@ -1,0 +1,37 @@
+import json
+
+import pytest
+
+pytestmark = pytest.mark.django_db
+
+
+def test_manifest(client):
+    response = client.get("/manifest.webmanifest")
+    assert response.status_code == 200
+    assert response["Content-Type"] == "application/manifest+json"
+    data = json.loads(response.content)
+    assert data["name"] == "SIPOP Priepustky"
+    assert data["start_url"] == "/"
+    assert data["display"] == "standalone"
+    sizes = {icon["sizes"] for icon in data["icons"]}
+    assert {"192x192", "512x512"} <= sizes
+
+
+def test_service_worker(client):
+    response = client.get("/sw.js")
+    assert response.status_code == 200
+    assert response["Content-Type"].startswith("application/javascript")
+    body = response.content.decode()
+    assert "/offline/" in body
+    assert "push" in body
+
+
+def test_offline_page_without_login(client):
+    response = client.get("/offline/")
+    assert response.status_code == 200
+    assert "Si offline" in response.content.decode()
+
+
+def test_base_template_links_manifest(client):
+    html = client.get("/prihlasenie/").content.decode()
+    assert 'rel="manifest"' in html
