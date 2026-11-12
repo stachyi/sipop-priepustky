@@ -1,20 +1,24 @@
 {% extends "layouts/desk.html" %}
+{% load sipop %}
 {% block desk_title %}Zborovňa{% endblock %}
-{% block desk_meta %}spoločný účet · dnes {% now "H:i" %}{% endblock %}
+{% block desk_meta %}spoločný účet · {% now "H:i" %}{% endblock %}
 {% block desk_right %}
   <form method="post" action="{% url 'staffroom:lock' %}">
     {% csrf_token %}
-    <button class="btn secondary" type="submit">Uzamknúť obrazovku</button>
+    <button class="btn ghost small" type="submit">{% icon "lock" %}Uzamknúť obrazovku</button>
   </form>
 {% endblock %}
 {% block content %}
 {% with name=request.resolver_match.url_name %}
-<div class="card writer">
-  <span>Zapisuje vychovávateľ: <strong>{{ acting_educator }}</strong> <span class="muted small">· každá zmena sa zapíše s týmto menom a časom</span></span>
-  <nav class="chips" aria-label="Zborovňa">
-    <a class="chip" href="{% url 'staffroom:summary' %}" {% if name == 'summary' %}aria-current="true"{% endif %}>Súhrn dňa</a>
-    <a class="chip" href="{% url 'staffroom:students' %}" {% if name == 'students' or name == 'change_status' %}aria-current="true"{% endif %}>Zmena stavu žiaka</a>
-    <a class="chip" href="{% url 'staffroom:coverages' %}" {% if name == 'coverages' or name == 'absence_new' %}aria-current="true"{% endif %}>Suplovanie</a>
+<div class="writer">
+  <div class="who-box">
+    <span class="avatar {{ acting_educator.pk|tone }}">{{ acting_educator|initials }}</span>
+    <div><span class="label">Zapisuje vychovávateľ</span><strong>{{ acting_educator }}</strong></div>
+  </div>
+  <nav class="tabs" aria-label="Zborovňa">
+    <a class="tab" href="{% url 'staffroom:summary' %}" {% if name == 'summary' %}aria-current="true"{% endif %}>{% icon "check-list" %}Súhrn dňa</a>
+    <a class="tab" href="{% url 'staffroom:students' %}" {% if name == 'students' or name == 'change_status' %}aria-current="true"{% endif %}>{% icon "users" %}Zmena stavu žiaka</a>
+    <a class="tab" href="{% url 'staffroom:coverages' %}" {% if name == 'coverages' or name == 'absence_new' %}aria-current="true"{% endif %}>{% icon "swap" %}Suplovanie</a>
   </nav>
 </div>
 {% endwith %}

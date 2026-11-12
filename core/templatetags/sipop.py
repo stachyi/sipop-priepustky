@@ -1,5 +1,6 @@
 from django import template
 from django.utils import timezone
+from django.utils.html import format_html
 
 from attendance.models import StatusEvent
 
@@ -29,3 +30,31 @@ def relday(value) -> str:
     day = timezone.localtime(value).date() if hasattr(value, "hour") else value
     delta = (day - timezone.localdate()).days
     return {0: "Dnes", -1: "Včera", 1: "Zajtra"}.get(delta, f"{day.day}. {day.month}.")
+
+
+@register.simple_tag
+def icon(name: str, extra: str = ""):
+    """SVG ikona zo sady v partials/_icons.html: {% icon "home" %}."""
+    return format_html(
+        '<svg class="i {}" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-{}"></use></svg>',
+        extra,
+        name,
+    )
+
+
+@register.filter
+def initials(person) -> str:
+    """Iniciály z mena: „Baláž Adam“ → „AB“ (pre User aj Student)."""
+    user = getattr(person, "user", person)
+    first = (getattr(user, "first_name", "") or " ")[0]
+    last = (getattr(user, "last_name", "") or " ")[0]
+    return f"{first}{last}".strip().upper() or "?"
+
+
+@register.filter
+def tone(pk) -> str:
+    """Stabilná farba avatara podľa ID (c1–c5), aby mal každý žiak vždy rovnakú."""
+    try:
+        return f"c{int(pk) % 5 + 1}"
+    except (TypeError, ValueError):
+        return "c1"

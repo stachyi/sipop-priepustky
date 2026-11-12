@@ -1,28 +1,33 @@
 {% extends "layouts/desk.html" %}
+{% load sipop %}
 {% block title %}Zborovňa – kto zapisuje – SIPOP{% endblock %}
 {% block desk_title %}Zborovňa{% endblock %}
-{% block desk_meta %}spoločný účet · dnes {% now "H:i" %}{% endblock %}
+{% block desk_meta %}spoločný účet · {% now "H:i" %}{% endblock %}
 {% block content %}
-<div style="max-width:52rem">
-  <h1>Kto pracuje v zborovni?</h1>
-  <p class="muted" style="margin-top:.4rem">Vyberte svoje meno. Každá zmena sa zapíše s vybraným menom a časom. Po chvíli nečinnosti sa obrazovka sama uzamkne.</p>
-  {% if error %}<div class="banner error" role="alert">{{ error }}</div>{% endif %}
-  <form method="post" class="card">
+<div style="max-width:56rem">
+  <div class="page-head">
+    <div>
+      <h1>Kto pracuje v zborovni?</h1>
+      <p class="sub">Vyberte svoje meno. Každá zmena sa zapíše s vaším menom a časom. Po chvíli nečinnosti sa obrazovka sama uzamkne.</p>
+    </div>
+  </div>
+  {% if error %}<p class="banner error" role="alert">{% icon "alert" %}<span>{{ error }}</span></p>{% endif %}
+  <form method="post">
     {% csrf_token %}
     <fieldset class="pick">
       <legend class="visually-hidden">Vychovávateľ</legend>
       {% for e in educators %}
-        <label><input type="radio" name="educator" value="{{ e.pk }}" required><span>{{ e }}</span></label>
+        <label><input type="radio" name="educator" value="{{ e.pk }}" required><span><span class="avatar sm {{ e.pk|tone }}">{{ e|initials }}</span>{{ e }}</span></label>
       {% empty %}
         <p class="empty">V systéme nie sú žiadni vychovávatelia.</p>
       {% endfor %}
     </fieldset>
     <div class="actions" style="align-items:flex-end">
-      <div class="field" style="margin:0;width:12rem">
-        <label for="pin">PIN (voliteľný)</label>
-        <input type="password" id="pin" name="pin" inputmode="numeric" autocomplete="off" maxlength="12">
+      <div class="field" style="margin:0;width:13rem">
+        <label for="pin">PIN <span class="opt">· ak ho máte</span></label>
+        <div class="input-icon">{% icon "lock" %}<input type="password" id="pin" name="pin" inputmode="numeric" autocomplete="off" maxlength="12"></div>
       </div>
-      <button class="btn" type="submit">Pokračovať</button>
+      <button class="btn lg" type="submit">Pokračovať{% icon "chevron-right" %}</button>
     </div>
   </form>
 </div>

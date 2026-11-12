@@ -75,11 +75,13 @@ def main() -> None:
 
         # 2) vychovávateľ: schváli žiadosť (desktop), mobil prehľad, kontrola, viac
         page = open_as(browser, "novakova", DESKTOP)
-        row = page.locator("tr", has_text=DESTINATION)
+        row = page.locator("article", has_text=DESTINATION)
         expect(row).to_be_visible()
         shot(page, "06-vychovavatel-prehlad-desktop")
         row.get_by_role("button", name="Schváliť").click()
-        expect(page.locator("tr", has_text=DESTINATION).get_by_text("Schválená")).to_be_visible()
+        expect(
+            page.locator("article", has_text=DESTINATION).get_by_text("Schválená")
+        ).to_be_visible()
         page.goto(f"{BASE}/vychovavatel/vecerna-kontrola/")
         shot(page, "07-vychovavatel-kontrola-desktop")
         page.goto(f"{BASE}/vychovavatel/priepustky/")
@@ -92,7 +94,7 @@ def main() -> None:
         page.goto(f"{BASE}/vychovavatel/")
         shot(page, "11-vychovavatel-prehlad-mobil")
         page.goto(f"{BASE}/vychovavatel/vecerna-kontrola/")
-        page.locator("label", has_text="Prítomný").first.click()
+        page.locator(".seg label", has_text="Prítomný").first.click()
         shot(page, "12-vychovavatel-kontrola-mobil")
         page.goto(f"{BASE}/vychovavatel/viac/")
         shot(page, "13-vychovavatel-viac-mobil")

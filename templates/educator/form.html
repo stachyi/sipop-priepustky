@@ -1,20 +1,20 @@
 {% extends base_template|default:"layouts/educator.html" %}
+{% load sipop %}
 {% block title %}{{ title }} – SIPOP{% endblock %}
 {% block desk_title %}{{ title }}{% endblock %}
 {% block content %}
-<div class="title-row" style="margin-bottom:.5rem">
-  <a class="back" href="{{ back_url|default:'../' }}">← Späť</a>
-  <h1>{{ title }}</h1>
+<a class="back" href="{{ back_url|default:'../' }}">{% icon "chevron-left" %}Späť</a>
+<div class="page-head" style="margin-top:.25rem">
+  <div><h1>{{ title }}</h1>{% if help %}<p class="sub">{{ help }}</p>{% endif %}</div>
 </div>
-{% if help %}<p class="muted">{{ help }}</p>{% endif %}
-<form method="post" class="card" style="max-width:36rem" novalidate>
+<form method="post" class="form-card" style="max-width:38rem" novalidate>
   {% csrf_token %}
-  {% if form.non_field_errors %}<div class="banner error" role="alert">{{ form.non_field_errors.0 }}</div>{% endif %}
+  {% if form.non_field_errors %}<p class="banner error" role="alert">{% icon "alert" %}<span>{{ form.non_field_errors.0 }}</span></p>{% endif %}
   {% for field in form %}
     {% include "partials/_field.html" with field=field %}
   {% endfor %}
   <div class="actions">
-    <button class="btn" type="submit">Uložiť</button>
+    <button class="btn" type="submit">{% icon "check" %}Uložiť</button>
     <a class="btn secondary" href="{{ back_url|default:'../' }}">Zrušiť</a>
   </div>
 </form>

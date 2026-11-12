@@ -1,12 +1,15 @@
 {% extends "layouts/educator.html" %}
+{% load sipop %}
 {% block title %}Priepustka pre žiaka – SIPOP{% endblock %}
 {% block content %}
-<div class="title-row" style="margin-bottom:.5rem">
-  <a class="back" href="{{ back_url }}">← Späť</a>
-  <h1>{% if student %}Priepustka pre {{ student }}{% else %}Vytvoriť priepustku žiakovi{% endif %}</h1>
+<a class="back" href="{{ back_url }}">{% icon "chevron-left" %}Späť</a>
+<div class="page-head" style="margin-top:.25rem">
+  <div>
+    <h1>{% if student %}Priepustka pre {{ student }}{% else %}Priepustka žiakovi{% endif %}</h1>
+    <p class="sub">Bude rovno schválená a hneď sa zobrazí na vrátnici.</p>
+  </div>
 </div>
-<p class="muted">Priepustka bude rovno schválená a hneď sa zobrazí na vrátnici.</p>
-<form method="post" class="card" style="max-width:36rem" novalidate>
+<form method="post" class="form-card" style="max-width:38rem" novalidate>
   {% csrf_token %}
   {% if form.student %}{% include "partials/_field.html" with field=form.student %}{% endif %}
   {% include "partials/_field.html" with field=form.day %}
@@ -17,7 +20,7 @@
   {% include "partials/_field.html" with field=form.destination %}
   {% include "partials/_field.html" with field=form.note %}
   <div class="actions">
-    <button class="btn" type="submit">Vytvoriť priepustku</button>
+    <button class="btn" type="submit">{% icon "check" %}Vytvoriť priepustku</button>
     <a class="btn secondary" href="{{ back_url }}">Zrušiť</a>
   </div>
 </form>

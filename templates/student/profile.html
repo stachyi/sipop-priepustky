@@ -1,15 +1,16 @@
 {% extends "layouts/student.html" %}
+{% load sipop %}
 {% block title %}Profil – SIPOP{% endblock %}
 {% block content %}
-<div class="profile-head">
-  <span class="avatar" aria-hidden="true">{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}</span>
+<div class="page-head" style="align-items:center;justify-content:flex-start;gap:1rem">
+  <span class="avatar lg c1" aria-hidden="true">{{ user|initials }}</span>
   <div>
     <h1>{{ student }}</h1>
-    <p class="muted" style="margin:0">{{ user.username }}</p>
+    <p class="sub" style="margin:0">@{{ user.username }}</p>
   </div>
 </div>
 
-<section class="card">
+<section class="card pad-lg">
   <dl class="facts">
     <dt>Skupina</dt><dd>{{ student.group }}</dd>
     <dt>Vychovávateľ</dt><dd>{{ student.group.educator }}</dd>
@@ -18,12 +19,11 @@
   </dl>
 </section>
 
-<h2>Upozornenia</h2>
-<a class="btn secondary block" href="{% url 'notifications' %}">Upozornenia{% if unread_count %} ({{ unread_count }} nové){% endif %}</a>
-
-<h2>Účet</h2>
-<form method="post" action="{% url 'logout' %}">
-  {% csrf_token %}
-  <button class="btn danger block" type="submit">Odhlásiť sa</button>
-</form>
+<section class="section">
+  <div class="list-links">
+    <a href="{% url 'notifications' %}">{% icon "bell" %}Upozornenia{% if unread_count %} <span class="count-chip">{{ unread_count }}</span>{% endif %}{% icon "chevron-right" "chev" %}</a>
+    <a href="{% url 'student:home_departure' %}">{% icon "pin" %}Odchody domov{% icon "chevron-right" "chev" %}</a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="danger" type="submit">{% icon "logout" %}Odhlásiť sa</button></form>
+  </div>
+</section>
 {% endblock %}

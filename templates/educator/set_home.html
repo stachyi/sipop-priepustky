@@ -1,16 +1,16 @@
 {% extends "layouts/educator.html" %}
+{% load sipop %}
 {% block title %}Nastaviť doma – SIPOP{% endblock %}
 {% block content %}
-<div class="title-row" style="margin-bottom:.5rem">
-  <a class="back" href="{% url 'educator:overview' %}?group={{ student.group_id }}">← Späť</a>
-  <h1>{{ student }} je doma</h1>
+<a class="back" href="{% url 'educator:overview' %}?group={{ student.group_id }}">{% icon "chevron-left" %}Späť</a>
+<div class="page-head" style="margin-top:.25rem">
+  <div><h1>{{ student }} je doma</h1><p class="sub">Žiak bude evidovaný ako doma, kým ho vrátnik nezaeviduje pri príchode.</p></div>
 </div>
-<p class="muted">Žiak bude evidovaný ako doma, kým ho vrátnik nezaeviduje pri príchode.</p>
-<form method="post" class="card" style="max-width:36rem">
+<form method="post" class="form-card" style="max-width:38rem">
   {% csrf_token %}
   {% include "partials/_field.html" with field=form.reason %}
   <div class="actions">
-    <button class="btn" type="submit">Nastaviť doma</button>
+    <button class="btn" type="submit">{% icon "pin" %}Nastaviť doma</button>
     <a class="btn secondary" href="{% url 'educator:overview' %}?group={{ student.group_id }}">Zrušiť</a>
   </div>
 </form>

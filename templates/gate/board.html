@@ -2,66 +2,66 @@
 {% load sipop %}
 {% block title %}Prezenčka – vrátnica SIPOP{% endblock %}
 {% block desk_title %}Vrátnica{% endblock %}
-{% block desk_meta %}prezenčka · dnes {% now "H:i" %}{% endblock %}
+{% block desk_meta %}{% now "l j. n., H:i" %}{% endblock %}
 {% block content %}
 <div class="stats" style="--cols: 4">
-  <div class="stat"><span class="label">Na internáte</span><span class="value">{{ counts.in_dorm }}</span></div>
-  <div class="stat"><span class="label">Na priepustke</span><span class="value">{{ counts.on_pass }}</span></div>
-  <div class="stat"><span class="label">Doma</span><span class="value">{{ counts.home }}</span></div>
-  <div class="stat {% if alerts %}danger{% else %}emph{% endif %}"><span class="label">Nezhody a meškania</span><span class="value">{{ alerts|length }}</span></div>
+  <div class="stat"><span class="ic tone-in_dorm">{% icon "home" %}</span><div><span class="label">Na internáte</span><span class="value">{{ counts.in_dorm }}<span class="small muted" style="font-weight:600"> / {{ total }}</span></span></div></div>
+  <div class="stat"><span class="ic tone-on_pass">{% icon "out" %}</span><div><span class="label">Na priepustke</span><span class="value">{{ counts.on_pass }}</span></div></div>
+  <div class="stat"><span class="ic tone-home">{% icon "pin" %}</span><div><span class="label">Doma</span><span class="value">{{ counts.home }}</span></div></div>
+  <div class="stat {% if alerts %}alert{% endif %}"><span class="ic tone-late">{% icon "alert" %}</span><div><span class="label">Nezhody a meškania</span><span class="value">{{ alerts|length }}</span></div></div>
 </div>
 
 <div class="split">
-  <section aria-label="Zoznam žiakov">
+  <section aria-label="Prezenčka">
     <form method="get" class="toolbar" hx-get="{% url 'gate:board' %}" hx-target="#gate-rows" hx-trigger="input changed delay:300ms from:#q, search from:#q" hx-include="this">
-      <div class="chips" role="group" aria-label="Filter podľa stavu">
-        <a class="chip" href="?{% if q %}q={{ q|urlencode }}{% endif %}" {% if not status %}aria-current="true"{% endif %}>Všetci <span class="count">{{ total }}</span></a>
+      <nav class="tabs" aria-label="Filter podľa stavu">
+        <a class="tab" href="?{% if q %}q={{ q|urlencode }}{% endif %}" {% if not status %}aria-current="true"{% endif %}>Všetci <span class="n">{{ total }}</span></a>
         {% for value, label in statuses %}
-          <a class="chip" href="?status={{ value }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if status == value %}aria-current="true"{% endif %}>{{ label }} <span class="count">{{ counts|get_item:value }}</span></a>
+          <a class="tab" href="?status={{ value }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if status == value %}aria-current="true"{% endif %}>{{ label }} <span class="n">{{ counts|get_item:value }}</span></a>
         {% endfor %}
-      </div>
-      <div class="search">
-        <label class="label" for="q">Hľadať žiaka</label>
-        <input type="search" id="q" name="q" value="{{ q }}" placeholder="meno alebo izba" autocomplete="off">
+      </nav>
+      <div class="search input-icon">
+        {% icon "search" %}
+        <label class="visually-hidden" for="q">Hľadať žiaka alebo izbu</label>
+        <input type="search" id="q" name="q" value="{{ q }}" placeholder="Hľadať meno alebo izbu" autocomplete="off">
         <input type="hidden" name="status" value="{{ status }}">
       </div>
     </form>
 
     <div class="table-card">
       <table class="table stack-mobile">
-        <thead><tr><th>Meno</th><th>Skupina</th><th>Stav</th><th>Priepustka</th><th>Potvrdiť</th></tr></thead>
+        <thead><tr><th>Žiak</th><th>Skupina</th><th>Stav</th><th>Priepustka / odchod</th><th class="num">Vrátnica</th></tr></thead>
         <tbody id="gate-rows">{% include "gate/_rows.html" %}</tbody>
       </table>
     </div>
   </section>
 
-  <aside class="aside" aria-label="Upozornenia">
-    <h2>Upozornenia</h2>
+  <aside aria-label="Upozornenia">
+    <div class="section-head"><h2>Upozornenia</h2></div>
     <div class="stack">
       {% for a in alerts %}
         {% if a.s.status_value == "mismatch" %}
-          <article class="card strong">
-            <div class="card-title">Nezhoda</div>
-            <p class="small" style="margin:.25rem 0 .6rem">{{ a.s }} ({{ a.s.group }}) má platnú priepustku{% if a.pass %} {{ a.pass.valid_from|time:"H:i" }}–{{ a.pass.valid_to|time:"H:i" }}{% endif %}, ale je evidovaný na internáte.</p>
-            <form method="post" action="{% url 'gate:depart' a.s.pk %}">{% csrf_token %}<button class="btn secondary small" type="submit">Opraviť stav – odišiel</button></form>
+          <article class="alert-card">
+            <div class="t">{% icon "alert" %}Nezhoda</div>
+            <p><strong>{{ a.s }}</strong> ({{ a.s.group }}) má platnú priepustku{% if a.pass %} {{ a.pass.valid_from|time:"H:i" }}–{{ a.pass.valid_to|time:"H:i" }}{% endif %}, ale je evidovaný na internáte.</p>
+            <form method="post" action="{% url 'gate:depart' a.s.pk %}">{% csrf_token %}<button class="btn secondary small" type="submit">{% icon "out" %}Opraviť – odišiel</button></form>
           </article>
         {% else %}
-          <article class="card warn">
-            <div class="card-title">Meškanie</div>
-            <p class="small" style="margin:.25rem 0 .6rem">Priepustka žiaka {{ a.s }} ({{ a.s.group }}) vypršala{% if a.pass %} o {{ a.pass.valid_to|time:"H:i" }}{% endif %} a nevrátil sa.</p>
-            <form method="post" action="{% url 'gate:arrive' a.s.pk %}">{% csrf_token %}<button class="btn secondary small" type="submit">Prišiel</button></form>
+          <article class="alert-card warn">
+            <div class="t">{% icon "clock" %}Meškanie</div>
+            <p><strong>{{ a.s }}</strong> ({{ a.s.group }}) – priepustka vypršala{% if a.pass %} o {{ a.pass.valid_to|time:"H:i" }}{% endif %}.</p>
+            <form method="post" action="{% url 'gate:arrive' a.s.pk %}">{% csrf_token %}<button class="btn secondary small" type="submit">{% icon "in" %}Prišiel</button></form>
           </article>
         {% endif %}
       {% endfor %}
       {% for p in recent_passes %}
-        <article class="card">
-          <div class="card-title">Nová priepustka</div>
-          <p class="small" style="margin:.25rem 0 0">{{ p.decided_by|default:"Vychovávateľ" }} schválil priepustku pre {{ p.student }} na {{ p.valid_from|relday|lower }} {{ p.valid_from|time:"H:i" }}–{{ p.valid_to|time:"H:i" }}.</p>
+        <article class="alert-card info">
+          <div class="t">{% icon "ticket" %}Nová priepustka</div>
+          <p>{{ p.student }} · {{ p.valid_from|relday|lower }} {{ p.valid_from|time:"H:i" }}–{{ p.valid_to|time:"H:i" }}<br><span class="muted small">schválil {{ p.decided_by|default:"vychovávateľ" }}</span></p>
         </article>
       {% endfor %}
-      {% if not alerts and not recent_passes %}<p class="empty">Žiadne nezhody ani meškania.</p>{% endif %}
+      {% if not alerts and not recent_passes %}<p class="empty">{% icon "check" "xl" %}Žiadne nezhody ani meškania.</p>{% endif %}
     </div>
-    <p class="small muted" style="margin-top:1rem">Meškanie: priepustka vypršala. Nezhoda: žiak má platnú priepustku, ale je evidovaný na internáte.</p>
   </aside>
 </div>
 {% endblock %}

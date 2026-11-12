@@ -7,7 +7,7 @@
   <title>{% block title %}SIPOP Priepustky{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="{% static 'icons/favicon.png' %}">
@@ -17,6 +17,7 @@
   <script src="{% static 'js/app.js' %}" defer></script>
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+  {% include "partials/_icons.html" %}
   {% block body %}
     <main class="page">
       {% include "partials/_messages.html" %}

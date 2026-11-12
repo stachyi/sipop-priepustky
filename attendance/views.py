@@ -278,5 +278,11 @@ def evening_check(request):
             return redirect(f"{reverse('educator:check')}?group={group.pk}")
 
     counts = {r: sum(1 for row in rows if row["result"] == r) for r in ("home", "on_pass")}
-    context.update(rows=rows, counts=counts, before_time=timezone.localtime(now).hour < 20)
+    open_count = sum(1 for row in rows if not row["locked"])
+    context.update(
+        rows=rows,
+        counts=counts,
+        open_count=open_count,
+        before_time=timezone.localtime(now).hour < 20,
+    )
     return render(request, "educator/check.html", context)

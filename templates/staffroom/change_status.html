@@ -1,27 +1,32 @@
 {% extends "staffroom/base.html" %}
+{% load sipop %}
 {% block title %}Zmena stavu – zborovňa SIPOP{% endblock %}
 {% block staff_content %}
-<h1>{{ student }}</h1>
-<p class="muted">{{ student.group }}. Zmena sa zapíše pod menom {{ acting_educator }}.</p>
-<form method="post" class="card" style="max-width:36rem">
+<a class="back" href="{% url 'staffroom:students' %}">{% icon "chevron-left" %}Späť</a>
+<div class="page-head" style="margin-top:.25rem">
+  <div><h1>{{ student }}</h1><p class="sub">{{ student.group }} · zmena sa zapíše pod menom {{ acting_educator }}</p></div>
+</div>
+<form method="post" class="form-card" style="max-width:38rem" novalidate>
   {% csrf_token %}
-  <fieldset class="toggle field">
-    <legend class="visually-hidden">Zmena</legend>
-    {% for radio in form.kind %}
-      <label>{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
-    {% endfor %}
+  <fieldset>
+    <legend>Nový stav</legend>
+    <div class="seg">
+      {% for radio in form.kind %}
+        <label class="neutral">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>
+      {% endfor %}
+    </div>
+    {% if form.kind.errors %}<ul class="errorlist"><li>Vyberte priepustku alebo doma.</li></ul>{% endif %}
   </fieldset>
-  {% if form.kind.errors %}<ul class="errorlist"><li>Vyber priepustku alebo doma.</li></ul>{% endif %}
   {% include "partials/_field.html" with field=form.day %}
   <div class="row">
     {% include "partials/_field.html" with field=form.time_from %}
     {% include "partials/_field.html" with field=form.time_to %}
   </div>
   {% include "partials/_field.html" with field=form.reason %}
-  <p class="small muted">Pri priepustke je povinný čas „do kedy“ aj dôvod. Pri „doma“ stačí dôvod (nepovinný).</p>
+  <p class="small muted">Pri priepustke je povinný čas „do kedy“ aj dôvod. Pri „doma“ stačí dôvod.</p>
   <div class="actions">
-    <button class="btn" type="submit">Uložiť zmenu</button>
-    <a class="btn secondary" href="{% url 'staffroom:students' %}">Späť</a>
+    <button class="btn" type="submit">{% icon "check" %}Uložiť zmenu</button>
+    <a class="btn secondary" href="{% url 'staffroom:students' %}">Zrušiť</a>
   </div>
 </form>
 {% endblock %}

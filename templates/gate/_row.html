@@ -1,28 +1,28 @@
 {% load sipop %}
 <tr id="row-{{ s.pk }}">
-  <td class="lead">{{ s }}{% if s.room %}<span class="sub">izba {{ s.room }}</span>{% endif %}</td>
-  <td data-label="Skupina">{{ s.group }}</td>
+  <td><span class="who"><span class="avatar sm {{ s.pk|tone }}">{{ s|initials }}</span><span>{{ s }}<span class="sub">{% if s.room %}izba {{ s.room }}{% else %}bez izby{% endif %}</span></span></span></td>
+  <td class="nowrap" data-label="Skupina">{{ s.group }}</td>
   <td><span class="pill pill-{{ s.status_value }}">{{ s.status_value|status_label }}</span></td>
   <td data-label="Priepustka">
     {% if home %}
-      odchod domov{% if home.leave_time %} {{ home.leave_time|time:"H:i" }}{% endif %}{% if home.return_date %}, návrat {{ home.return_date|relday|lower }}{% endif %}
+      Odchod domov{% if home.leave_time %} {{ home.leave_time|time:"H:i" }}{% endif %}{% if home.return_date %}<span class="sub">návrat {{ home.return_date|relday|lower }}</span>{% endif %}
     {% elif pass %}
-      {{ pass.valid_from|time:"H:i" }}–{{ pass.valid_to|time:"H:i" }}, {{ pass.destination }}
-      {% if not_yet_valid %}<span class="flag">Ešte neplatí (začína {{ pass.valid_from|time:"H:i" }})</span>{% endif %}
+      <strong>{{ pass.valid_from|time:"H:i" }}–{{ pass.valid_to|time:"H:i" }}</strong> {{ pass.destination }}
+      {% if not_yet_valid %}<span class="flag">{% icon "clock" %}Ešte neplatí (začína {{ pass.valid_from|time:"H:i" }})</span>{% endif %}
     {% elif s.status_value == "late" and s.status_reason %}
       <span class="muted">{{ s.status_reason }}</span>
     {% else %}
       <span class="muted">–</span>
     {% endif %}
-    {% if flash %}<span class="{% if flash_kind == 'warn' %}flag{% else %}sub{% endif %}" role="status">{{ flash }}</span>{% endif %}
+    {% if flash %}<span class="tr-flash {% if flash_kind == 'warn' %}warn{% endif %}" role="status">{{ flash }}</span>{% endif %}
   </td>
-  <td class="cell-actions">
+  <td class="num cell-actions">
     <form method="post" hx-target="#row-{{ s.pk }}" hx-swap="outerHTML">
       {% csrf_token %}
       {% if is_out %}
-        <button class="btn {% if s.status_value == 'home' %}secondary{% endif %}" type="submit" formaction="{% url 'gate:arrive' s.pk %}" hx-post="{% url 'gate:arrive' s.pk %}" hx-disabled-elt="this">Prišiel</button>
+        <button class="btn ok" type="submit" formaction="{% url 'gate:arrive' s.pk %}" hx-post="{% url 'gate:arrive' s.pk %}" hx-disabled-elt="this">{% icon "in" %}Prišiel</button>
       {% else %}
-        <button class="btn {% if not pass and not home %}secondary{% endif %}" type="submit" formaction="{% url 'gate:depart' s.pk %}" hx-post="{% url 'gate:depart' s.pk %}" hx-disabled-elt="this">Odišiel</button>
+        <button class="btn {% if not pass and not home %}secondary{% endif %}" type="submit" formaction="{% url 'gate:depart' s.pk %}" hx-post="{% url 'gate:depart' s.pk %}" hx-disabled-elt="this">{% icon "out" %}Odišiel</button>
       {% endif %}
     </form>
   </td>

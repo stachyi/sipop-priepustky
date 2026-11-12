@@ -1,36 +1,72 @@
 {% extends "layouts/student.html" %}
 {% load sipop %}
 {% block title %}Domov – SIPOP{% endblock %}
-{% block content %}
-<h1>Ahoj, {{ student.user.first_name }}</h1>
-<p class="muted">{{ student.group }}{% if student.room %} · izba {{ student.room }}{% endif %}</p>
 
-<section class="status-row" aria-label="Tvoj stav">
-  <span class="muted">Tvoj stav</span>
-  <span class="pill pill-{{ status }}">{{ status|status_label }}</span>
+{% block header %}
+<div class="hero">
+  <div class="hero-stars" aria-hidden="true"></div>
+  <header class="appbar">
+    {% include "partials/_brand.html" %}
+    <a class="icon-btn" href="{% url 'notifications' %}" aria-label="Upozornenia{% if unread_count %}, {{ unread_count }} nové{% endif %}">
+      {% icon "bell" %}{% if unread_count %}<span class="badge-dot">{{ unread_count }}</span>{% endif %}
+    </a>
+  </header>
+  <div class="hero-inner">
+    <h1>Ahoj, {{ student.user.first_name }}</h1>
+    <p class="sub">{{ student.group }}{% if student.room %} · izba {{ student.room }}{% endif %}</p>
+  </div>
+  {% include "partials/_mountains.html" %}
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="status-card" aria-label="Tvoj stav">
+  <span class="dot-ring tone-{{ status }}">
+    {% if status == "in_dorm" %}{% icon "home" "xl" %}{% elif status == "home" %}{% icon "pin" "xl" %}{% elif status == "on_pass" %}{% icon "out" "xl" %}{% else %}{% icon "alert" "xl" %}{% endif %}
+  </span>
+  <div>
+    <div class="label">Tvoj stav</div>
+    <div class="value">{{ status|status_label }}</div>
+    {% if since %}<div class="since">od {{ since|relday|lower }} {{ since|time:"H:i" }}</div>{% endif %}
+  </div>
 </section>
 
-<div class="actions stacked">
-  <a class="btn block lg" href="{% url 'student:new_pass' %}">Nová priepustka</a>
-  <a class="btn secondary block lg" href="{% url 'student:home_departure' %}">Nahlásiť odchod domov</a>
+<div class="tiles">
+  <a class="tile primary" href="{% url 'student:new_pass' %}">
+    <span class="tile-icon">{% icon "plus" "lg" %}</span>
+    <span>Nová priepustka<small>Schváli vychovávateľ</small></span>
+  </a>
+  <a class="tile" href="{% url 'student:home_departure' %}">
+    <span class="tile-icon">{% icon "pin" "lg" %}</span>
+    <span>Nahlásiť odchod domov<small>Bez schvaľovania</small></span>
+  </a>
 </div>
 
-<h2>Moje priepustky</h2>
-<div class="stack">
-  {% for p in upcoming %}
-    {% include "passes/_slip.html" with p=p %}
-  {% empty %}
-    <p class="empty">Zatiaľ nemáš žiadnu priepustku.</p>
-  {% endfor %}
-</div>
-{% if upcoming %}<p class="small" style="margin-top:.6rem"><a href="{% url 'student:passes' %}">Všetky priepustky</a></p>{% endif %}
+<section class="section">
+  <div class="section-head">
+    <h2>Moje priepustky</h2>
+    {% if upcoming %}<a href="{% url 'student:passes' %}">Všetky</a>{% endif %}
+  </div>
+  <div class="stack">
+    {% for p in upcoming %}
+      {% include "passes/_slip.html" with p=p %}
+    {% empty %}
+      <p class="empty">{% icon "ticket" "xl" %}Zatiaľ nemáš žiadnu priepustku.</p>
+    {% endfor %}
+  </div>
+</section>
 
-<h2>Kolektívky a akcie</h2>
-<div class="stack">
-  {% for e in events %}
-    {% include "events/_event.html" with e=e %}
-  {% empty %}
-    <p class="empty">Žiadne naplánované kolektívky ani akcie.</p>
-  {% endfor %}
-</div>
+<section class="section">
+  <div class="section-head">
+    <h2>Kolektívky a akcie</h2>
+    {% if events %}<a href="{% url 'student:events' %}">Všetky</a>{% endif %}
+  </div>
+  <div class="stack">
+    {% for e in events %}
+      {% include "events/_event.html" with e=e %}
+    {% empty %}
+      <p class="empty">{% icon "calendar" "xl" %}Nič naplánované.</p>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}

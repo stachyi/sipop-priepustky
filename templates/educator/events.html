@@ -1,10 +1,14 @@
 {% extends "layouts/educator.html" %}
+{% load sipop %}
 {% block title %}Kolektívky a akcie – SIPOP{% endblock %}
 {% block content %}
-<h1 style="margin-bottom:1.25rem">Kolektívky a akcie</h1>
+<div class="page-head">
+  <div><h1>Kolektívky a akcie</h1><p class="sub">Žiaci vybraných skupín dostanú upozornenie do mobilu.</p></div>
+</div>
 <div class="split even">
-  <form method="post" class="card" novalidate>
+  <form method="post" class="form-card" novalidate>
     {% csrf_token %}
+    <h2 style="margin-bottom:1rem">Nová kolektívka alebo akcia</h2>
     <div class="row">
       {% include "partials/_field.html" with field=form.kind %}
       {% include "partials/_field.html" with field=form.title %}
@@ -20,16 +24,16 @@
       {{ form.groups }}
       {% if form.groups.errors %}<ul class="errorlist"><li>Vyberte aspoň jednu skupinu.</li></ul>{% endif %}
     </fieldset>
-    <button class="btn" type="submit">Vytvoriť a upozorniť žiakov</button>
+    <button class="btn" type="submit">{% icon "bell" %}Vytvoriť a upozorniť žiakov</button>
   </form>
 
   <section>
-    <h2 style="margin-top:0">Nadchádzajúce</h2>
+    <div class="section-head"><h2>Nadchádzajúce</h2></div>
     <div class="stack">
       {% for e in events %}
         {% include "events/_event.html" with e=e show_groups=True %}
       {% empty %}
-        <p class="empty">Žiadne naplánované kolektívky ani akcie.</p>
+        <p class="empty">{% icon "calendar" "xl" %}Žiadne naplánované kolektívky ani akcie.</p>
       {% endfor %}
     </div>
   </section>

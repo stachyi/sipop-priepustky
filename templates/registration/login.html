@@ -1,31 +1,41 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static sipop %}
 {% block title %}Prihlásenie – SIPOP Priepustky{% endblock %}
 {% block body %}
-<main class="login-wrap">
-  <div class="login">
-    <img class="login-logo" src="{% static 'img/sipop-logo.png' %}" alt="Školský internát, Karpatská 9, Poprad" width="960" height="174">
-    <div class="card">
-      <h1>Priepustky</h1>
-      <p class="muted">Prihlás sa menom a heslom, ktoré ti dal internát.</p>
+<div class="login-page">
+  <section class="login-art">
+    <div class="hero-stars" aria-hidden="true"></div>
+    <div class="content">
+      {% include "partials/_brand.html" with sub="Školský internát Poprad" %}
+      <h1>Priepustky bez papiera.</h1>
+      <p>Požiadaj o priepustku z mobilu, vychovávateľ ju schváli jedným ťuknutím a vrátnica ju hneď vidí.</p>
+    </div>
+    {% include "partials/_mountains.html" %}
+  </section>
+
+  <section class="login-form">
+    <div class="box">
+      <h2>Prihlásenie</h2>
+      <p class="lead">Použi meno a heslo, ktoré ti dal internát.</p>
       <form method="post">
         {% csrf_token %}
         {% if form.non_field_errors %}
-          <div class="banner error" role="alert">{{ form.non_field_errors.0 }}</div>
+          <div class="banner error" role="alert" style="margin-bottom:1rem">{% icon "alert" %}<span>{{ form.non_field_errors.0 }}</span></div>
         {% endif %}
         <div class="field">
           <label for="id_username">Používateľské meno</label>
-          <input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="none" required autofocus value="{{ form.username.value|default:'' }}">
+          <div class="input-icon">{% icon "user" %}<input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="none" required autofocus value="{{ form.username.value|default:'' }}"></div>
         </div>
         <div class="field">
           <label for="id_password">Heslo</label>
-          <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+          <div class="input-icon">{% icon "lock" %}<input type="password" name="password" id="id_password" autocomplete="current-password" required></div>
         </div>
         <input type="hidden" name="next" value="{{ next }}">
         <button class="btn block lg" type="submit">Prihlásiť sa</button>
       </form>
+      <p class="login-foot">Zabudnuté heslo ti obnoví vychovávateľ alebo správca systému.</p>
+      <img class="login-logo" src="{% static 'img/sipop-logo.png' %}" alt="Školský internát, Karpatská 9, Poprad" width="960" height="174">
     </div>
-    <p class="login-foot">Zabudnuté heslo ti obnoví vychovávateľ alebo správca systému.</p>
-  </div>
-</main>
+  </section>
+</div>
 {% endblock %}

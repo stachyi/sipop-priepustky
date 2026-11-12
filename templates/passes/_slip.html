@@ -1,10 +1,17 @@
-{% load sipop %}{# Priepustka ako karta (žiak). Parameter: p #}
-<article class="card {% if p.status == 'pending' %}dashed{% endif %}" id="slip-{{ p.pk }}">
-  <div class="card-row">
-    <span class="card-title">{{ p.valid_from|relday }} · {{ p.valid_from|time:"H:i" }}–{{ p.valid_to|time:"H:i" }}</span>
-    <span class="pill pill-{{ p.status }}">{% if p.status == 'pending' %}Čaká na schválenie{% else %}{{ p.get_status_display }}{% endif %}</span>
+{% load sipop %}{# Priepustka ako lístok s perforáciou. Parameter: p #}
+<article class="ticket {{ p.status }}" id="slip-{{ p.pk }}">
+  <div class="ticket-date">
+    <span class="d">{{ p.valid_from|relday }}</span>
+    <span class="t">{{ p.valid_from|time:"H:i" }}</span>
+    <span class="t2">– {{ p.valid_to|time:"H:i" }}</span>
   </div>
-  <div class="meta">Kam: {{ p.destination }}</div>
-  {% if p.note %}<div class="meta">Poznámka: {{ p.note }}</div>{% endif %}
-  {% if p.decision_reason %}<div class="meta">Dôvod: {{ p.decision_reason }}</div>{% endif %}
+  <div class="ticket-body">
+    <div class="what">{{ p.destination }}</div>
+    {% if p.note %}<div class="meta">{{ p.note }}</div>{% endif %}
+    {% if p.decision_reason %}<div class="meta">Dôvod: {{ p.decision_reason }}</div>{% endif %}
+    <div class="foot">
+      <span class="pill pill-{{ p.status }}">{% if p.status == 'pending' %}Čaká na schválenie{% else %}{{ p.get_status_display }}{% endif %}</span>
+      {% if p.decided_by and p.status != 'pending' %}<span class="small muted">{{ p.decided_by }}</span>{% endif %}
+    </div>
+  </div>
 </article>

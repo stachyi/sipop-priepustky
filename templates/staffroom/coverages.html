@@ -1,50 +1,54 @@
 {% extends "staffroom/base.html" %}
+{% load sipop %}
 {% block title %}Suplovanie – zborovňa SIPOP{% endblock %}
 {% block staff_content %}
 <div class="page-head">
   <h1>Suplovanie</h1>
-  <a class="btn" href="{% url 'staffroom:absence_new' %}">Vychovávateľ chýba</a>
+  <a class="btn" href="{% url 'staffroom:absence_new' %}">{% icon "calendar" %}Vychovávateľ chýba</a>
 </div>
 
-<h2>Aktuálne a plánované zástupy</h2>
 <div class="table-card">
   <table class="table stack-mobile">
-    <thead><tr><th>Skupina</th><th>Vlastný vychovávateľ</th><th>Zástup</th><th>Obdobie</th><th>Spôsob</th><th>Zmeniť zástup</th></tr></thead>
+    <thead><tr><th>Skupina</th><th>Zástup</th><th>Obdobie</th><th>Spôsob</th><th>Zmeniť zástup</th></tr></thead>
     <tbody>
       {% for c in coverages %}
         <tr>
-          <td class="lead">{{ c.group }}</td>
-          <td data-label="Vlastný vychovávateľ">{{ c.group.educator }}</td>
+          <td><span class="who"><span class="avatar sm {{ c.group.educator_id|tone }}">{{ c.group.educator|initials }}</span><span>{{ c.group }}<span class="sub">{{ c.group.educator }}</span></span></span></td>
           <td data-label="Zástup"><strong>{{ c.grantee }}</strong></td>
-          <td class="small" data-label="Obdobie">{{ c.valid_from|date:"j. n. H:i" }} – {{ c.valid_to|date:"j. n. H:i" }}</td>
-          <td class="small" data-label="Spôsob">{{ c.get_source_display }}</td>
-          <td>
-            <form method="post" class="actions">
+          <td data-label="Obdobie" class="small">{{ c.valid_from|date:"j. n. H:i" }} – {{ c.valid_to|date:"j. n. H:i" }}</td>
+          <td data-label="Spôsob"><span class="pill pill-neutral no-dot">{{ c.get_source_display }}</span></td>
+          <td class="cell-actions">
+            <form method="post" class="actions" style="flex-wrap:nowrap">
               {% csrf_token %}
               <input type="hidden" name="coverage" value="{{ c.pk }}">
               <label class="visually-hidden" for="g{{ c.pk }}">Nový zástup pre {{ c.group }}</label>
-              <select id="g{{ c.pk }}" name="grantee" required>
+              <select id="g{{ c.pk }}" name="grantee" required style="min-width:12rem">
                 {% for value, label in reassign_form.fields.grantee.choices %}
                   {% if value %}<option value="{{ value }}" {% if value.value == c.grantee_id %}selected{% endif %}>{{ label }}</option>{% endif %}
                 {% endfor %}
               </select>
-              <button class="btn secondary" type="submit">Zmeniť</button>
+              <button class="btn secondary small" type="submit">Zmeniť</button>
             </form>
           </td>
         </tr>
       {% empty %}
-        <tr><td colspan="6" class="empty">Žiadne suplovanie.</td></tr>
+        <tr><td colspan="5"><p class="empty">{% icon "swap" "xl" %}Žiadne suplovanie.</p></td></tr>
       {% endfor %}
     </tbody>
   </table>
 </div>
 
-<h2>Neprítomnosti</h2>
-<div class="stack">
-  {% for a in absences %}
-    <article class="card"><div class="card-row"><span><span class="card-title">{{ a.educator }}</span> <span class="small muted">{{ a.note }}</span></span><span class="small">{{ a.start|date:"j. n. H:i" }} – {{ a.end|date:"j. n. H:i" }}</span></div></article>
-  {% empty %}
-    <p class="empty">Nikto nechýba.</p>
-  {% endfor %}
+<div class="section">
+  <div class="section-head"><h2>Neprítomnosti</h2></div>
+  <div class="stack">
+    {% for a in absences %}
+      <article class="card event">
+        <span class="avatar sm {{ a.educator_id|tone }}">{{ a.educator|initials }}</span>
+        <div><div class="card-title">{{ a.educator }}</div><div class="meta">{{ a.start|date:"j. n. H:i" }} – {{ a.end|date:"j. n. H:i" }}{% if a.note %} · {{ a.note }}{% endif %}</div></div>
+      </article>
+    {% empty %}
+      <p class="empty">Nikto nechýba.</p>
+    {% endfor %}
+  </div>
 </div>
 {% endblock %}

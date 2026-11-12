@@ -1,17 +1,19 @@
 {% extends "base.html" %}
-{# Rozloženie pracoviska (vrátnica, zborovňa, admin): horná lišta, široký obsah #}
+{% load sipop %}
+{# Rozloženie pracoviska (vrátnica, zborovňa, admin): tmavá horná lišta, široký obsah #}
 {% block body %}
-<header class="topbar">
-  <div class="topbar-title">
+<header class="deskbar">
+  <div class="title">
     {% include "partials/_brand.html" %}
+    <span class="divider" aria-hidden="true"></span>
     <h1>{% block desk_title %}SIPOP{% endblock %}</h1>
-    <span class="topbar-meta">{% block desk_meta %}{% now "j. n. Y, H:i" %}{% endblock %}</span>
+    <span class="meta">{% icon "clock" %}{% block desk_meta %}{% now "j. n. Y, H:i" %}{% endblock %}</span>
   </div>
-  <div class="topbar-right">
+  <div class="right">
     {% block desk_right %}
-      <span class="topbar-user">Prihlásený: {{ user }}</span>
-      <a href="{% url 'notifications' %}">Upozornenia{% if unread_count %} ({{ unread_count }}){% endif %}</a>
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-button" type="submit">Odhlásiť</button></form>
+      <span class="who">{{ user }}</span>
+      <a class="icon-btn" href="{% url 'notifications' %}" aria-label="Upozornenia{% if unread_count %}, {{ unread_count }} nové{% endif %}">{% icon "bell" %}{% if unread_count %}<span class="badge-dot">{{ unread_count }}</span>{% endif %}</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn ghost small" type="submit">{% icon "logout" %}Odhlásiť</button></form>
     {% endblock %}
   </div>
 </header>

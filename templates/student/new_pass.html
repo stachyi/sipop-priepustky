@@ -1,11 +1,15 @@
 {% extends "layouts/student.html" %}
+{% load sipop %}
 {% block title %}Nová priepustka – SIPOP{% endblock %}
 {% block content %}
-<div class="title-row" style="margin-bottom:1rem">
-  <a class="back" href="{% url 'student:home' %}">← Späť</a>
-  <h1>Nová priepustka</h1>
+<a class="back" href="{% url 'student:home' %}">{% icon "chevron-left" %}Späť</a>
+<div class="page-head" style="margin-top:.25rem">
+  <div>
+    <h1>Nová priepustka</h1>
+    {% if educator %}<p class="sub">Žiadosť dostane {{ educator }} ({{ group }}).</p>{% endif %}
+  </div>
 </div>
-<form method="post" novalidate>
+<form method="post" class="form-card" novalidate>
   {% csrf_token %}
   {% include "partials/_field.html" with field=form.day %}
   <div class="row">
@@ -14,11 +18,10 @@
   </div>
   {% include "partials/_field.html" with field=form.destination %}
   {% include "partials/_field.html" with field=form.note %}
-  <p class="note">Bežné časy priepustiek sú 16:00–18:00 a po 20:00. Mimo týchto časov ťa systém iba upozorní, priepustku môžeš odoslať.</p>
-  {% if educator %}<p class="muted small">Pošle sa: vychovávateľ skupiny {{ group }}, {{ educator }}</p>{% endif %}
+  <p class="note">{% icon "clock" %}<span>Priepustka je potrebná 16:00–18:00 a po 20:00. V inom čase ťa systém len upozorní – žiadosť aj tak odíde.</span></p>
   <div class="actions stacked">
-    <button class="btn block lg" type="submit">Odoslať vychovávateľovi</button>
-    <a class="btn secondary block lg" href="{% url 'student:home' %}">Zrušiť</a>
+    <button class="btn block lg" type="submit">{% icon "check" %}Odoslať vychovávateľovi</button>
+    <a class="btn secondary block" href="{% url 'student:home' %}">Zrušiť</a>
   </div>
 </form>
 {% endblock %}

@@ -1,15 +1,16 @@
 {% extends "layouts/student.html" %}
+{% load sipop %}
 {% block title %}Priepustky – SIPOP{% endblock %}
 {% block content %}
 <div class="page-head">
   <h1>Priepustky</h1>
-  <a class="btn" href="{% url 'student:new_pass' %}">Nová priepustka</a>
+  <a class="btn small" href="{% url 'student:new_pass' %}">{% icon "plus" %}Nová</a>
 </div>
 <div class="stack">
   {% for p in passes %}
     {% include "passes/_slip.html" with p=p %}
   {% empty %}
-    <p class="empty">Zatiaľ si nežiadal o žiadnu priepustku.</p>
+    <p class="empty">{% icon "ticket" "xl" %}Zatiaľ si nežiadal o žiadnu priepustku.</p>
   {% endfor %}
 </div>
 {% endblock %}

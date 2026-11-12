@@ -1,16 +1,16 @@
 {% extends "layouts/educator.html" %}
+{% load sipop %}
 {% block title %}Večerná kontrola – SIPOP{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Večerná kontrola 20:00</h1>
-    <p class="sub">{% if group %}{{ group }} · {{ today|date:"l j. n." }}{% endif %}
-      {% if group %}<span class="pill {% if check %}pill-approved{% else %}pill-neutral{% endif %}">{% if check %}Odoslaná{% else %}Otvorená{% endif %}</span>{% endif %}
-    </p>
+    <div class="eyebrow">{{ today|date:"l j. n." }} · 20:00</div>
+    <h1>Večerná kontrola</h1>
+    {% if group %}<p class="sub">{{ group }} · {% if check %}<span class="pill pill-approved">Odoslaná</span>{% else %}<span class="pill pill-neutral">Otvorená</span>{% endif %}</p>{% endif %}
   </div>
   {% if groups|length > 1 %}
-    <form method="get" class="field" style="margin:0;min-width:14rem">
-      <label for="check-group">Skupina</label>
+    <form method="get" style="min-width:13rem">
+      <label class="visually-hidden" for="check-group">Skupina</label>
       <select id="check-group" name="group" onchange="this.form.submit()">
         {% for g in groups %}<option value="{{ g.pk }}" {% if g.pk == group.pk %}selected{% endif %}>{{ g }}</option>{% endfor %}
       </select>
@@ -20,76 +20,69 @@
 </div>
 
 {% if not group %}
-  <p class="empty">Nemáte žiadnu skupinu ani suplovanie, za ktoré by ste robili kontrolu.</p>
+  <p class="empty">{% icon "moon" "xl" %}Nemáte žiadnu skupinu ani suplovanie, za ktoré by ste robili kontrolu.</p>
 
 {% elif check %}
-  <div class="banner ok" role="status">Odoslané {{ check.submitted_at|date:"j. n. Y H:i" }} ({{ check.submitted_by }}). Zápis je uložený v zborovni a už sa nemení.</div>
-  <div class="table-card">
-    <table class="table stack-mobile">
-      <thead><tr><th>Meno</th><th>Výsledok</th><th>Do kedy / dôvod</th></tr></thead>
-      <tbody>
-        {% for e in check.entries.all %}
-          <tr>
-            <td class="lead">{{ e.student_name }}</td>
-            <td><span class="pill pill-{% if e.result == 'present' %}present{% elif e.result == 'absent' %}absent{% else %}{{ e.result }}{% endif %}">{{ e.get_result_display }}</span></td>
-            <td data-label="Do kedy / dôvod">{% if e.pass_until %}do {{ e.pass_until|date:"H:i" }}{% endif %} {{ e.reason|default:"" }}</td>
-          </tr>
-        {% endfor %}
-      </tbody>
-    </table>
+  <p class="banner ok">{% icon "check" %}<span>Odoslané {{ check.submitted_at|date:"j. n. H:i" }} ({{ check.submitted_by }}). Zápis je v zborovni a už sa nemení.</span></p>
+  <div class="people">
+    {% for e in check.entries.all %}
+      <div class="person">
+        <span class="avatar sm {{ e.student_id|tone }}">{{ e.student_name|slice:":1" }}</span>
+        <div><div class="name">{{ e.student_name }}</div>{% if e.pass_until or e.reason %}<div class="meta">{% if e.pass_until %}do {{ e.pass_until|date:"H:i" }} {% endif %}{{ e.reason }}</div>{% endif %}</div>
+        <div class="info"></div>
+        <div class="side"><span class="pill pill-{% if e.result == 'present' %}present{% elif e.result == 'absent' %}absent{% else %}{{ e.result }}{% endif %}">{{ e.get_result_display }}</span></div>
+      </div>
+    {% endfor %}
   </div>
 
 {% else %}
-  <p class="note">Žiaci doma a na priepustke sú predvyplnení z priepustiek. Označte už iba ostatných, ako prítomných alebo chýbajúcich.</p>
-  {% if before_time %}<div class="banner warn">Kontrola sa robí o 20:00. Odoslať ju môžete aj skôr.</div>{% endif %}
-  {% if error %}<div class="banner error" role="alert">{{ error }}</div>{% endif %}
-
-  <div class="stats" style="--cols: 5" aria-live="polite">
-    <div class="stat mobile-hidden"><span class="label">Celkom</span><span class="value">{{ rows|length }}</span></div>
-    <div class="stat"><span class="label">Prítomní</span><span class="value" data-count="present">0</span></div>
-    <div class="stat"><span class="label">Doma</span><span class="value" data-count="home">{{ counts.home }}</span></div>
-    <div class="stat"><span class="label">Na priepustke</span><span class="value" data-count="on_pass">{{ counts.on_pass }}</span></div>
-    <div class="stat emph"><span class="label">Chýba bez priepustky</span><span class="value" data-count="absent">0</span></div>
+  {% if error %}<p class="banner error" role="alert">{% icon "alert" %}<span>{{ error }}</span></p>{% endif %}
+  <div class="card" style="margin-bottom:1.25rem">
+    <div class="card-row">
+      <div>
+        <div class="card-title"><span data-count="marked">0</span> z <span data-count="open">{{ open_count }}</span> označených</div>
+        <div class="meta">Prítomní <strong data-count="present">0</strong> · Chýba <strong data-count="absent" style="color:var(--bad)">0</strong> · Doma {{ counts.home }} · Na priepustke {{ counts.on_pass }}</div>
+      </div>
+      {% if before_time %}<span class="pill pill-neutral no-dot">{% icon "clock" %}pred 20:00</span>{% endif %}
+    </div>
+    <div class="progress" aria-hidden="true"><span data-progress style="width:0%"></span></div>
   </div>
 
   <form method="post" id="check-form">
     {% csrf_token %}
-    <div class="table-card">
-      <table class="table stack-mobile check-table">
-        <thead><tr><th>Meno</th><th>Izba</th><th>Predvyplnené</th><th>Prítomnosť</th></tr></thead>
-        <tbody>
-          {% for row in rows %}
-            <tr class="{% if row.locked %}muted-row{% endif %}{% if row.chosen == 'absent' %} attention{% endif %}">
-              <td class="lead">{{ row.student }}</td>
-              <td class="sub-cell" data-label="Izba">{{ row.student.room|default:"–" }}</td>
-              <td class="{% if not row.result and not row.without_pass %}mobile-hidden{% endif %}">
-                {% if row.result == "home" %}<span class="pill pill-home">Doma</span>
-                {% elif row.result == "on_pass" %}<span class="pill pill-on_pass">Priepustka do {{ row.pass_until|date:"H:i" }}</span> <span class="muted small">{{ row.reason }}</span>
-                {% elif row.without_pass %}<span class="pill pill-late">Bez priepustky</span>
-                  <a class="btn secondary small" href="{% url 'educator:create_pass' row.student.pk %}">Vytvoriť priepustku</a>
-                {% else %}<span class="muted">–</span>{% endif %}
-              </td>
-              <td class="cell-actions">
-                {% if row.locked %}
-                  <span class="muted small mobile-hidden">predvyplnené</span>
-                {% else %}
-                  <fieldset class="toggle">
-                    <legend class="visually-hidden">{{ row.student }}</legend>
-                    <label><input type="radio" name="s{{ row.student.pk }}" value="present" {% if row.chosen == 'present' %}checked{% endif %}><span>Prítomný</span></label>
-                    <label class="absent"><input type="radio" name="s{{ row.student.pk }}" value="absent" {% if row.chosen == 'absent' %}checked{% endif %}><span>Chýba</span></label>
-                  </fieldset>
-                {% endif %}
-              </td>
-            </tr>
-          {% empty %}
-            <tr><td colspan="4" class="empty">Skupina nemá žiakov.</td></tr>
-          {% endfor %}
-        </tbody>
-      </table>
+    <div class="people">
+      {% for row in rows %}
+        <div class="person {% if row.locked %}muted-row{% endif %}{% if row.chosen == 'absent' %} flagged{% endif %}">
+          <span class="avatar sm {{ row.student.pk|tone }}">{{ row.student|initials }}</span>
+          <div>
+            <div class="name">{{ row.student }}</div>
+            <div class="meta">
+              {% if row.result == "home" %}Doma · {{ row.reason }}
+              {% elif row.result == "on_pass" %}Na priepustke do {{ row.pass_until|date:"H:i" }} · {{ row.reason }}
+              {% elif row.without_pass %}<span style="color:var(--bad);font-weight:700">Odišiel bez priepustky</span> · <a href="{% url 'educator:create_pass' row.student.pk %}">vytvoriť priepustku</a>
+              {% else %}izba {{ row.student.room|default:"–" }}{% endif %}
+            </div>
+          </div>
+          <div class="info"></div>
+          <div class="side {% if not row.locked %}wrap-mobile{% endif %}">
+            {% if row.locked %}
+              <span class="pill pill-{{ row.result }}">{% if row.result == 'home' %}Doma{% else %}Priepustka{% endif %}</span>
+            {% else %}
+              <fieldset class="seg">
+                <legend class="visually-hidden">{{ row.student }}</legend>
+                <label><input type="radio" name="s{{ row.student.pk }}" value="present" {% if row.chosen == 'present' %}checked{% endif %}><span>{% icon "check" %}Prítomný</span></label>
+                <label class="bad"><input type="radio" name="s{{ row.student.pk }}" value="absent" {% if row.chosen == 'absent' %}checked{% endif %}><span>{% icon "x" %}Chýba</span></label>
+              </fieldset>
+            {% endif %}
+          </div>
+        </div>
+      {% empty %}
+        <p class="empty" style="margin:1rem">Skupina nemá žiakov.</p>
+      {% endfor %}
     </div>
-    <div class="page-head" style="margin-top:1rem">
-      <p class="muted small" style="margin:0">Po odoslaní sa zápis uloží a odíde do zborovne. Neskoršie zmeny priepustiek ho nezmenia.</p>
-      <button class="btn lg" type="submit">Odoslať kontrolu</button>
+    <div class="page-head" style="margin-top:1.25rem">
+      <p class="small muted" style="margin:0;max-width:40ch">Po odoslaní sa zápis uloží a odíde do zborovne. Neskoršie zmeny priepustiek ho nezmenia.</p>
+      <button class="btn lg" type="submit">{% icon "check" %}Odoslať kontrolu</button>
     </div>
   </form>
 {% endif %}
@@ -97,17 +90,19 @@
 
 {% block scripts %}
 <script>
-  // Živé počty Prítomní / Chýba podľa označených prepínačov a zvýraznenie chýbajúcich
+  // Živý priebeh: koľko žiakov je označených, prítomní / chýba, zvýraznenie chýbajúcich
   (function () {
     var form = document.getElementById("check-form");
     if (!form) return;
+    function set(name, value) { var el = document.querySelector('[data-count="' + name + '"]'); if (el) el.textContent = value; }
     function update() {
       var present = form.querySelectorAll('input[value="present"]:checked').length;
       var absent = form.querySelectorAll('input[value="absent"]:checked').length;
-      document.querySelector('[data-count="present"]').textContent = present;
-      document.querySelector('[data-count="absent"]').textContent = absent;
-      form.querySelectorAll("tbody tr").forEach(function (tr) {
-        tr.classList.toggle("attention", !!tr.querySelector('input[value="absent"]:checked'));
+      var open = parseInt(document.querySelector('[data-count="open"]').textContent, 10) || 0;
+      set("present", present); set("absent", absent); set("marked", present + absent);
+      document.querySelector("[data-progress]").style.width = (open ? (present + absent) / open * 100 : 100) + "%";
+      form.querySelectorAll(".person").forEach(function (row) {
+        row.classList.toggle("flagged", !!row.querySelector('input[value="absent"]:checked'));
       });
     }
     form.addEventListener("change", update);

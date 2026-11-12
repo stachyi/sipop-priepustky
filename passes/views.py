@@ -48,6 +48,7 @@ def student_home(request):
         {
             "student": student,
             "status": student.current_status,
+            "since": last.created_at if (last := student.last_event) else None,
             "upcoming": recent,
             "events": upcoming_for_student(student)[:3],
         },

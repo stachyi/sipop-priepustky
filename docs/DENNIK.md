@@ -134,3 +134,16 @@ Sem sa zapisuje, čo sa urobilo, prečo a aké boli alternatívy. Slúži ako po
 - **Zborovňa:** výber mena ostal na samostatnej obrazovke (bezpečnejšie s auto-zamknutím, overené testami), na ostatných stránkach je lišta „Zapisuje vychovávateľ: …". Zmena stavu žiaka je priamo na súhrne ako vo wireframe; deň a „od" sa doplnia na teraz.
 
 **Nové funkcie, ktoré wireframy vyžadovali (s testami v `tests/test_wireframe_features.py`):** čas odchodu a návratu pri odchode domov (migrácia `passes 0002`), zrušenie suplovania (prebiehajúce skončí, plánované sa zmaže, AuditLog), stránka Priepustky pre vychovávateľa, vytvorenie priepustky s výberom žiaka, profil žiaka, zmena stavu priamo zo súhrnu zborovne, panel „Nová priepustka" vo vrátnici. `seed_demo` pridáva kolektívky a pár stavov, aby obrazovky neboli prázdne.
+
+## Nový vlastný dizajn „Tatry večer“ (2026-11-12)
+
+Používateľ predchádzajúci vzhľad podľa wireframov zamietol („UI je hrozné, ignoruj wireframy“). Dizajn je teraz vlastný; funkcie a testy ostali rovnaké.
+
+- **Nápad:** internát je v Poprade pod Tatrami a znak internátu je strecha v tvare hrebeňa hôr. Domov žiaka a prihlásenie majú tmavomodrú „večernú“ plochu so siluetou Tatier (`partials/_mountains.html`, inline SVG). Je to jediný dekoratívny prvok, ostatné rozhranie je tiché.
+- **Plochy bez rámčekov:** karty s jemným tieňom a väčším zaoblením namiesto orámovaných boxov a tabuliek všade.
+- **Ikony:** vlastná SVG sada (`partials/_icons.html`, kreslené v štýle Lucide – ISC licencia), tag `{% icon "home" %}`. Navigácia je s ikonami – pôsobí ako aplikácia.
+- **Žiak:** plávajúca tmavá spodná lišta, veľká karta „Tvoj stav“ s časom zmeny, dve akčné dlaždice, priepustky ako lístky s perforáciou, akcie s dátumovým štítkom.
+- **Vychovávateľ:** tmavé bočné menu s ikonami a počtom upozornení, žiadosti ako karty (zelené Schváliť / červené Zamietnuť), žiaci s farebnými iniciálami (`|tone` – stále rovnaká farba pre žiaka), večerná kontrola s priebehom „X z Y označených“ a segmentovým prepínačom.
+- **Vrátnica a zborovňa:** tmavá horná lišta s hodinami, kartičky s ikonami, filtre ako záložky, upozornenia ako farebné karty.
+- **Písmo Figtree** (priateľské, čitateľné, s plnou slovenskou diakritikou).
+- Farby ostávajú z loga (`#24315F`, akcent `#E02736`), tlačidlá `#1f4e8c` podľa zadania.

@@ -1,21 +1,25 @@
 {% extends "base.html" %}
-{# Rozloženie žiaka: mobil (horná lišta + spodná navigácia) #}
+{% load sipop %}
+{# Rozloženie žiaka: mobilná aplikácia s plávajúcou spodnou lištou #}
 {% block body %}
-<header class="topbar">
+{% block header %}
+<header class="appbar">
   {% include "partials/_brand.html" %}
-  {% url 'student:profile' as profile_url %}
-  {% include "partials/_avatar.html" with href=profile_url %}
+  <a class="icon-btn" href="{% url 'notifications' %}" aria-label="Upozornenia{% if unread_count %}, {{ unread_count }} nové{% endif %}">
+    {% icon "bell" %}{% if unread_count %}<span class="badge-dot">{{ unread_count }}</span>{% endif %}
+  </a>
 </header>
+{% endblock %}
 <main class="page">
   {% include "partials/_messages.html" %}
   {% block content %}{% endblock %}
 </main>
-<nav class="bottomnav" aria-label="Hlavná navigácia">
+<nav class="tabbar" aria-label="Hlavná navigácia">
   {% with name=request.resolver_match.url_name %}
-  <a href="{% url 'student:home' %}" {% if name == 'home' or name == 'home_departure' %}aria-current="page"{% endif %}>Domov</a>
-  <a href="{% url 'student:passes' %}" {% if name == 'passes' or name == 'new_pass' %}aria-current="page"{% endif %}>Priepustky</a>
-  <a href="{% url 'student:events' %}" {% if name == 'events' %}aria-current="page"{% endif %}>Akcie</a>
-  <a href="{% url 'student:profile' %}" {% if name == 'profile' %}aria-current="page"{% endif %}>Profil</a>
+  <a href="{% url 'student:home' %}" {% if name == 'home' or name == 'home_departure' %}aria-current="page"{% endif %}>{% icon "home" "lg" %}Domov</a>
+  <a href="{% url 'student:passes' %}" {% if name == 'passes' or name == 'new_pass' %}aria-current="page"{% endif %}>{% icon "ticket" "lg" %}Priepustky</a>
+  <a href="{% url 'student:events' %}" {% if name == 'events' %}aria-current="page"{% endif %}>{% icon "calendar" "lg" %}Akcie</a>
+  <a href="{% url 'student:profile' %}" {% if name == 'profile' %}aria-current="page"{% endif %}>{% icon "user" "lg" %}Profil</a>
   {% endwith %}
 </nav>
 {% endblock %}

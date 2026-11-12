@@ -1,10 +1,11 @@
 {% extends "layouts/educator.html" %}
+{% load sipop %}
 {% block title %}Priepustky – SIPOP{% endblock %}
 {% block content %}
 <div class="page-head">
   <div>
+    <div class="eyebrow">{{ group|default:"" }}</div>
     <h1>Priepustky</h1>
-    <p class="sub">{{ group|default:"" }} · dnes a nasledujúce dni, posledný týždeň</p>
   </div>
   <div class="actions">
     {% if groups|length > 1 %}
@@ -15,21 +16,18 @@
         </select>
       </form>
     {% endif %}
-    {% if group %}<a class="btn" href="{% url 'educator:new_pass' %}?group={{ group.pk }}">Vytvoriť priepustku žiakovi</a>{% endif %}
+    {% if group and can_manage %}<a class="btn" href="{% url 'educator:new_pass' %}?group={{ group.pk }}">{% icon "plus" %}Priepustka žiakovi</a>{% endif %}
   </div>
 </div>
 
 {% for title, items in sections %}
-  <h2>{{ title }} ({{ items|length }})</h2>
-  {% if items %}
-    <div class="table-card">
-      <table class="table stack-mobile">
-        <thead><tr><th>Žiak</th><th>Kedy</th><th>Kam alebo čo</th><th>Stav</th></tr></thead>
-        <tbody>{% for p in items %}{% include "educator/_request.html" with p=p can_decide=can_manage %}{% endfor %}</tbody>
-      </table>
-    </div>
-  {% else %}
-    <p class="empty">Nič tu nie je.</p>
-  {% endif %}
+  <section class="{% if not forloop.first %}section{% endif %}">
+    <div class="section-head"><h2>{{ title }}<span class="count-chip">{{ items|length }}</span></h2></div>
+    {% if items %}
+      <div class="requests">{% for p in items %}{% include "educator/_request.html" with p=p can_decide=can_manage %}{% endfor %}</div>
+    {% else %}
+      <p class="empty">Nič tu nie je.</p>
+    {% endif %}
+  </section>
 {% endfor %}
 {% endblock %}

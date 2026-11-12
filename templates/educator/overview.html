@@ -4,14 +4,15 @@
 {% block content %}
 <div class="page-head">
   <div>
-    <h1>Prehľad skupiny</h1>
-    <p class="sub">Prihlásený: {{ user }}, vychovávateľ</p>
+    <div class="eyebrow">{% now "l j. n." %}</div>
+    <h1>{% if group %}{{ group }}{% else %}Prehľad skupiny{% endif %}</h1>
+    {% if group %}<p class="sub">Vychovávateľ {{ group.educator }}</p>{% endif %}
   </div>
-  <form method="get" class="field" style="margin:0;min-width:15rem">
-    <label for="group-select">Výchovná skupina</label>
+  <form method="get" style="min-width:14rem">
+    <label class="visually-hidden" for="group-select">Výchovná skupina</label>
     <select id="group-select" name="group" onchange="this.form.submit()">
       {% for g in groups %}
-        <option value="{{ g.pk }}" {% if g.pk == group.pk %}selected{% endif %}>{{ g }}{% if g.educator_id == user.pk %} (moja){% elif g.pk in managed_ids %} (suplujem){% endif %}</option>
+        <option value="{{ g.pk }}" {% if g.pk == group.pk %}selected{% endif %}>{{ g }}{% if g.educator_id == user.pk %} · moja{% elif g.pk in managed_ids %} · suplujem{% endif %}</option>
       {% endfor %}
     </select>
     <noscript><button class="btn secondary small" type="submit">Zobraziť</button></noscript>
@@ -19,68 +20,59 @@
 </div>
 
 {% if not group %}
-  <p class="empty">V systéme zatiaľ nie je žiadna skupina.</p>
+  <p class="empty">{% icon "users" "xl" %}V systéme zatiaľ nie je žiadna skupina.</p>
 {% else %}
   {% if my_coverage %}
-    <p class="note">Suplujete za: {{ group.educator }} ({{ group }}), od {{ my_coverage.valid_from|date:"j. n." }} do {{ my_coverage.valid_to|date:"j. n. H:i" }}. Detaily a žiadosti skupiny vidíte aj vy.</p>
+    <p class="note">{% icon "swap" %}<span>Suplujete za {{ group.educator }} do {{ my_coverage.valid_to|date:"j. n. H:i" }}. Môžete schvaľovať, vytvárať priepustky aj robiť večernú kontrolu.</span></p>
   {% endif %}
   {% if covered_by %}
-    <p class="note">Vašu skupinu teraz supluje {{ covered_by.grantee }} (do {{ covered_by.valid_to|date:"j. n. H:i" }}).</p>
+    <p class="note">{% icon "swap" %}<span>Vašu skupinu teraz supluje {{ covered_by.grantee }} (do {{ covered_by.valid_to|date:"j. n. H:i" }}).</span></p>
   {% endif %}
   {% if not can_manage %}
-    <div class="banner warn" role="status">Skupinu {{ group }} vidíte len na čítanie. Meniť môže {{ group.educator }} alebo jeho zástup.</div>
+    <p class="note warn">{% icon "lock" %}<span>Skupinu vidíte len na čítanie. Meniť môže {{ group.educator }} alebo jeho zástup.</span></p>
   {% endif %}
 
-  <div class="stats" style="--cols: {% if alerts %}5{% else %}4{% endif %}" aria-label="Počty žiakov">
-    <div class="stat"><span class="label">Celkom</span><span class="value">{{ students|length }}</span></div>
-    <div class="stat"><span class="label">Na internáte</span><span class="value">{{ counts.in_dorm }}</span></div>
-    <div class="stat"><span class="label">Na priepustke</span><span class="value">{{ counts.on_pass }}</span></div>
-    <div class="stat"><span class="label">Doma</span><span class="value">{{ counts.home }}</span></div>
-    {% if alerts %}<div class="stat danger"><span class="label">Meškanie / nezhoda</span><span class="value">{{ alerts }}</span></div>{% endif %}
+  <div class="stats" style="--cols: 4">
+    <div class="stat"><span class="ic tone-in_dorm">{% icon "home" %}</span><div><span class="label">Na internáte</span><span class="value">{{ counts.in_dorm }}<span class="small muted" style="font-weight:600"> / {{ students|length }}</span></span></div></div>
+    <div class="stat"><span class="ic tone-on_pass">{% icon "out" %}</span><div><span class="label">Na priepustke</span><span class="value">{{ counts.on_pass }}</span></div></div>
+    <div class="stat"><span class="ic tone-home">{% icon "pin" %}</span><div><span class="label">Doma</span><span class="value">{{ counts.home }}</span></div></div>
+    <div class="stat {% if alerts %}alert{% endif %}"><span class="ic tone-late">{% icon "alert" %}</span><div><span class="label">Meškanie / nezhoda</span><span class="value">{{ alerts }}</span></div></div>
   </div>
 
-  <h2>Žiadosti na schválenie ({{ pending|length }})</h2>
-  {% if pending %}
-    <div class="table-card">
-      <table class="table stack-mobile">
-        <thead><tr><th>Žiak</th><th>Kedy</th><th>Kam alebo čo</th><th>{% if can_manage %}Dôvod a rozhodnutie{% else %}Stav{% endif %}</th></tr></thead>
-        <tbody>
-          {% for p in pending %}{% include "educator/_request.html" with p=p can_decide=can_manage %}{% endfor %}
-        </tbody>
-      </table>
+  <section>
+    <div class="section-head"><h2>Žiadosti na schválenie<span class="count-chip">{{ pending|length }}</span></h2></div>
+    {% if pending %}
+      <div class="requests">
+        {% for p in pending %}{% include "educator/_request.html" with p=p can_decide=can_manage %}{% endfor %}
+      </div>
+    {% else %}
+      <p class="empty">{% icon "check" "xl" %}Všetko vybavené – žiadne čakajúce žiadosti.</p>
+    {% endif %}
+  </section>
+
+  <section class="section">
+    <div class="section-head">
+      <h2>Žiaci<span class="count-chip">{{ students|length }}</span></h2>
+      {% if can_manage %}<a class="btn small" href="{% url 'educator:new_pass' %}?group={{ group.pk }}">{% icon "plus" %}Priepustka žiakovi</a>{% endif %}
     </div>
-  {% else %}
-    <p class="empty">Žiadne čakajúce žiadosti.</p>
-  {% endif %}
-
-  <div class="page-head" style="margin:1.75rem 0 .75rem">
-    <h2 style="margin:0">Žiaci skupiny</h2>
-    {% if can_manage %}<a class="btn" href="{% url 'educator:new_pass' %}?group={{ group.pk }}">Vytvoriť priepustku žiakovi</a>{% endif %}
-  </div>
-  <div class="table-card">
-    <table class="table stack-mobile compact-table">
-      <thead><tr><th>Meno</th><th>Izba</th><th>Stav</th><th>Priepustka</th>{% if can_manage %}<th>Akcia</th>{% endif %}</tr></thead>
-      <tbody>
-        {% for s in students %}
-          <tr>
-            <td class="lead">{{ s }}</td>
-            <td class="sub-cell" data-label="Izba">{{ s.room|default:"–" }}</td>
-            <td class="pill-cell"><span class="pill pill-{{ s.status_value }}">{{ s.status_value|status_label }}</span></td>
-            <td class="sub-cell {% if not pass_info|get_item:s.pk %}mobile-hidden{% endif %}" data-label="Priepustka">{{ pass_info|get_item:s.pk|default:"–" }}</td>
-            {% if can_manage %}
-              <td class="cell-actions">
-                <div class="actions">
-                  {% if s.status_value != "home" %}<a class="btn secondary small" href="{% url 'educator:set_home' s.pk %}" aria-label="Nastaviť doma: {{ s }}">Nastaviť doma</a>{% endif %}
-                  <a class="btn secondary small" href="{% url 'educator:create_pass' s.pk %}" aria-label="Priepustka pre {{ s }}">Priepustka</a>
-                </div>
-              </td>
-            {% endif %}
-          </tr>
-        {% empty %}
-          <tr><td colspan="5" class="empty">Skupina nemá žiadnych žiakov.</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+    <div class="people">
+      {% for s in students %}
+        <div class="person {% if s.status_value == 'late' or s.status_value == 'mismatch' %}flagged{% endif %}">
+          <span class="avatar sm {{ s.pk|tone }}">{{ s|initials }}</span>
+          <div><div class="name">{{ s }}</div><div class="meta">{% if s.room %}izba {{ s.room }}{% else %}bez izby{% endif %}</div></div>
+          <div class="info">{{ pass_info|get_item:s.pk|default:"" }}</div>
+          <div class="side"><span class="pill pill-{{ s.status_value }}">{{ s.status_value|status_label }}</span></div>
+          {% if can_manage %}
+            <div class="row-actions">
+              <a class="btn soft small" href="{% url 'educator:create_pass' s.pk %}" aria-label="Priepustka pre {{ s }}">{% icon "ticket" %}Priepustka</a>
+              {% if s.status_value != "home" %}<a class="btn secondary small" href="{% url 'educator:set_home' s.pk %}" aria-label="Nastaviť doma: {{ s }}">{% icon "pin" %}Doma</a>{% endif %}
+            </div>
+          {% endif %}
+        </div>
+      {% empty %}
+        <p class="empty" style="margin:1rem">Skupina nemá žiadnych žiakov.</p>
+      {% endfor %}
+    </div>
+  </section>
 {% endif %}
 {% endblock %}

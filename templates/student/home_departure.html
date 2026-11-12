@@ -2,12 +2,14 @@
 {% load sipop %}
 {% block title %}Odchod domov – SIPOP{% endblock %}
 {% block content %}
-<div class="title-row" style="margin-bottom:1rem">
-  <a class="back" href="{% url 'student:home' %}">← Späť</a>
-  <h1>Nahlásiť odchod domov</h1>
+<a class="back" href="{% url 'student:home' %}">{% icon "chevron-left" %}Späť</a>
+<div class="page-head" style="margin-top:.25rem">
+  <div>
+    <h1>Odchod domov</h1>
+    <p class="sub">Neschvaľuje sa – vrátnica a vychovávateľ ho uvidia hneď.</p>
+  </div>
 </div>
-<p class="note">Odchod domov sa neschvaľuje. Informácia ide rovno na vrátnicu a vychovávateľ ju vidí v prehľade skupiny.</p>
-<form method="post" novalidate>
+<form method="post" class="form-card" novalidate>
   {% csrf_token %}
   <div class="row">
     {% include "partials/_field.html" with field=form.leave_date %}
@@ -18,18 +20,23 @@
     {% include "partials/_field.html" with field=form.return_time %}
   </div>
   {% include "partials/_field.html" with field=form.note %}
-  <button class="btn block lg" type="submit">Nahlásiť odchod</button>
+  <button class="btn block lg" type="submit">{% icon "pin" %}Nahlásiť odchod</button>
 </form>
 
-<h2>Moje nahlásené odchody</h2>
-<div class="stack">
-  {% for hd in recent %}
-    <article class="card">
-      <div class="card-title">{{ hd.leave_date|relday }}{% if hd.leave_time %} {{ hd.leave_time|time:"H:i" }}{% endif %}{% if hd.return_date %} → {{ hd.return_date|relday|lower }}{% if hd.return_time %} {{ hd.return_time|time:"H:i" }}{% endif %}{% endif %}</div>
-      {% if hd.note %}<div class="meta">{{ hd.note }}</div>{% endif %}
-    </article>
-  {% empty %}
-    <p class="empty">Zatiaľ nemáš nahlásený žiadny odchod.</p>
-  {% endfor %}
-</div>
+<section class="section">
+  <div class="section-head"><h2>Nahlásené odchody</h2></div>
+  <div class="stack">
+    {% for hd in recent %}
+      <article class="card event">
+        <span class="date-chip" aria-hidden="true"><span class="m">{{ hd.leave_date|date:"b" }}</span><span class="day">{{ hd.leave_date|date:"j" }}</span></span>
+        <div>
+          <div class="card-title">{{ hd.leave_date|relday }}{% if hd.leave_time %} o {{ hd.leave_time|time:"H:i" }}{% endif %}</div>
+          <div class="meta">{% if hd.return_date %}Návrat {{ hd.return_date|relday|lower }}{% if hd.return_time %} {{ hd.return_time|time:"H:i" }}{% endif %}{% else %}Návrat neuvedený{% endif %}{% if hd.note %} · {{ hd.note }}{% endif %}</div>
+        </div>
+      </article>
+    {% empty %}
+      <p class="empty">{% icon "pin" "xl" %}Zatiaľ si nenahlásil žiadny odchod.</p>
+    {% endfor %}
+  </div>
+</section>
 {% endblock %}
