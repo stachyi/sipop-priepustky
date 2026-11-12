@@ -46,6 +46,8 @@ staffroom_patterns = (
         path("suhrn/", views.staffroom_summary, name="summary"),
         path("ziaci/", views.staffroom_students, name="students"),
         path("ziak/<int:pk>/stav/", views.staffroom_change_status, name="change_status"),
+        path("export.xlsx", views.staffroom_export_xlsx, name="export_xlsx"),
+        path("export.pdf", views.staffroom_export_pdf, name="export_pdf"),
     ],
     "staffroom",
 )

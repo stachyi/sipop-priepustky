@@ -7,7 +7,8 @@
     <label class="visually-hidden" for="day">Deň</label>
     <input type="date" id="day" name="date" value="{{ day|date:'Y-m-d' }}">
     <button class="btn secondary" type="submit">Zobraziť</button>
-    {% block exports %}{% endblock %}
+    <a class="btn secondary" href="{% url 'staffroom:export_pdf' %}?date={{ day|date:'Y-m-d' }}">Stiahnuť PDF</a>
+    <a class="btn secondary" href="{% url 'staffroom:export_xlsx' %}?date={{ day|date:'Y-m-d' }}">Stiahnuť Excel</a>
   </form>
 </div>
 

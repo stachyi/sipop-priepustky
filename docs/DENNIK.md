@@ -51,3 +51,18 @@ Sem sa zapisuje, čo sa urobilo, prečo a aké boli alternatívy. Slúži ako po
 - **Písmo Atkinson Hyperlegible** (navrhnuté pre čitateľnosť, rozlišuje 0/O preškrtnutou nulou). Ak nie je internet, použije sa systémové písmo.
 - **Preklik cez Playwright**: plugin playwright sa aktivuje až v relácii spustenej priamo v projekte, preto preklik robí skript `scripts/walkthrough.py` s Python balíkom `playwright` (len vývojový nástroj, nie je v `requirements.txt` aplikácie; inštalácia: `pip install playwright` + `python -m playwright install chromium`). Výhoda: preklik sa dá kedykoľvek zopakovať. Screenshoty v `docs/screens/`.
 - **Nájdené pri preklikaní a opravené:** zdvojené „Ešte neplatí" vo vrátnici, stiesnené riadky žiakov na mobile.
+
+## Fáza 2 – večerná kontrola, zborovňa, export (2026-11-12)
+
+**Čo pribudlo:** večerná kontrola so snapshotom, zborovňa (výber mena + PIN, auto-zamknutie, Uzamknúť, súhrn po skupinách, priepustky dňa, zmena stavu žiaka s AuditLog), export dňa do PDF a Excelu. 109 testov.
+
+**Rozhodnutia a prečo:**
+- **Snapshot kopíruje údaje** (meno, „do kedy", dôvod) do `AttendanceEntry`, nie len odkaz na priepustku. Neskoršia zmena priepustky alebo mena žiaka tak snapshot nezmení (otestované).
+- **Jedna kontrola na skupinu a deň** stráži `UniqueConstraint` v DB aj kontrola v službe; súbežné odoslanie z dvoch mobilov skončí zrozumiteľnou chybou, nie duplicitou.
+- **Predvyplnení žiaci sú zamknutí** (doma / na priepustke s „do kedy" a dôvodom); vychovávateľ označuje len ostatných Prítomný/Chýba, ako hovorí zadanie. Kontrolu robí vychovávateľ alebo zástup (nie účet zborovne).
+- **Zborovňa – výber mena v session** (`staffroom_educator_id`) a **auto-zamknutie v middleware** (`StaffroomLockMiddleware`, 5 minút, nastaviteľné `STAFFROOM_LOCK_MINUTES`). Na strane prehliadača malý skript po nečinnosti obnoví stránku, aby na obrazovke nezostali údaje. Alternatíva – samostatné prihlásenie každého vychovávateľa – by bola pomalá na spoločnom počítači.
+- **PIN je uložený ako hash** (rovnaký mechanizmus ako heslá Djanga), nikdy ako text.
+- **Každá akcia zborovne ide cez `core/staffroom.py`**, ktorý zapíše `StatusEvent` (so `acting_educator`) aj `AuditLog`. Nedá sa zabudnúť na audit.
+- **Zborovňa pri priepustke vyžaduje „do kedy" aj dôvod** – sú to údaje, ktoré sa diktujú zodpovednému vychovávateľovi.
+- **Export:** jedna funkcia `day_report()` pripraví riadky a Excel aj PDF z nej len kreslia – čísla sú v oboch vždy rovnaké. PDF používa TTF písmo Arial z Windows (`PDF_FONT_PATH`), lebo štandardné PDF písma nemajú znaky ako č, ľ, ť; ak písmo chýba, použije sa Helvetica bez diakritiky.
+- **Súhrn berie čísla zo snapshotov**, nie zo živých stavov – zborovňa vidí presne to, čo vychovávateľ odoslal.

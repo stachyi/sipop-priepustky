@@ -93,8 +93,32 @@ def main() -> None:
         expect(row.get_by_text("Na internáte")).to_be_visible()
         page.close()
 
+        # 4) večerná kontrola (len zobrazenie, aby sa skript dal spúšťať opakovane)
+        page = browser.new_page(viewport=MOBILE)
+        login(page, "horvath")
+        page.goto(f"{BASE}/vychovavatel/vecerna-kontrola/")
+        expect(page.get_by_role("heading", name="Večerná kontrola")).to_be_visible()
+        shot(page, "09-vychovavatel-vecerna-kontrola")
+        page.close()
+
+        # 5) zborovňa: výber mena, súhrn, zmena stavu, uzamknutie
+        page = browser.new_page(viewport=DESKTOP)
+        login(page, "zborovna")
+        expect(page.get_by_role("heading", name="Kto pracuje v zborovni?")).to_be_visible()
+        page.get_by_label("Nováková Jana").check()
+        shot(page, "10-zborovna-vyber")
+        page.get_by_role("button", name="Pokračovať").click()
+        expect(page.get_by_text("Večerná kontrola po skupinách")).to_be_visible()
+        shot(page, "11-zborovna-suhrn")
+        page.get_by_role("link", name="Zmena stavu žiaka").click()
+        page.get_by_role("link", name="Zmeniť stav").first.click()
+        shot(page, "12-zborovna-zmena-stavu")
+        page.get_by_role("button", name="Uzamknúť").click()
+        expect(page.get_by_role("heading", name="Kto pracuje v zborovni?")).to_be_visible()
+        page.close()
+
         browser.close()
-    print("OK: ziak -> vychovavatel -> vratnik")
+    print("OK: ziak -> vychovavatel -> vratnik -> kontrola -> zborovna")
 
 
 if __name__ == "__main__":

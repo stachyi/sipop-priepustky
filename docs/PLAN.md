@@ -68,9 +68,9 @@
   - `core.staffroom`: `select_educator(request, educator, pin)`, `get_acting_educator(request) -> User | None`, middleware `StaffroomLockMiddleware`.
   - `attendance.services.daily_summary(date) -> dict` (riadky po skupinách + spolu).
   - Testy: bez výberu → presmerovanie na výber; po 6 min nečinnosti zamknuté; zlý PIN odmietnutý; zmena stavu zapíše AuditLog s `acting_educator`.
-- [ ] **2.3** Export dňa: `core/exports.py` → `export_day_xlsx(date) -> bytes`, `export_day_pdf(date) -> bytes` (reportlab + TTF s diakritikou).
+- [x] **2.3** Export dňa: `core/exports.py` → `export_day_xlsx(date) -> bytes`, `export_day_pdf(date) -> bytes` (reportlab + TTF s diakritikou).
   - Testy: Excel má v súhrne správne čísla; PDF začína `%PDF` a obsahuje meno žiaka.
-- [ ] **2.4** Zápis do DENNIK, push.
+- [x] **2.4** Zápis do DENNIK, push.
 
 ## FÁZA 3 – Suplovanie, kolektívky, notifikácie, PWA
 

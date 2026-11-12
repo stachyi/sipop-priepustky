@@ -33,7 +33,7 @@
     </ul>
   </div>
 {% else %}
-  <p class="muted">{{ group }}, {{ today|date:"l j. n." }}. Žiaci doma a na priepustke sú predvyplnení. Ostatných označ.</p>
+  <p class="muted">{{ group }}, {{ today|date:"l j. n." }}<br>Žiaci doma a na priepustke sú predvyplnení. Ostatných označ.</p>
   {% if before_time %}<div class="banner warn">Kontrola sa robí o 20:00. Odoslať ju môžeš aj skôr.</div>{% endif %}
   {% if error %}<div class="banner error" role="alert">{{ error }}</div>{% endif %}
 

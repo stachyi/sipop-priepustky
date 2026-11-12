@@ -3,6 +3,7 @@ from datetime import date
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -11,7 +12,7 @@ from accounts.models import Student, User
 from attendance.services import daily_summary, students_with_status
 from passes.models import HomeDeparture, Pass
 
-from . import staffroom
+from . import exports, staffroom
 from .forms import StaffroomStatusForm
 from .permissions import role_required
 
@@ -118,3 +119,22 @@ def staffroom_change_status(request, pk: int):
             messages.success(request, f"{student} je na priepustke. Zapísané za: {acting}.")
         return redirect("staffroom:students")
     return render(request, "staffroom/change_status.html", {"form": form, "student": student})
+
+
+@staffroom.staffroom_required
+def staffroom_export_xlsx(request):
+    day = _day_from(request)
+    response = HttpResponse(
+        exports.export_day_xlsx(day),
+        content_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+    response["Content-Disposition"] = f'attachment; filename="sipop-{day.isoformat()}.xlsx"'
+    return response
+
+
+@staffroom.staffroom_required
+def staffroom_export_pdf(request):
+    day = _day_from(request)
+    response = HttpResponse(exports.export_day_pdf(day), content_type="application/pdf")
+    response["Content-Disposition"] = f'attachment; filename="sipop-{day.isoformat()}.pdf"'
+    return response
