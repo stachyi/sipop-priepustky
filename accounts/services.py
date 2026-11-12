@@ -79,7 +79,11 @@ def pick_substitute(educator: User, start: datetime, end: datetime) -> User | No
     """Vyberie zástup: prvý dostupný preferovaný, inak najmenej vyťažený (pri zhode abecedne)."""
     for pref in PreferredSubstitute.objects.filter(educator=educator).select_related("substitute"):
         candidate = pref.substitute
-        if candidate.is_active and is_available(candidate, start, end):
+        if (
+            candidate.is_active
+            and candidate.role == User.Role.EDUCATOR
+            and is_available(candidate, start, end)
+        ):
             return candidate
 
     absent_ids = Absence.objects.overlapping(start, end).values("educator_id")
@@ -96,6 +100,15 @@ def pick_substitute(educator: User, start: datetime, end: datetime) -> User | No
         .order_by("load", "last_name", "first_name")
         .first()
     )
+
+
+def _fully_covered(group: Group, start: datetime, end: datetime) -> bool:
+    """Má skupina zástup na CELÉ obdobie, ktorý v tom čase sám nechýba?
+
+    Čiastočné suplovanie alebo zástup, ktorý je sám neprítomný, sa nepočíta.
+    """
+    spanning = Coverage.objects.filter(group=group, valid_from__lte=start, valid_to__gte=end)
+    return any(is_available(c.grantee, start, end) for c in spanning.select_related("grantee"))
 
 
 @transaction.atomic
@@ -124,10 +137,7 @@ def create_absence(
 
     created: list[Coverage] = []
     for group in educator.own_groups.all():
-        already_covered = (
-            Coverage.objects.filter(group=group).overlapping(start, end).exclude(grantee=educator)
-        ).exists()
-        if already_covered:
+        if _fully_covered(group, start, end):
             continue
         substitute = pick_substitute(educator, start, end)
         if substitute is None:

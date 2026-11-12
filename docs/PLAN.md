@@ -85,4 +85,4 @@
 ## FÁZA 4 – Dokončenie (až po fázach 0–3)
 
 - [x] **4.1** README, `docs/architektura.md`, prehľad pokrytia testami.
-- [ ] **4.2** Upratanie kódu, finálny code review (oprávnenia, StatusEvent), push.
+- [x] **4.2** Upratanie kódu, finálny code review (oprávnenia, StatusEvent), push.

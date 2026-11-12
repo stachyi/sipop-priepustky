@@ -17,7 +17,8 @@ from .forms import HomeDepartureForm, PassForm, ReasonForm
 from .models import Pass
 
 STUDENT = User.Role.STUDENT
-STAFF = (User.Role.EDUCATOR, User.Role.STAFFROOM, User.Role.ADMIN)
+# Zborovňa koná len cez svoje obrazovky (výber vychovávateľa + AuditLog), nie tu.
+STAFF = (User.Role.EDUCATOR, User.Role.ADMIN)
 
 OUTSIDE_WINDOWS_MSG = (
     "V tomto čase nie je priepustka potrebná (potrebná je 16:00–18:00 a po 20:00). "
@@ -166,7 +167,8 @@ def set_home_view(request, pk: int):
     student = _manageable_student(request, pk)
     form = ReasonForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        set_home(student, by=request.user, source="educator", reason=form.cleaned_data["reason"])
+        source = "educator" if request.user.role == User.Role.EDUCATOR else "staffroom"
+        set_home(student, by=request.user, source=source, reason=form.cleaned_data["reason"])
         messages.success(request, f"{student} je evidovaný ako doma.")
         return redirect(f"{_overview_url()}?group={student.group_id}")
     return render(request, "educator/set_home.html", {"form": form, "student": student})

@@ -17,6 +17,15 @@ PASS_WINDOWS = [(time(16, 0), time(18, 0)), (time(20, 0), time(23, 59, 59))]
 AUTO_APPROVE_ROLES = {User.Role.EDUCATOR, User.Role.STAFFROOM, User.Role.ADMIN}
 
 
+def pass_end(day: date, time_from: time, time_to: time) -> datetime:
+    """Koniec priepustky. Večerná priepustka (od 20:00) môže skončiť po polnoci,
+    napr. 21:00–00:30 – vtedy „do" patrí na nasledujúci deň."""
+    end_day = day
+    if time_to <= time_from and time_from >= PASS_WINDOWS[1][0]:
+        end_day = day + timedelta(days=1)
+    return timezone.make_aware(datetime.combine(end_day, time_to))
+
+
 def pass_outside_windows(valid_from: datetime, valid_to: datetime) -> bool:
     """True, ak sa interval priepustky neprekrýva so žiadnym oknom 16–18 / po 20:00."""
     start = timezone.localtime(valid_from)

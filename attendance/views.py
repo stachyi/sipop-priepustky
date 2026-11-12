@@ -18,7 +18,8 @@ from . import services
 from .models import AttendanceCheck, StatusEvent
 
 S = StatusEvent.Status
-STAFF = (User.Role.EDUCATOR, User.Role.STAFFROOM, User.Role.ADMIN)
+# Zborovňa koná len cez svoje obrazovky (výber vychovávateľa + AuditLog), nie tu.
+STAFF = (User.Role.EDUCATOR, User.Role.ADMIN)
 GATE = (User.Role.GATEKEEPER, User.Role.ADMIN)
 
 
@@ -94,10 +95,8 @@ def _gate_info(student_ids, now: datetime) -> tuple[dict, dict]:
     today = timezone.localdate(now)
     homes: dict[int, HomeDeparture] = {}
     for hd in (
-        HomeDeparture.objects.filter(
-            student_id__in=student_ids, leave_date__lte=today, status_events__isnull=True
-        )
-        .exclude(return_date__lt=today)
+        services.open_home_departures(today)
+        .filter(student_id__in=student_ids)
         .order_by("-leave_date")
     ):
         homes.setdefault(hd.student_id, hd)

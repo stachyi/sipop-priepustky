@@ -5,7 +5,7 @@ from datetime import datetime, time
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Exists, OuterRef, QuerySet, Subquery, Value
+from django.db.models import Exists, OuterRef, Q, QuerySet, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
@@ -93,16 +93,23 @@ def relevant_pass(student: Student, now: datetime | None = None) -> Pass | None:
     )
 
 
+def open_home_departures(today) -> QuerySet[HomeDeparture]:
+    """Nespracované odchody domov platné dnes.
+
+    Bez dátumu návratu platí len v deň odchodu – starý zabudnutý odchod
+    tak nikdy neprebije platnú priepustku.
+    """
+    return HomeDeparture.objects.filter(
+        Q(return_date__isnull=True, leave_date=today)
+        | Q(return_date__isnull=False, leave_date__lte=today, return_date__gte=today),
+        status_events__isnull=True,
+    )
+
+
 def pending_home_departure(student: Student, now: datetime | None = None) -> HomeDeparture | None:
     """Nahlásený odchod domov na dnes, ktorý vrátnica ešte nespracovala."""
     today = timezone.localdate(now or timezone.now())
-    return (
-        HomeDeparture.objects.filter(student=student, leave_date__lte=today)
-        .exclude(return_date__lt=today)
-        .filter(status_events__isnull=True)
-        .order_by("-leave_date")
-        .first()
-    )
+    return open_home_departures(today).filter(student=student).order_by("-leave_date").first()
 
 
 # ---------- vrátnica ----------
@@ -118,6 +125,11 @@ class DepartureResult:
 def gate_departure(student: Student, *, by: User, now: datetime | None = None) -> DepartureResult:
     """Vrátnik stlačil „Odišiel". Nič sa neblokuje, len sa vráti varovanie."""
     now = now or timezone.now()
+
+    last = student.last_event
+    if last and last.status in (S.ON_PASS, S.HOME, S.LATE):
+        # už je vonku (dvojklik, druhý počítač) – nezapisujeme duplicitu
+        return DepartureResult(last)
 
     home = pending_home_departure(student, now)
     if home:
@@ -139,9 +151,11 @@ def gate_departure(student: Student, *, by: User, now: datetime | None = None) -
     return DepartureResult(event, without_pass=True)
 
 
-def gate_arrival(student: Student, *, by: User) -> StatusEvent:
+def gate_arrival(student: Student, *, by: User) -> StatusEvent | None:
     """Vrátnik stlačil „Prišiel". Návrat sa naviaže na priepustku, ktorej sa týkal."""
     last = student.last_event
+    if last is None or last.status == S.IN_DORM:
+        return last  # už je na internáte – nezapisujeme duplicitu
     return change_status(
         student,
         S.IN_DORM,
@@ -230,25 +244,36 @@ def prefill_check(group, now: datetime | None = None) -> list[dict]:
     students = list(
         students_with_status().filter(group=group).order_by("user__last_name", "user__first_name")
     )
-    active = {
+    # platné priepustky, ktoré vrátnica ešte nespracovala (kto sa už vrátil, sem nepatrí)
+    handled = StatusEvent.objects.filter(pass_obj=OuterRef("pk")).exclude(source="system")
+    unused_active = {
         p.student_id: p
-        for p in Pass.objects.active_at(now).filter(student__group=group).order_by("valid_from")
+        for p in Pass.objects.active_at(now)
+        .filter(student__group=group)
+        .annotate(handled=Exists(handled))
+        .filter(handled=False)
+        .order_by("valid_from")
     }
     last_passes = Pass.objects.in_bulk([s.last_pass_id for s in students if s.last_pass_id])
 
     rows = []
     for s in students:
         row = {"student": s, "result": None, "pass_until": None, "reason": "", "locked": False}
-        pass_obj = active.get(s.pk)
+        pass_obj = None
         if s.status_value in (S.ON_PASS, S.LATE) and s.last_pass_id:
             pass_obj = last_passes.get(s.last_pass_id)
+        elif s.status_value in (S.IN_DORM, S.MISMATCH):
+            pass_obj = unused_active.get(s.pk)
         if s.status_value == S.HOME:
             row.update(result=R.HOME, reason=s.status_reason or "Doma", locked=True)
         elif pass_obj:
+            reason = pass_obj.destination
+            if s.status_value == S.LATE:
+                reason += " – mešká"
             row.update(
                 result=R.ON_PASS,
                 pass_until=pass_obj.valid_to,
-                reason=pass_obj.destination,
+                reason=reason,
                 locked=True,
             )
         rows.append(row)

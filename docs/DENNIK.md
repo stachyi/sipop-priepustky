@@ -93,3 +93,28 @@ Sem sa zapisuje, čo sa urobilo, prečo a aké boli alternatívy. Slúži ako po
 - Prejdené: oprávnenia všetkých views (každá akcia nad žiakom/priepustkou/skupinou volá `permissions.py`), CSRF na všetkých POST (aj HTMX a push cez hlavičku), XSS (autoescape, žiadne `|safe`), presmerovanie po prihlásení (Django overuje `next`), tajomstvá len v `.env`, `X-Frame-Options: DENY`, bezpečné cookies pri `DEBUG=False`.
 - **Opravené:** (1) neobmedzené hádanie hesla a 4-miestneho PIN-u → po 5 chybách zámok na 15 minút (`core/throttle.py`, cache Djanga, bez knižnice); (2) nový riadok v názve akcie by zhodil odoslanie e-mailu (`BadHeaderError`) → predmet sa čistí; (3) odber push prijme len `https://` adresu.
 - **Vedome neriešené (popísať v práci):** `SECURE_HSTS_PRELOAD` (vyžaduje registráciu domény), Content-Security-Policy (aplikácia má 2 malé inline skripty; CSP by bola ďalšia vrstva pri nasadení), cache pre throttle je v pamäti procesu – pri viacerých procesoch na serveri treba zdieľanú cache.
+
+## Fáza 4 – dokončenie a finálny code review (2026-11-12)
+
+**Čo pribudlo:** úplné README (inštalácia na Windows, spustenie, demo účty, testy), `docs/architektura.md` (podklad pre text práce s diagramami), `docs/pokrytie-testov.md` (169 testov, pokrytie 95 %; meria sa vývojovým nástrojom `coverage`, ktorý nie je súčasťou aplikácie).
+
+**Code review** (nezávislý recenzent, zameranie na oprávnenia a pravidlo StatusEvent). Potvrdil: oprávnenia sú na jednom mieste, jediný zápis stavu je `change_status()`, snapshot kontroly je správne nemenný. Nálezy (každý má regresný test v `tests/test_review_fixes.py`):
+
+| # | Závažnosť | Nález | Oprava |
+|---|---|---|---|
+| 1 | kritická | Účet zborovne mohol cez obrazovky vychovávateľa schvaľovať a meniť stavy **bez vybraného mena a bez AuditLog** (aj zamknutý). | Obrazovky vychovávateľa už zborovňa nepoužíva; koná len cez svoje obrazovky, kde je výber mena a AuditLog povinný. |
+| 2 | dôležitá | Starý nespracovaný odchod domov bez dátumu návratu „prebil" platnú priepustku na vrátnici. | Odchod bez dátumu návratu platí len v deň odchodu (`open_home_departures`). |
+| 3 | dôležitá | Žiak, ktorý sa už vrátil, bol vo večernej kontrole zamknutý ako „na priepustke". | Predvyplní sa len priepustka, na ktorej žiak je, alebo platná priepustka, ktorú vrátnica ešte nespracovala. Meškajúci majú v dôvode „mešká". |
+| 4 | dôležitá | Čiastočné suplovanie (alebo zástup, ktorý sám chýba) zablokovalo automatické pridelenie. | Za pokrytú sa považuje skupina len so zástupom na celé obdobie, ktorý je dostupný. |
+| 5 | dôležitá | Akcia zborovne nebola v jednej transakcii – pri chybe mohol ostať stav bez AuditLog. | `@transaction.atomic` na akciách zborovne. |
+| 6 | menšia | Dvojklik / dva počítače na vrátnici zapísali duplicitné eventy. | Odišiel/Prišiel nič nezapíše, ak už stav zodpovedá. |
+| 9 | menšia | Večerná priepustka nemohla trvať cez polnoc (21:00–00:30). | `pass_end()`: ak „do" ≤ „od" a „od" je po 20:00, koniec je na druhý deň. |
+| 10 | menšia | Ktokoľvek mohol piatimi zlými heslami zamknúť spoločný účet (zborovňa, vrátnica). | Zámok podľa mena **a** adresy počítača. |
+| 11 | menšia | Admin pri „doma" zapísal zdroj „vychovávateľ". | Zdroj podľa roly. |
+| 14 | menšia | Preferovaný zástup, ktorý už nie je vychovávateľ, zhodil celé zadanie neprítomnosti. | Preferovaní sa filtrujú aj podľa roly. |
+
+**Vedome ponechané (do práce ako známe obmedzenia):**
+- #7 `detect_alerts` beží pri otvorení prezenčky; pri dvoch súbežných načítaniach môže vzniknúť duplicitný systémový event (neškodí – stav je rovnaký). Riešením by bol plánovač úloh alebo zámok v DB.
+- #12 Push odber zostáva v zariadení aj po odhlásení, kým sa neprihlási niekto iný. Riešenie: pri odhlásení zrušiť odber v prehliadači.
+- #13 Neprítomný vychovávateľ môže dál spravovať vlastnú skupinu (zadanie zakazuje len *suplovanie* počas neprítomnosti) – zámerné, napr. keď sa vráti skôr.
+- Priepustky zadané zborovňou majú ako „schválil" účet Zborovňa; meno vychovávateľa je v AuditLog.

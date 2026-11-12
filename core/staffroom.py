@@ -5,6 +5,7 @@ from datetime import datetime
 from functools import wraps
 
 from django.conf import settings
+from django.db import transaction
 from django.shortcuts import redirect
 
 from accounts.models import Student, User
@@ -79,6 +80,7 @@ def staffroom_required(view):
 # ---------- akcie zborovne (vždy so záznamom v AuditLog) ----------
 
 
+@transaction.atomic
 def staffroom_set_home(
     student: Student, *, by: User, acting_educator: User, reason: str = ""
 ) -> StatusEvent:
@@ -95,6 +97,7 @@ def staffroom_set_home(
     return event
 
 
+@transaction.atomic
 def staffroom_set_pass(
     student: Student,
     *,

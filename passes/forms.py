@@ -3,7 +3,7 @@ from datetime import datetime
 from django import forms
 from django.utils import timezone
 
-from .services import pass_outside_windows
+from .services import pass_end, pass_outside_windows
 
 
 class PassForm(forms.Form):
@@ -27,7 +27,7 @@ class PassForm(forms.Form):
         day, t_from, t_to = data.get("day"), data.get("time_from"), data.get("time_to")
         if day and t_from and t_to:
             data["valid_from"] = timezone.make_aware(datetime.combine(day, t_from))
-            data["valid_to"] = timezone.make_aware(datetime.combine(day, t_to))
+            data["valid_to"] = pass_end(day, t_from, t_to)
             if data["valid_to"] <= data["valid_from"]:
                 self.add_error("time_to", "Čas „do“ musí byť neskôr ako čas „od“.")
         return data

@@ -3,6 +3,8 @@ from datetime import datetime
 from django import forms
 from django.utils import timezone
 
+from passes.services import pass_end
+
 
 class StaffroomStatusForm(forms.Form):
     """Zmena stavu žiaka v zborovni: priepustka (čas + dôvod) alebo doma."""
@@ -39,7 +41,7 @@ class StaffroomStatusForm(forms.Form):
         if self.errors:
             return data
         data["valid_from"] = timezone.make_aware(datetime.combine(data["day"], data["time_from"]))
-        data["valid_to"] = timezone.make_aware(datetime.combine(data["day"], data["time_to"]))
+        data["valid_to"] = pass_end(data["day"], data["time_from"], data["time_to"])
         if data["valid_to"] <= data["valid_from"]:
             self.add_error("time_to", "Čas „do kedy“ musí byť neskôr ako „od“.")
         return data
