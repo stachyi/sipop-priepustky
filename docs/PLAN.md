@@ -45,16 +45,16 @@
 
 ## FÁZA 1 – Jadro
 
-- [ ] **1.1** `core/permissions.py` + prihlásenie a presmerovanie podľa roly.
+- [x] **1.1** `core/permissions.py` + prihlásenie a presmerovanie podľa roly.
   - Produkuje: `managed_groups(user, at=None) -> QuerySet[Group]`, `can_manage_student(user, student, at=None) -> bool`, `can_view_all_students(user) -> bool`, dekorátor `role_required(*roles)`.
   - Testy: vychovávateľ spravuje vlastnú skupinu, nie cudziu; zborovňa/admin spravujú všetko; `/` presmeruje žiaka na `student:home`, vychovávateľa na `educator:overview`, vrátnika na `gate:board`, zborovňu na `staffroom:select`.
-- [ ] **1.2** Žiak: domov (stav + najbližšia priepustka), nová priepustka, odchod domov, moje priepustky.
+- [x] **1.2** Žiak: domov (stav + najbližšia priepustka), nová priepustka, odchod domov, moje priepustky.
   - `passes.services`: `create_pass(student, *, valid_from, valid_to, destination, note, created_by) -> Pass` (vychovávateľ/zborovňa ⇒ rovno `approved`), `pass_outside_windows(valid_from, valid_to) -> bool`, `report_home_departure(student, *, leave_date, return_date, note, created_by) -> HomeDeparture`.
   - Testy: „do" ≤ „od" → chyba; priepustka 10:00–11:00 → uloží sa + varovanie; žiak nevidí cudzie priepustky.
-- [ ] **1.3** Vychovávateľ: prehľad skupiny (výber skupiny, banner suplovania, počty, žiadosti, zoznam žiakov), schváliť/zamietnuť s dôvodom (HTMX), vytvoriť priepustku, nastaviť doma.
+- [x] **1.3** Vychovávateľ: prehľad skupiny (výber skupiny, banner suplovania, počty, žiadosti, zoznam žiakov), schváliť/zamietnuť s dôvodom (HTMX), vytvoriť priepustku, nastaviť doma.
   - `approve_pass(pass_obj, *, by, reason="")`, `reject_pass(pass_obj, *, by, reason="")`, `set_home(student, *, by, reason="", acting_educator=None)`.
   - Testy: schválenie cudzej skupiny → 403; zamietnutie uloží dôvod; HTMX požiadavka vráti partial.
-- [ ] **1.4** Vrátnik: prezenčka (filter stavu, hľadanie), Odišiel/Prišiel (HTMX), „Ešte neplatí", panel nezhôd a meškaní.
+- [x] **1.4** Vrátnik: prezenčka (filter stavu, hľadanie), Odišiel/Prišiel (HTMX), „Ešte neplatí", panel nezhôd a meškaní.
   - `attendance.services`: `gate_departure(student, *, by, now=None) -> tuple[StatusEvent, bool]` (bool = „ešte neplatí"), `gate_arrival(student, *, by)`, `detect_alerts(now=None) -> list[StatusEvent]` (late = na priepustke po `valid_to`; mismatch = schválená platná priepustka, ale `in_dorm`), `active_pass(student, now) -> Pass | None`.
   - Testy: odchod pred `valid_from` vráti varovanie a aj tak zapíše `on_pass`; vypršaná priepustka → `late`; `detect_alerts` je idempotentný.
 - [ ] **1.5** Playwright preklik žiak → vychovávateľ → vrátnik, screenshoty `docs/screens/`, zápis do DENNIK, push.

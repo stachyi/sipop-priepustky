@@ -1,0 +1,17 @@
+{% extends "student/base_student.html" %}
+{% block title %}Nová priepustka – SIPOP{% endblock %}
+{% block content %}
+<h1>Nová priepustka</h1>
+<p class="muted">Priepustka je potrebná 16:00–18:00 a po 20:00. Vychovávateľ ti ju schváli alebo zamietne.</p>
+<form method="post" class="panel" novalidate>
+  {% csrf_token %}
+  {% include "partials/_field.html" with field=form.day %}
+  <div class="row">
+    {% include "partials/_field.html" with field=form.time_from %}
+    {% include "partials/_field.html" with field=form.time_to %}
+  </div>
+  {% include "partials/_field.html" with field=form.destination %}
+  {% include "partials/_field.html" with field=form.note %}
+  <button class="btn block" type="submit">Odoslať žiadosť</button>
+</form>
+{% endblock %}

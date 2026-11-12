@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load sipop %}
+{% block title %}Prezenčka – vrátnica SIPOP{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Prezenčka</h1>
+  <span class="muted num">Na internáte {{ counts.in_dorm }} z {{ total }}</span>
+</div>
+
+<div class="gate">
+  <section aria-label="Zoznam žiakov">
+    <form method="get" class="filters" hx-get="{% url 'gate:board' %}" hx-target="#gate-rows" hx-trigger="input changed delay:300ms from:#q, search from:#q" hx-include="this">
+      <label class="visually-hidden" for="q">Hľadať žiaka alebo izbu</label>
+      <input type="search" id="q" name="q" value="{{ q }}" placeholder="Hľadať meno alebo izbu" autocomplete="off">
+      <input type="hidden" name="status" value="{{ status }}">
+      <a class="chip" href="?{% if q %}q={{ q|urlencode }}{% endif %}" {% if not status %}aria-current="true"{% endif %}>Všetci</a>
+      {% for value, label in statuses %}
+        <a class="chip" href="?status={{ value }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if status == value %}aria-current="true"{% endif %}>{{ label }} <span class="num">&nbsp;{{ counts|get_item:value }}</span></a>
+      {% endfor %}
+    </form>
+
+    <div class="table-wrap">
+      <table class="grid">
+        <thead>
+          <tr><th>Žiak</th><th>Izba</th><th>Stav</th><th>Priepustka / odchod</th><th><span class="visually-hidden">Akcie</span></th></tr>
+        </thead>
+        <tbody id="gate-rows">
+          {% include "gate/_rows.html" %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside class="panel alerts" aria-label="Upozornenia">
+    <h2>Upozornenia</h2>
+    {% for s in alerts %}
+      <div class="alert-item">
+        <strong>{{ s }}</strong> <span class="small">({{ s.group }})</span><br>
+        <span class="status status-{{ s.status_value }}">{{ s.status_value|status_label }}</span>
+        <span class="small">od {{ s.status_since|date:"H:i" }}</span>
+      </div>
+    {% empty %}
+      <p class="empty">Žiadne nezhody ani meškania.</p>
+    {% endfor %}
+    <p class="small muted">Meškanie: priepustka vypršala. Nezhoda: žiak má platnú priepustku, ale je evidovaný na internáte.</p>
+  </aside>
+</div>
+{% endblock %}

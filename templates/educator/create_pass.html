@@ -1,0 +1,20 @@
+{% extends "educator/base_educator.html" %}
+{% block title %}Priepustka pre žiaka – SIPOP{% endblock %}
+{% block content %}
+<h1>Priepustka pre {{ student }}</h1>
+<p class="muted">{{ student.group }}. Priepustka bude rovno schválená a zobrazí sa na vrátnici.</p>
+<form method="post" class="panel" novalidate>
+  {% csrf_token %}
+  {% include "partials/_field.html" with field=form.day %}
+  <div class="row">
+    {% include "partials/_field.html" with field=form.time_from %}
+    {% include "partials/_field.html" with field=form.time_to %}
+  </div>
+  {% include "partials/_field.html" with field=form.destination %}
+  {% include "partials/_field.html" with field=form.note %}
+  <div class="actions">
+    <button class="btn" type="submit">Vytvoriť priepustku</button>
+    <a class="btn secondary" href="{% url 'educator:overview' %}?group={{ student.group_id }}">Späť</a>
+  </div>
+</form>
+{% endblock %}

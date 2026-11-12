@@ -1,0 +1,25 @@
+{% extends "student/base_student.html" %}
+{% load sipop %}
+{% block title %}Domov – SIPOP{% endblock %}
+{% block content %}
+<h1>Ahoj, {{ student.user.first_name }}</h1>
+<p class="muted">{{ student.group }}{% if student.room %} · izba {{ student.room }}{% endif %}</p>
+
+<section class="panel my-status" aria-label="Môj stav">
+  <div class="muted small">Si evidovaný</div>
+  <span class="status status-{{ status }}">{{ status|status_label }}</span>
+</section>
+
+<div class="actions">
+  <a class="btn block" href="{% url 'student:new_pass' %}">Požiadať o priepustku</a>
+  <a class="btn secondary block" href="{% url 'student:home_departure' %}">Nahlásiť odchod domov</a>
+</div>
+
+<h2>Najbližšie priepustky</h2>
+{% for p in upcoming %}
+  {% include "passes/_slip.html" with p=p %}
+{% empty %}
+  <p class="empty">Nemáš žiadnu naplánovanú priepustku.</p>
+{% endfor %}
+{% block events %}{% endblock %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Prihlásenie – SIPOP Priepustky{% endblock %}
+{% block content %}
+<div class="login">
+  <div class="stamp" aria-hidden="true">SIPOP</div>
+  <h1>Prihlásenie</h1>
+  <p class="muted">Priepustky a prítomnosť na internáte.</p>
+
+  <form method="post" class="panel">
+    {% csrf_token %}
+    {% if form.non_field_errors %}
+      <div class="banner error" role="alert">Meno alebo heslo nie je správne. Skontroluj ich a skús znova.</div>
+    {% endif %}
+    <div class="field">
+      <label for="id_username">Používateľské meno</label>
+      <input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="none" required autofocus value="{{ form.username.value|default:'' }}">
+    </div>
+    <div class="field">
+      <label for="id_password">Heslo</label>
+      <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+    </div>
+    <input type="hidden" name="next" value="{{ next }}">
+    <button class="btn block" type="submit">Prihlásiť sa</button>
+  </form>
+</div>
+{% endblock %}

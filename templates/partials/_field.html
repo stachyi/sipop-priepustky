@@ -1,0 +1,7 @@
+{# Jedno pole formulára s popisom a chybami. Parameter: field #}
+<div class="field">
+  <label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required %} <span class="muted small">(nepovinné)</span>{% endif %}</label>
+  {{ field }}
+  {% if field.help_text and field.field.required %}<div class="help">{{ field.help_text }}</div>{% endif %}
+  {% if field.errors %}<ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+</div>

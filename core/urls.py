@@ -1,0 +1,47 @@
+"""URL adresy rozdelené podľa rolí. Každá rola má vlastný menný priestor (namespace)."""
+
+from django.urls import path
+
+from attendance import views as attendance_views
+from passes import views as passes_views
+
+from . import views
+
+student_patterns = (
+    [
+        path("", passes_views.student_home, name="home"),
+        path("priepustka/nova/", passes_views.new_pass, name="new_pass"),
+        path("odchod-domov/", passes_views.home_departure, name="home_departure"),
+        path("priepustky/", passes_views.my_passes, name="passes"),
+    ],
+    "student",
+)
+
+educator_patterns = (
+    [
+        path("", attendance_views.overview, name="overview"),
+        path("vecerna-kontrola/", views.evening_check_placeholder, name="check"),
+        path("viac/", views.educator_more, name="more"),
+        path("priepustka/<int:pk>/schvalit/", passes_views.approve, name="approve"),
+        path("priepustka/<int:pk>/zamietnut/", passes_views.reject, name="reject"),
+        path("ziak/<int:pk>/priepustka/", passes_views.create_pass_for, name="create_pass"),
+        path("ziak/<int:pk>/doma/", passes_views.set_home_view, name="set_home"),
+    ],
+    "educator",
+)
+
+gate_patterns = (
+    [
+        path("", attendance_views.gate_board, name="board"),
+        path("ziak/<int:pk>/odisiel/", attendance_views.gate_depart, name="depart"),
+        path("ziak/<int:pk>/prisiel/", attendance_views.gate_arrive, name="arrive"),
+    ],
+    "gate",
+)
+
+staffroom_patterns = (
+    [
+        path("", views.staffroom_select, name="select"),
+    ],
+    "staffroom",
+)

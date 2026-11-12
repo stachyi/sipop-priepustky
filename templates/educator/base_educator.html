@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block main_class %}{% endblock %}
+{% block nav %}
+<nav class="bottomnav" aria-label="Hlavná navigácia">
+  {% with name=request.resolver_match.url_name %}
+  <a href="{% url 'educator:overview' %}" {% if name == 'overview' %}aria-current="page"{% endif %}>Prehľad</a>
+  <a href="{% url 'educator:check' %}" {% if name == 'check' %}aria-current="page"{% endif %}>Večerná kontrola</a>
+  <a href="{% url 'educator:more' %}" {% if name == 'more' %}aria-current="page"{% endif %}>Viac</a>
+  {% endwith %}
+</nav>
+{% endblock %}

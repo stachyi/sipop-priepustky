@@ -1,0 +1,24 @@
+{% extends "student/base_student.html" %}
+{% block title %}Odchod domov – SIPOP{% endblock %}
+{% block content %}
+<h1>Odchod domov</h1>
+<p class="muted">Odchod domov sa neschvaľuje. Nahlásiš ho a vrátnik ťa pri odchode zaeviduje.</p>
+<form method="post" class="panel" novalidate>
+  {% csrf_token %}
+  <div class="row">
+    {% include "partials/_field.html" with field=form.leave_date %}
+    {% include "partials/_field.html" with field=form.return_date %}
+  </div>
+  {% include "partials/_field.html" with field=form.note %}
+  <button class="btn block" type="submit">Nahlásiť odchod</button>
+</form>
+
+<h2>Naposledy nahlásené</h2>
+<ul class="list panel">
+  {% for hd in recent %}
+    <li><span>{{ hd.leave_date|date:"D j. n." }}{% if hd.return_date %} – {{ hd.return_date|date:"j. n." }}{% endif %}</span><span class="muted small">{{ hd.note }}</span></li>
+  {% empty %}
+    <li class="empty">Zatiaľ žiadny odchod domov.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

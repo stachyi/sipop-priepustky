@@ -1,0 +1,14 @@
+{% extends "educator/base_educator.html" %}
+{% block title %}Nastaviť doma – SIPOP{% endblock %}
+{% block content %}
+<h1>{{ student }} je doma</h1>
+<p class="muted">Žiak bude evidovaný ako doma, kým ho vrátnik nezaeviduje pri príchode.</p>
+<form method="post" class="panel">
+  {% csrf_token %}
+  {% include "partials/_field.html" with field=form.reason %}
+  <div class="actions">
+    <button class="btn" type="submit">Nastaviť doma</button>
+    <a class="btn secondary" href="{% url 'educator:overview' %}?group={{ student.group_id }}">Späť</a>
+  </div>
+</form>
+{% endblock %}

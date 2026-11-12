@@ -1,0 +1,71 @@
+{% extends "educator/base_educator.html" %}
+{% load sipop %}
+{% block title %}Prehľad skupiny – SIPOP{% endblock %}
+{% block main_class %}wide{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{% if group %}{{ group }}{% else %}Prehľad{% endif %}</h1>
+  <form method="get" class="filters" aria-label="Výber skupiny">
+    <label class="visually-hidden" for="group-select">Skupina</label>
+    <select id="group-select" name="group" onchange="this.form.submit()">
+      {% for g in groups %}
+        <option value="{{ g.pk }}" {% if g.pk == group.pk %}selected{% endif %}>{{ g }} ({{ g.educator }})</option>
+      {% endfor %}
+    </select>
+    <noscript><button class="btn secondary" type="submit">Zobraziť</button></noscript>
+  </form>
+</div>
+
+{% if not group %}
+  <p class="empty">V systéme zatiaľ nie je žiadna skupina.</p>
+{% else %}
+  {% if my_coverage %}
+    <div class="banner" role="status">Supluješ túto skupinu do {{ my_coverage.valid_to|date:"j. n. H:i" }}. Môžeš schvaľovať, vytvárať priepustky aj robiť večernú kontrolu.</div>
+  {% endif %}
+  {% if covered_by %}
+    <div class="banner" role="status">Tvoju skupinu teraz supluje {{ covered_by.grantee }} (do {{ covered_by.valid_to|date:"j. n. H:i" }}).</div>
+  {% endif %}
+  {% if not can_manage %}
+    <div class="banner warn" role="status">Skupinu vidíš len na čítanie. Meniť môže {{ group.educator }} alebo jeho zástup.</div>
+  {% endif %}
+
+  <div class="counts" aria-label="Počty žiakov">
+    <div class="count in_dorm"><strong>{{ counts.in_dorm }}</strong>na internáte</div>
+    <div class="count on_pass"><strong>{{ counts.on_pass }}</strong>na priepustke</div>
+    <div class="count home"><strong>{{ counts.home }}</strong>doma</div>
+    <div class="count alert"><strong>{{ alerts }}</strong>meškanie / nezhoda</div>
+  </div>
+
+  <h2>Žiadosti na schválenie</h2>
+  <div id="pending">
+    {% for p in pending %}
+      {% include "passes/_slip.html" with p=p show_student=True can_decide=can_manage %}
+    {% empty %}
+      <p class="empty">Žiadne čakajúce žiadosti.</p>
+    {% endfor %}
+  </div>
+
+  <h2>Žiaci</h2>
+  <div class="panel">
+    <ul class="list">
+      {% for s in students %}
+        <li>
+          <div>
+            <div class="name">{{ s }}</div>
+            <div class="small muted">{% if s.room %}izba {{ s.room }}{% endif %}{% if s.status_since %}, od {{ s.status_since|date:"j. n. H:i" }}{% endif %}</div>
+          </div>
+          <div class="actions">
+            <span class="status status-{{ s.status_value }}">{{ s.status_value|status_label }}</span>
+            {% if can_manage %}
+              <a class="btn secondary" href="{% url 'educator:create_pass' s.pk %}" aria-label="Priepustka pre {{ s }}">Priepustka</a>
+              <a class="btn secondary" href="{% url 'educator:set_home' s.pk %}" aria-label="Doma: {{ s }}">Doma</a>
+            {% endif %}
+          </div>
+        </li>
+      {% empty %}
+        <li class="empty">Skupina nemá žiadnych žiakov.</li>
+      {% endfor %}
+    </ul>
+  </div>
+{% endif %}
+{% endblock %}

@@ -21,6 +21,7 @@ Aktivácia v každom novom termináli (PYTHONUTF8 zapne správnu diakritiku vo v
 
 ```powershell
 & "$env:LOCALAPPDATA\sipop-venv\Scripts\Activate.ps1"
+$env:PYTHONUTF8 = 1
 ```
 
 Skopíruj `.env.example` na `.env` a doplň heslo k databáze a `SECRET_KEY`.
