@@ -103,7 +103,9 @@ def report_home_departure(
     student: Student,
     *,
     leave_date: date,
+    leave_time: time | None = None,
     return_date: date | None = None,
+    return_time: time | None = None,
     note: str = "",
     created_by: User,
 ) -> HomeDeparture:
@@ -113,7 +115,9 @@ def report_home_departure(
     return HomeDeparture.objects.create(
         student=student,
         leave_date=leave_date,
+        leave_time=leave_time,
         return_date=return_date,
+        return_time=return_time,
         note=note,
         created_by=created_by,
     )

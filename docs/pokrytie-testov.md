@@ -1,6 +1,6 @@
 # Prehľad pokrytia testami
 
-Stav k 12. 11. 2026: **169 testov, pokrytie 95 %** (bez migrácií).
+Stav k 12. 11. 2026: **178 testov, pokrytie 95 %** (bez migrácií).
 
 Meranie (vývojový nástroj `coverage`, nie je súčasťou aplikácie):
 

@@ -1,5 +1,7 @@
-{% extends "base.html" %}
+{% extends role_layout %}
+{% load sipop %}
 {% block title %}Upozornenia – SIPOP{% endblock %}
+{% block desk_title %}Upozornenia{% endblock %}
 {% block content %}
 <div class="page-head">
   <h1>Upozornenia</h1>
@@ -7,24 +9,24 @@
 </div>
 
 {% if vapid_public_key %}
-  <div class="panel" id="push-panel" hidden>
-    <p>Chceš dostávať upozornenia aj vtedy, keď aplikáciu nemáš otvorenú?</p>
+  <div class="card" id="push-panel" hidden style="margin-bottom:1rem">
+    <p>Chcete dostávať upozornenia aj vtedy, keď aplikáciu nemáte otvorenú?</p>
     <button class="btn" type="button" id="push-enable">Zapnúť upozornenia v tomto zariadení</button>
-    <p class="small muted" id="push-status" role="status"></p>
+    <p class="small muted" id="push-status" role="status" style="margin:.5rem 0 0"></p>
   </div>
 {% endif %}
 
-<ul class="list panel">
+<div class="stack" style="max-width:48rem">
   {% for n in items %}
-    <li>
-      <div>
-        <div class="name">{% if n.url %}<a href="{{ n.url }}">{{ n.title }}</a>{% else %}{{ n.title }}{% endif %}{% if not n.read_at %} <span class="status status-pending">nové</span>{% endif %}</div>
-        {% if n.body %}<div class="small">{{ n.body }}</div>{% endif %}
+    <article class="card {% if not n.read_at %}strong{% endif %}">
+      <div class="card-row">
+        <span class="card-title">{% if n.url %}<a href="{{ n.url }}">{{ n.title }}</a>{% else %}{{ n.title }}{% endif %}</span>
+        <span class="small muted">{% if not n.read_at %}<span class="pill pill-pending">nové</span> {% endif %}{{ n.created_at|relday }} {{ n.created_at|time:"H:i" }}</span>
       </div>
-      <span class="small muted num">{{ n.created_at|date:"j. n. H:i" }}</span>
-    </li>
+      {% if n.body %}<div class="meta">{{ n.body }}</div>{% endif %}
+    </article>
   {% empty %}
-    <li class="empty">Zatiaľ nemáš žiadne upozornenia.</li>
+    <p class="empty">Zatiaľ nemáte žiadne upozornenia.</p>
   {% endfor %}
-</ul>
+</div>
 {% endblock %}

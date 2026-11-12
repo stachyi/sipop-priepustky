@@ -1,31 +1,10 @@
-{# Priepustka ako lístok. Parametre: p, show_student, can_decide #}
-<article class="slip {{ p.status }}" id="slip-{{ p.pk }}">
-  <div class="slip-time">
-    <span class="date">{{ p.valid_from|date:"D j. n." }}</span>
-    <span class="from">{{ p.valid_from|time:"H:i" }}</span>
-    <span class="to">{{ p.valid_to|time:"H:i" }}</span>
+{% load sipop %}{# Priepustka ako karta (žiak). Parameter: p #}
+<article class="card {% if p.status == 'pending' %}dashed{% endif %}" id="slip-{{ p.pk }}">
+  <div class="card-row">
+    <span class="card-title">{{ p.valid_from|relday }} · {{ p.valid_from|time:"H:i" }}–{{ p.valid_to|time:"H:i" }}</span>
+    <span class="pill pill-{{ p.status }}">{% if p.status == 'pending' %}Čaká na schválenie{% else %}{{ p.get_status_display }}{% endif %}</span>
   </div>
-  <div class="slip-body">
-    {% if show_student %}<div class="who">{{ p.student }}</div>{% endif %}
-    <div class="what">{{ p.destination }}</div>
-    {% if p.note %}<div class="small muted">{{ p.note }}</div>{% endif %}
-    <div class="meta">
-      <span class="status status-{{ p.status }}">{{ p.get_status_display }}</span>
-      {% if p.decision_reason %}<span class="small">Dôvod: {{ p.decision_reason }}</span>{% endif %}
-      {% if p.decided_by and p.status != "pending" %}<span class="small muted">{{ p.decided_by }}</span>{% endif %}
-    </div>
-    {% if can_decide and p.status == "pending" %}
-      <form class="decision" hx-target="#slip-{{ p.pk }}" hx-swap="outerHTML" method="post">
-        {% csrf_token %}
-        <label class="visually-hidden" for="reason-{{ p.pk }}">Dôvod (nepovinný)</label>
-        <input type="text" name="reason" id="reason-{{ p.pk }}" placeholder="Dôvod (nepovinný)" maxlength="255">
-        <div class="actions">
-          <button class="btn" type="submit" formaction="{% url 'educator:approve' p.pk %}"
-                  hx-post="{% url 'educator:approve' p.pk %}" hx-disabled-elt="this">Schváliť</button>
-          <button class="btn danger" type="submit" formaction="{% url 'educator:reject' p.pk %}"
-                  hx-post="{% url 'educator:reject' p.pk %}" hx-disabled-elt="this">Zamietnuť</button>
-        </div>
-      </form>
-    {% endif %}
-  </div>
+  <div class="meta">Kam: {{ p.destination }}</div>
+  {% if p.note %}<div class="meta">Poznámka: {{ p.note }}</div>{% endif %}
+  {% if p.decision_reason %}<div class="meta">Dôvod: {{ p.decision_reason }}</div>{% endif %}
 </article>

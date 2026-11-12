@@ -118,3 +118,19 @@ Sem sa zapisuje, čo sa urobilo, prečo a aké boli alternatívy. Slúži ako po
 - #12 Push odber zostáva v zariadení aj po odhlásení, kým sa neprihlási niekto iný. Riešenie: pri odhlásení zrušiť odber v prehliadači.
 - #13 Neprítomný vychovávateľ môže dál spravovať vlastnú skupinu (zadanie zakazuje len *suplovanie* počas neprítomnosti) – zámerné, napr. keď sa vráti skôr.
 - Priepustky zadané zborovňou majú ako „schválil" účet Zborovňa; meno vychovávateľa je v AuditLog.
+
+## Redizajn podľa wireframov a reálne logo (2026-11-12)
+
+**Zdroj:** dodané wireframy (`Wireframy priepustkový systém SIPOP.html`, 11 obrazoviek). Vyrenderoval som ich v Chromiu a UI prerobil podľa nich.
+
+**Logo:** reálne logo Školského internátu, Karpatská 9, Poprad, stiahnuté z www.sipop.sk (`static/img/sipop-logo.png`). Z neho vznikol znak (`sipop-znak.png`) a PWA ikony (`scripts/make_icons.py`). **Pred zverejnením aplikácie mimo školy treba mať súhlas internátu s použitím loga.**
+
+**Dizajnové rozhodnutia:**
+- **Farby z loga:** tmavomodrá `#24315F` na značku a nadpisy, červená `#E02736` len ako akcent (aktívna položka menu, počet upozornení). Tlačidlá ostali `#1f4e8c`, ako žiada zadanie. Stavy majú farbu aj textový štítok (nie len farbu), meškanie a nezhoda sú navyše čiarkované – čitateľné aj pre farboslepých.
+- **Písmo Source Sans 3** namiesto Atkinson Hyperlegible: Atkinson má preškrtnutú nulu, ktorá v číslach izieb (1Ø1) pôsobila ako chyba. Source Sans má tabuľkové číslice a dobrú diakritiku.
+- **Tri rozloženia** (`templates/layouts/`): žiak (mobil: horná lišta + spodná navigácia Domov/Priepustky/Akcie/Profil), vychovávateľ (desktop bočné menu, mobil spodná navigácia Prehľad/Večerná kontrola/Viac), pracovisko (vrátnica, zborovňa: horná lišta s dátumom a časom).
+- **Tabuľky sa na mobile menia na karty** čisto cez CSS (`stack-mobile`) – jedna šablóna pre mobil aj desktop, HTMX riadky (`#req-…`, `#row-…`) majú jedno ID.
+- **Večerná kontrola:** jeden prepínač Prítomný/Chýba pre mobil aj desktop (wireframe mal na desktope rádiá v stĺpcoch – prepínač je väčší cieľ a netreba dvakrát ten istý formulár). Počty Prítomní/Chýba sa menia živo malým skriptom, chýbajúci riadok sa zvýrazní.
+- **Zborovňa:** výber mena ostal na samostatnej obrazovke (bezpečnejšie s auto-zamknutím, overené testami), na ostatných stránkach je lišta „Zapisuje vychovávateľ: …". Zmena stavu žiaka je priamo na súhrne ako vo wireframe; deň a „od" sa doplnia na teraz.
+
+**Nové funkcie, ktoré wireframy vyžadovali (s testami v `tests/test_wireframe_features.py`):** čas odchodu a návratu pri odchode domov (migrácia `passes 0002`), zrušenie suplovania (prebiehajúce skončí, plánované sa zmaže, AuditLog), stránka Priepustky pre vychovávateľa, vytvorenie priepustky s výberom žiaka, profil žiaka, zmena stavu priamo zo súhrnu zborovne, panel „Nová priepustka" vo vrátnici. `seed_demo` pridáva kolektívky a pár stavov, aby obrazovky neboli prázdne.

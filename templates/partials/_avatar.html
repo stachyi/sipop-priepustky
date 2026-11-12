@@ -1,0 +1,5 @@
+{# Krúžok s iniciálami; odkaz a počet neprečítaných upozornení. Parameter: href #}
+<a class="avatar" href="{{ href }}" aria-label="{{ user }}{% if unread_count %}, {{ unread_count }} nových upozornení{% endif %}">
+  {{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}
+  {% if unread_count %}<span class="dot">{{ unread_count }}</span>{% endif %}
+</a>

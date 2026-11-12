@@ -1,26 +1,31 @@
 {% extends "base.html" %}
+{% load static %}
 {% block title %}Prihlásenie – SIPOP Priepustky{% endblock %}
-{% block content %}
-<div class="login">
-  <div class="stamp" aria-hidden="true">SIPOP</div>
-  <h1>Prihlásenie</h1>
-  <p class="muted">Priepustky a prítomnosť na internáte.</p>
-
-  <form method="post" class="panel">
-    {% csrf_token %}
-    {% if form.non_field_errors %}
-      <div class="banner error" role="alert">{{ form.non_field_errors.0 }}</div>
-    {% endif %}
-    <div class="field">
-      <label for="id_username">Používateľské meno</label>
-      <input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="none" required autofocus value="{{ form.username.value|default:'' }}">
+{% block body %}
+<main class="login-wrap">
+  <div class="login">
+    <img class="login-logo" src="{% static 'img/sipop-logo.png' %}" alt="Školský internát, Karpatská 9, Poprad" width="960" height="174">
+    <div class="card">
+      <h1>Priepustky</h1>
+      <p class="muted">Prihlás sa menom a heslom, ktoré ti dal internát.</p>
+      <form method="post">
+        {% csrf_token %}
+        {% if form.non_field_errors %}
+          <div class="banner error" role="alert">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+        <div class="field">
+          <label for="id_username">Používateľské meno</label>
+          <input type="text" name="username" id="id_username" autocomplete="username" autocapitalize="none" required autofocus value="{{ form.username.value|default:'' }}">
+        </div>
+        <div class="field">
+          <label for="id_password">Heslo</label>
+          <input type="password" name="password" id="id_password" autocomplete="current-password" required>
+        </div>
+        <input type="hidden" name="next" value="{{ next }}">
+        <button class="btn block lg" type="submit">Prihlásiť sa</button>
+      </form>
     </div>
-    <div class="field">
-      <label for="id_password">Heslo</label>
-      <input type="password" name="password" id="id_password" autocomplete="current-password" required>
-    </div>
-    <input type="hidden" name="next" value="{{ next }}">
-    <button class="btn block" type="submit">Prihlásiť sa</button>
-  </form>
-</div>
+    <p class="login-foot">Zabudnuté heslo ti obnoví vychovávateľ alebo správca systému.</p>
+  </div>
+</main>
 {% endblock %}

@@ -77,7 +77,7 @@ Aplikácia beží na http://127.0.0.1:8000/. Na mobile v rovnakej sieti ju možn
 ## Testy a kontrola kódu
 
 ```powershell
-pytest                 # 169 testov
+pytest                 # 178 testov
 ruff check .
 ruff format --check .
 pyright

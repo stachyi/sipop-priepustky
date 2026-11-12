@@ -17,7 +17,7 @@ from attendance.services import daily_summary, students_with_status
 from passes.models import HomeDeparture, Pass
 
 from . import exports, staffroom, throttle
-from .forms import StaffroomStatusForm
+from .forms import StaffroomQuickStatusForm, StaffroomStatusForm
 from .permissions import role_required
 
 # Kam ide používateľ po prihlásení podľa roly
@@ -71,10 +71,35 @@ def _day_from(request) -> date:
         return timezone.localdate()
 
 
+def _apply_status_change(request, student: Student, data: dict) -> None:
+    """Zapíše zmenu stavu zo zborovne (vždy aj do AuditLog) a zobrazí správu."""
+    acting = request.acting_educator
+    if data["kind"] == "home":
+        staffroom.staffroom_set_home(
+            student, by=request.user, acting_educator=acting, reason=data["reason"]
+        )
+        messages.success(request, f"{student} je doma. Zapísané za: {acting}.")
+    else:
+        staffroom.staffroom_set_pass(
+            student,
+            valid_from=data["valid_from"],
+            valid_to=data["valid_to"],
+            reason=data["reason"],
+            by=request.user,
+            acting_educator=acting,
+        )
+        messages.success(request, f"{student} je na priepustke. Zapísané za: {acting}.")
+
+
 @staffroom.staffroom_required
 def staffroom_summary(request):
     day = _day_from(request)
+    status_form = StaffroomQuickStatusForm(request.POST or None)
+    if request.method == "POST" and status_form.is_valid():
+        _apply_status_change(request, status_form.cleaned_data["student"], status_form.cleaned_data)
+        return redirect("staffroom:summary")
     context = {
+        "status_form": status_form,
         "day": day,
         "summary": daily_summary(day),
         "passes": Pass.objects.approved()
@@ -104,23 +129,7 @@ def staffroom_change_status(request, pk: int):
     student = get_object_or_404(Student.objects.select_related("user", "group"), pk=pk)
     form = StaffroomStatusForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
-        data = form.cleaned_data
-        acting = request.acting_educator
-        if data["kind"] == "home":
-            staffroom.staffroom_set_home(
-                student, by=request.user, acting_educator=acting, reason=data["reason"]
-            )
-            messages.success(request, f"{student} je doma. Zapísané za: {acting}.")
-        else:
-            staffroom.staffroom_set_pass(
-                student,
-                valid_from=data["valid_from"],
-                valid_to=data["valid_to"],
-                reason=data["reason"],
-                by=request.user,
-                acting_educator=acting,
-            )
-            messages.success(request, f"{student} je na priepustke. Zapísané za: {acting}.")
+        _apply_status_change(request, student, form.cleaned_data)
         return redirect("staffroom:students")
     return render(request, "staffroom/change_status.html", {"form": form, "student": student})
 
@@ -171,7 +180,7 @@ def staffroom_absence_new(request):
             "form": form,
             "title": "Vychovávateľ chýba",
             "help": "Skupinám bez zástupu systém pridelí zástup automaticky.",
-            "base_template": "staffroom/base_staffroom.html",
+            "base_template": "layouts/desk.html",
             "back_url": reverse("staffroom:coverages"),
         },
     )

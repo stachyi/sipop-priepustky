@@ -1,24 +1,35 @@
-{% extends "student/base_student.html" %}
+{% extends "layouts/student.html" %}
+{% load sipop %}
 {% block title %}Odchod domov – SIPOP{% endblock %}
 {% block content %}
-<h1>Odchod domov</h1>
-<p class="muted">Odchod domov sa neschvaľuje. Nahlásiš ho a vrátnik ťa pri odchode zaeviduje.</p>
-<form method="post" class="panel" novalidate>
+<div class="title-row" style="margin-bottom:1rem">
+  <a class="back" href="{% url 'student:home' %}">← Späť</a>
+  <h1>Nahlásiť odchod domov</h1>
+</div>
+<p class="note">Odchod domov sa neschvaľuje. Informácia ide rovno na vrátnicu a vychovávateľ ju vidí v prehľade skupiny.</p>
+<form method="post" novalidate>
   {% csrf_token %}
   <div class="row">
     {% include "partials/_field.html" with field=form.leave_date %}
+    {% include "partials/_field.html" with field=form.leave_time %}
+  </div>
+  <div class="row">
     {% include "partials/_field.html" with field=form.return_date %}
+    {% include "partials/_field.html" with field=form.return_time %}
   </div>
   {% include "partials/_field.html" with field=form.note %}
-  <button class="btn block" type="submit">Nahlásiť odchod</button>
+  <button class="btn block lg" type="submit">Nahlásiť odchod</button>
 </form>
 
-<h2>Naposledy nahlásené</h2>
-<ul class="list panel">
+<h2>Moje nahlásené odchody</h2>
+<div class="stack">
   {% for hd in recent %}
-    <li><span>{{ hd.leave_date|date:"D j. n." }}{% if hd.return_date %} – {{ hd.return_date|date:"j. n." }}{% endif %}</span><span class="muted small">{{ hd.note }}</span></li>
+    <article class="card">
+      <div class="card-title">{{ hd.leave_date|relday }}{% if hd.leave_time %} {{ hd.leave_time|time:"H:i" }}{% endif %}{% if hd.return_date %} → {{ hd.return_date|relday|lower }}{% if hd.return_time %} {{ hd.return_time|time:"H:i" }}{% endif %}{% endif %}</div>
+      {% if hd.note %}<div class="meta">{{ hd.note }}</div>{% endif %}
+    </article>
   {% empty %}
-    <li class="empty">Zatiaľ žiadny odchod domov.</li>
+    <p class="empty">Zatiaľ nemáš nahlásený žiadny odchod.</p>
   {% endfor %}
-</ul>
+</div>
 {% endblock %}

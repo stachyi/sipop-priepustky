@@ -1,0 +1,24 @@
+{% load sipop %}{# Riadok žiadosti o priepustku. Parametre: p, can_decide #}
+<tr id="req-{{ p.pk }}">
+  <td class="lead">{{ p.student }}</td>
+  <td data-label="Kedy">{{ p.valid_from|relday }} {{ p.valid_from|time:"H:i" }}–{{ p.valid_to|time:"H:i" }}</td>
+  <td data-label="Kam alebo čo">{{ p.destination }}{% if p.note %}<span class="sub">{{ p.note }}</span>{% endif %}</td>
+  <td class="cell-actions">
+    {% if p.status == "pending" and can_decide %}
+      <form class="decision" method="post" hx-target="#req-{{ p.pk }}" hx-swap="outerHTML">
+        {% csrf_token %}
+        <label class="visually-hidden" for="reason-{{ p.pk }}">Dôvod (nepovinný)</label>
+        <input type="text" name="reason" id="reason-{{ p.pk }}" placeholder="Dôvod (nepovinný)" maxlength="255">
+        <div class="actions">
+          <button class="btn" type="submit" formaction="{% url 'educator:approve' p.pk %}" hx-post="{% url 'educator:approve' p.pk %}" hx-disabled-elt="this">Schváliť</button>
+          <button class="btn secondary" type="submit" formaction="{% url 'educator:reject' p.pk %}" hx-post="{% url 'educator:reject' p.pk %}" hx-disabled-elt="this">Zamietnuť</button>
+        </div>
+      </form>
+    {% elif p.status == "pending" %}
+      <span class="pill pill-pending">Čaká</span>
+    {% else %}
+      <span class="pill pill-{{ p.status }}">{{ p.get_status_display }}</span>
+      {% if p.decision_reason %}<span class="sub">Dôvod: {{ p.decision_reason }}</span>{% endif %}
+    {% endif %}
+  </td>
+</tr>

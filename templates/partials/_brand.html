@@ -1,0 +1,5 @@
+{% load static %}{# Znak internátu + názov. Parameter: sub (nepovinný podnadpis) #}
+<a class="brand" href="{% url 'home' %}">
+  <img src="{% static 'img/sipop-znak.png' %}" alt="" width="38" height="38">
+  <span class="brand-name">SIPOP internát{% if sub %}<span class="brand-sub">{{ sub }}</span>{% endif %}</span>
+</a>

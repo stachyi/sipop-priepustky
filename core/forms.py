@@ -3,6 +3,7 @@ from datetime import datetime
 from django import forms
 from django.utils import timezone
 
+from accounts.models import Student
 from passes.services import pass_end
 
 
@@ -34,8 +35,12 @@ class StaffroomStatusForm(forms.Form):
         data = self.cleaned_data
         if data.get("kind") != "pass":
             return data
+        # ak chýba deň alebo „od“, priepustka začína teraz
+        now = timezone.localtime()
+        data["day"] = data.get("day") or now.date()
+        data["time_from"] = data.get("time_from") or now.time().replace(second=0, microsecond=0)
         # priepustka musí mať „do kedy“ aj dôvod (údaje sa diktujú vychovávateľovi)
-        for name in ("day", "time_from", "time_to", "reason"):
+        for name in ("time_to", "reason"):
             if not data.get(name):
                 self.add_error(name, "Pri priepustke je toto pole povinné.")
         if self.errors:
@@ -45,3 +50,17 @@ class StaffroomStatusForm(forms.Form):
         if data["valid_to"] <= data["valid_from"]:
             self.add_error("time_to", "Čas „do kedy“ musí byť neskôr ako „od“.")
         return data
+
+
+class StaffroomQuickStatusForm(StaffroomStatusForm):
+    """Zmena stavu priamo zo súhrnu: výber žiaka + nový stav, do kedy, dôvod."""
+
+    student = forms.ModelChoiceField(label="Žiak", queryset=Student.objects.none())
+    field_order = ["student", "kind", "time_to", "reason"]
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["student"].queryset = Student.objects.select_related(  # type: ignore[attr-defined]
+            "user", "group"
+        ).order_by("user__last_name", "user__first_name")
+        self.fields["student"].empty_label = "Vyberte žiaka"  # type: ignore[attr-defined]

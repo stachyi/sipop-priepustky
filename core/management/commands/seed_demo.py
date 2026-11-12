@@ -8,7 +8,10 @@ from django.db import transaction
 from django.utils import timezone
 
 from accounts.models import Group, Room, Student, User
-from passes.models import Pass
+from attendance.models import StatusEvent
+from attendance.services import change_status
+from events.models import Event
+from passes.models import HomeDeparture, Pass
 
 DEMO_PASSWORD = "demo1234"
 
@@ -59,6 +62,7 @@ class Command(BaseCommand):
             )
 
         self._sample_passes(educators[0])
+        self._sample_events_and_statuses(educators[0], groups)
         self.stdout.write(
             self.style.SUCCESS(f"Demo dáta pripravené. Heslo všetkých: {DEMO_PASSWORD}")
         )
@@ -125,3 +129,43 @@ class Command(BaseCommand):
             destination="Lekár",
             created_by=students[3].user,
         )
+
+    def _sample_events_and_statuses(self, educator: User, groups: list[Group]) -> None:
+        """Kolektívky a niekoľko stavov (doma, odchod domov), aby obrazovky neboli prázdne."""
+        today = timezone.localdate()
+        if not Event.objects.exists():
+            collective = Event.objects.create(
+                kind=Event.Kind.COLLECTIVE,
+                title="Kolektívka",
+                date=today,
+                time=time(21, 0),
+                place="Študovňa",
+                created_by=educator,
+            )
+            collective.groups.set(groups[:1])
+            action = Event.objects.create(
+                kind=Event.Kind.ACTION,
+                title="Turnaj vo florbale",
+                date=today + timedelta(days=2),
+                time=time(18, 0),
+                place="Telocvičňa",
+                created_by=educator,
+            )
+            action.groups.set(groups[:2])
+
+        for username, reason in (("ziak05", "Víkend doma"), ("ziak09", "Choroba")):
+            student = Student.objects.get(user__username=username)
+            if not student.status_events.exists():
+                change_status(
+                    student, StatusEvent.Status.HOME, by=educator, source="educator", reason=reason
+                )
+        student = Student.objects.get(user__username="ziak07")
+        if not student.home_departures.exists():
+            HomeDeparture.objects.create(
+                student=student,
+                leave_date=today,
+                leave_time=time(15, 30),
+                return_date=today + timedelta(days=3),
+                note="Lekár doma",
+                created_by=student.user,
+            )

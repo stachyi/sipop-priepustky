@@ -259,6 +259,8 @@ def prefill_check(group, now: datetime | None = None) -> list[dict]:
     rows = []
     for s in students:
         row = {"student": s, "result": None, "pass_until": None, "reason": "", "locked": False}
+        # odišiel bez priepustky – vychovávateľ ho označí a môže mu priepustku vytvoriť
+        row["without_pass"] = s.status_value in (S.ON_PASS, S.LATE) and not s.last_pass_id
         pass_obj = None
         if s.status_value in (S.ON_PASS, S.LATE) and s.last_pass_id:
             pass_obj = last_passes.get(s.last_pass_id)

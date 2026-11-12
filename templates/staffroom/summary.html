@@ -1,33 +1,31 @@
-{% extends "staffroom/base_staffroom.html" %}
+{% extends "staffroom/base.html" %}
 {% block title %}Súhrn dňa – zborovňa SIPOP{% endblock %}
-{% block content %}
+{% block staff_content %}
 <div class="page-head">
-  <h1>Súhrn {{ day|date:"l j. n. Y" }}</h1>
-  <form method="get" class="filters">
+  <h1>Súhrn večernej kontroly, {{ day|date:"j. n." }}</h1>
+  <form method="get" class="actions">
     <label class="visually-hidden" for="day">Deň</label>
-    <input type="date" id="day" name="date" value="{{ day|date:'Y-m-d' }}">
-    <button class="btn secondary" type="submit">Zobraziť</button>
-    <a class="btn secondary" href="{% url 'staffroom:export_pdf' %}?date={{ day|date:'Y-m-d' }}">Stiahnuť PDF</a>
-    <a class="btn secondary" href="{% url 'staffroom:export_xlsx' %}?date={{ day|date:'Y-m-d' }}">Stiahnuť Excel</a>
+    <input type="date" id="day" name="date" value="{{ day|date:'Y-m-d' }}" style="width:auto" onchange="this.form.submit()">
+    <a class="btn" href="{% url 'staffroom:export_pdf' %}?date={{ day|date:'Y-m-d' }}">Exportovať PDF</a>
+    <a class="btn secondary" href="{% url 'staffroom:export_xlsx' %}?date={{ day|date:'Y-m-d' }}">Exportovať Excel</a>
   </form>
 </div>
 
-<h2>Večerná kontrola po skupinách</h2>
-<div class="table-wrap">
-  <table class="grid">
+<div class="table-card">
+  <table class="table stack-mobile">
     <thead>
       <tr><th>Skupina</th><th>Odovzdaná</th><th class="num">Celkom</th><th class="num">Prítomní</th><th class="num">Doma</th><th class="num">Na priepustke</th><th class="num">Chýba</th></tr>
     </thead>
     <tbody>
       {% for r in summary.rows %}
-        <tr>
-          <td><strong>{{ r.group }}</strong><div class="small muted">{{ r.group.educator }}</div></td>
-          <td>{% if r.submitted %}<span class="status status-approved">áno, {{ r.check.submitted_at|time:"H:i" }}</span>{% else %}<span class="status status-pending">čaká</span>{% endif %}</td>
-          <td class="num">{{ r.total }}</td>
-          <td class="num">{{ r.present|default_if_none:"–" }}</td>
-          <td class="num">{{ r.home|default_if_none:"–" }}</td>
-          <td class="num">{{ r.on_pass|default_if_none:"–" }}</td>
-          <td class="num">{% if r.absent %}<strong class="flag">{{ r.absent }}</strong>{% else %}{{ r.absent|default_if_none:"–" }}{% endif %}</td>
+        <tr class="{% if not r.submitted %}muted-row{% endif %}">
+          <td class="lead">{{ r.group }}<span class="sub">{{ r.group.educator }}</span></td>
+          <td data-label="Odovzdaná">{% if r.submitted %}áno, {{ r.check.submitted_at|time:"H:i" }}{% else %}<span class="pill pill-pending">čaká</span>{% endif %}</td>
+          <td class="num" data-label="Celkom">{{ r.total }}</td>
+          <td class="num" data-label="Prítomní">{{ r.present|default_if_none:"–" }}</td>
+          <td class="num" data-label="Doma">{{ r.home|default_if_none:"–" }}</td>
+          <td class="num" data-label="Na priepustke">{{ r.on_pass|default_if_none:"–" }}</td>
+          <td class="num" data-label="Chýba">{% if r.absent %}<strong style="color:var(--alert)">{{ r.absent }}</strong>{% else %}{{ r.absent|default_if_none:"–" }}{% endif %}</td>
         </tr>
       {% empty %}
         <tr><td colspan="7" class="empty">Žiadne skupiny.</td></tr>
@@ -47,35 +45,60 @@
   </table>
 </div>
 
-<h2>Priepustky dňa</h2>
-<div class="table-wrap">
-  <table class="grid">
-    <thead><tr><th>Žiak</th><th>Skupina</th><th>Od</th><th>Do kedy</th><th>Dôvod / kam</th><th>Schválil</th></tr></thead>
-    <tbody>
+<div class="split even" style="margin-top:.5rem">
+  <section>
+    <h2>Priepustky s časom a dôvodom</h2>
+    <div class="stack">
       {% for p in passes %}
-        <tr>
-          <td><strong>{{ p.student }}</strong></td>
-          <td>{{ p.student.group }}</td>
-          <td class="num">{{ p.valid_from|time:"H:i" }}</td>
-          <td class="num"><strong>{{ p.valid_to|time:"H:i" }}</strong></td>
-          <td>{{ p.destination }}</td>
-          <td class="small">{{ p.decided_by|default:"–" }}</td>
-        </tr>
+        <article class="card">
+          <div class="card-title">{{ p.student }} · {{ p.student.group }} · do {{ p.valid_to|time:"H:i" }}</div>
+          <div class="meta">{{ p.destination }} <span class="small">(od {{ p.valid_from|time:"H:i" }}, schválil {{ p.decided_by|default:"–" }})</span></div>
+        </article>
       {% empty %}
-        <tr><td colspan="6" class="empty">V tento deň nie sú žiadne schválené priepustky.</td></tr>
+        <p class="empty">V tento deň nie sú žiadne schválené priepustky.</p>
       {% endfor %}
-    </tbody>
-  </table>
-</div>
+    </div>
+    {% if home_departures %}
+      <h2>Odchody domov</h2>
+      <div class="stack">
+        {% for hd in home_departures %}
+          <article class="card">
+            <div class="card-title">{{ hd.student }} · {{ hd.student.group }}{% if hd.leave_time %} · {{ hd.leave_time|time:"H:i" }}{% endif %}</div>
+            <div class="meta">{% if hd.return_date %}návrat {{ hd.return_date|date:"j. n." }}{% if hd.return_time %} {{ hd.return_time|time:"H:i" }}{% endif %}{% endif %} {{ hd.note }}</div>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
 
-<h2>Odchody domov</h2>
-<div class="panel">
-  <ul class="list">
-    {% for hd in home_departures %}
-      <li><span><strong>{{ hd.student }}</strong> <span class="small muted">{{ hd.student.group }}</span></span><span class="small">{% if hd.return_date %}návrat {{ hd.return_date|date:"j. n." }}{% endif %} {{ hd.note }}</span></li>
-    {% empty %}
-      <li class="empty">Nikto nenahlásil odchod domov.</li>
-    {% endfor %}
-  </ul>
+  <section>
+    <h2>Zmeniť stav žiaka</h2>
+    <form method="post" class="card" novalidate>
+      {% csrf_token %}
+      {% if status_form.non_field_errors %}<div class="banner error">{{ status_form.non_field_errors.0 }}</div>{% endif %}
+      {% include "partials/_field.html" with field=status_form.student %}
+      <div class="row">
+        <div class="field">
+          <label for="id_kind">Nový stav</label>
+          <select name="kind" id="id_kind">
+            <option value="pass" {% if status_form.kind.value != 'home' %}selected{% endif %}>Priepustka</option>
+            <option value="home" {% if status_form.kind.value == 'home' %}selected{% endif %}>Doma</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="id_time_to">Do kedy</label>
+          <input type="time" name="time_to" id="id_time_to" value="{{ status_form.time_to.value|default:'' }}">
+          {% if status_form.time_to.errors %}<ul class="errorlist"><li>{{ status_form.time_to.errors.0 }}</li></ul>{% endif %}
+        </div>
+      </div>
+      <div class="field">
+        <label for="id_reason">Dôvod</label>
+        <input type="text" name="reason" id="id_reason" maxlength="200" value="{{ status_form.reason.value|default:'' }}">
+        <div class="help">Pri priepustke je „do kedy“ aj dôvod povinný, pri „doma“ stačí dôvod.</div>
+        {% if status_form.reason.errors %}<ul class="errorlist"><li>{{ status_form.reason.errors.0 }}</li></ul>{% endif %}
+      </div>
+      <button class="btn" type="submit">Uložiť zmenu</button>
+    </form>
+  </section>
 </div>
 {% endblock %}

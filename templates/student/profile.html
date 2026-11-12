@@ -1,0 +1,29 @@
+{% extends "layouts/student.html" %}
+{% block title %}Profil – SIPOP{% endblock %}
+{% block content %}
+<div class="profile-head">
+  <span class="avatar" aria-hidden="true">{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}</span>
+  <div>
+    <h1>{{ student }}</h1>
+    <p class="muted" style="margin:0">{{ user.username }}</p>
+  </div>
+</div>
+
+<section class="card">
+  <dl class="facts">
+    <dt>Skupina</dt><dd>{{ student.group }}</dd>
+    <dt>Vychovávateľ</dt><dd>{{ student.group.educator }}</dd>
+    <dt>Izba</dt><dd>{{ student.room|default:"–" }}</dd>
+    <dt>E-mail</dt><dd>{{ user.email|default:"–" }}</dd>
+  </dl>
+</section>
+
+<h2>Upozornenia</h2>
+<a class="btn secondary block" href="{% url 'notifications' %}">Upozornenia{% if unread_count %} ({{ unread_count }} nové){% endif %}</a>
+
+<h2>Účet</h2>
+<form method="post" action="{% url 'logout' %}">
+  {% csrf_token %}
+  <button class="btn danger block" type="submit">Odhlásiť sa</button>
+</form>
+{% endblock %}

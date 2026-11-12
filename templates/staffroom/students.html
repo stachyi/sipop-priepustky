@@ -1,24 +1,24 @@
-{% extends "staffroom/base_staffroom.html" %}
+{% extends "staffroom/base.html" %}
 {% load sipop %}
 {% block title %}Zmena stavu žiaka – zborovňa SIPOP{% endblock %}
-{% block content %}
+{% block staff_content %}
 <div class="page-head">
   <h1>Zmena stavu žiaka</h1>
-  <form method="get" class="filters">
+  <form method="get" class="actions">
     <label class="visually-hidden" for="q">Hľadať žiaka</label>
     <input type="search" id="q" name="q" value="{{ q }}" placeholder="Hľadať meno">
     <button class="btn secondary" type="submit">Hľadať</button>
   </form>
 </div>
-<div class="table-wrap">
-  <table class="grid">
+<div class="table-card">
+  <table class="table stack-mobile">
     <thead><tr><th>Žiak</th><th>Skupina</th><th>Stav</th><th><span class="visually-hidden">Akcia</span></th></tr></thead>
     <tbody>
       {% for s in students %}
         <tr>
-          <td><strong>{{ s }}</strong></td>
-          <td>{{ s.group }}</td>
-          <td><span class="status status-{{ s.status_value }}">{{ s.status_value|status_label }}</span></td>
+          <td class="lead">{{ s }}</td>
+          <td data-label="Skupina">{{ s.group }}</td>
+          <td><span class="pill pill-{{ s.status_value }}">{{ s.status_value|status_label }}</span></td>
           <td><a class="btn secondary" href="{% url 'staffroom:change_status' s.pk %}">Zmeniť stav</a></td>
         </tr>
       {% empty %}

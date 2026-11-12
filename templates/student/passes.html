@@ -1,14 +1,15 @@
-{% extends "student/base_student.html" %}
-{% block title %}Moje priepustky – SIPOP{% endblock %}
+{% extends "layouts/student.html" %}
+{% block title %}Priepustky – SIPOP{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1>Moje priepustky</h1>
-  <a class="btn secondary" href="{% url 'student:new_pass' %}">Nová</a>
+  <h1>Priepustky</h1>
+  <a class="btn" href="{% url 'student:new_pass' %}">Nová priepustka</a>
 </div>
-{% for p in passes %}
-  {% include "passes/_slip.html" with p=p %}
-{% empty %}
-  <p class="empty">Zatiaľ si nežiadal o žiadnu priepustku.</p>
-  <a class="btn" href="{% url 'student:new_pass' %}">Požiadať o priepustku</a>
-{% endfor %}
+<div class="stack">
+  {% for p in passes %}
+    {% include "passes/_slip.html" with p=p %}
+  {% empty %}
+    <p class="empty">Zatiaľ si nežiadal o žiadnu priepustku.</p>
+  {% endfor %}
+</div>
 {% endblock %}

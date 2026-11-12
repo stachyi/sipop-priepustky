@@ -55,7 +55,7 @@ class TestDecisions:
             reverse("educator:approve", args=[p.pk]), {"reason": ""}, HTTP_HX_REQUEST="true"
         )
         assert response.status_code == 200
-        assert "passes/_slip.html" in [t.name for t in response.templates]
+        assert "educator/_request.html" in [t.name for t in response.templates]
         p.refresh_from_db()
         assert p.status == Pass.State.APPROVED
 

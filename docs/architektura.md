@@ -43,7 +43,7 @@ flowchart LR
 | Modely | `*/models.py` | štruktúra dát, integritné obmedzenia v DB | – |
 | Šablóny | `templates/` | HTML; súbory s `_` sú HTMX partials | žiadna logika rozhodovania |
 
-Výhoda: biznis pravidlá sa dajú testovať bez prehliadača (väčšina zo 169 testov volá priamo služby) a každé pravidlo je na jednom mieste.
+Výhoda: biznis pravidlá sa dajú testovať bez prehliadača (väčšina zo 178 testov volá priamo služby) a každé pravidlo je na jednom mieste.
 
 ## 3. Aplikácie (Django apps)
 

@@ -1,10 +1,14 @@
-{% extends "educator/base_educator.html" %}
+{% extends "layouts/educator.html" %}
 {% block title %}Priepustka pre žiaka – SIPOP{% endblock %}
 {% block content %}
-<h1>Priepustka pre {{ student }}</h1>
-<p class="muted">{{ student.group }}. Priepustka bude rovno schválená a zobrazí sa na vrátnici.</p>
-<form method="post" class="panel" novalidate>
+<div class="title-row" style="margin-bottom:.5rem">
+  <a class="back" href="{{ back_url }}">← Späť</a>
+  <h1>{% if student %}Priepustka pre {{ student }}{% else %}Vytvoriť priepustku žiakovi{% endif %}</h1>
+</div>
+<p class="muted">Priepustka bude rovno schválená a hneď sa zobrazí na vrátnici.</p>
+<form method="post" class="card" style="max-width:36rem" novalidate>
   {% csrf_token %}
+  {% if form.student %}{% include "partials/_field.html" with field=form.student %}{% endif %}
   {% include "partials/_field.html" with field=form.day %}
   <div class="row">
     {% include "partials/_field.html" with field=form.time_from %}
@@ -14,7 +18,7 @@
   {% include "partials/_field.html" with field=form.note %}
   <div class="actions">
     <button class="btn" type="submit">Vytvoriť priepustku</button>
-    <a class="btn secondary" href="{% url 'educator:overview' %}?group={{ student.group_id }}">Späť</a>
+    <a class="btn secondary" href="{{ back_url }}">Zrušiť</a>
   </div>
 </form>
 {% endblock %}

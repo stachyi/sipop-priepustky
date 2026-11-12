@@ -1,24 +1,29 @@
-{% extends "base.html" %}
-{% block title %}Zborovňa – kto pracuje – SIPOP{% endblock %}
-{% block who %}Zborovňa{% endblock %}
+{% extends "layouts/desk.html" %}
+{% block title %}Zborovňa – kto zapisuje – SIPOP{% endblock %}
+{% block desk_title %}Zborovňa{% endblock %}
+{% block desk_meta %}spoločný účet · dnes {% now "H:i" %}{% endblock %}
 {% block content %}
-<h1>Kto pracuje v zborovni?</h1>
-<p class="muted">Vyber svoje meno. Každá zmena sa zapíše pod tvojím menom. Po chvíli nečinnosti sa obrazovka sama uzamkne.</p>
-{% if error %}<div class="banner error" role="alert">{{ error }}</div>{% endif %}
-<form method="post" class="panel">
-  {% csrf_token %}
-  <fieldset class="pick">
-    <legend class="visually-hidden">Vychovávateľ</legend>
-    {% for e in educators %}
-      <label><input type="radio" name="educator" value="{{ e.pk }}" required><span>{{ e }}</span></label>
-    {% empty %}
-      <p class="empty">V systéme nie sú žiadni vychovávatelia.</p>
-    {% endfor %}
-  </fieldset>
-  <div class="field">
-    <label for="pin">PIN <span class="muted small">(ak ho máš nastavený)</span></label>
-    <input type="password" id="pin" name="pin" inputmode="numeric" autocomplete="off" maxlength="12">
-  </div>
-  <button class="btn" type="submit">Pokračovať</button>
-</form>
+<div style="max-width:52rem">
+  <h1>Kto pracuje v zborovni?</h1>
+  <p class="muted" style="margin-top:.4rem">Vyberte svoje meno. Každá zmena sa zapíše s vybraným menom a časom. Po chvíli nečinnosti sa obrazovka sama uzamkne.</p>
+  {% if error %}<div class="banner error" role="alert">{{ error }}</div>{% endif %}
+  <form method="post" class="card">
+    {% csrf_token %}
+    <fieldset class="pick">
+      <legend class="visually-hidden">Vychovávateľ</legend>
+      {% for e in educators %}
+        <label><input type="radio" name="educator" value="{{ e.pk }}" required><span>{{ e }}</span></label>
+      {% empty %}
+        <p class="empty">V systéme nie sú žiadni vychovávatelia.</p>
+      {% endfor %}
+    </fieldset>
+    <div class="actions" style="align-items:flex-end">
+      <div class="field" style="margin:0;width:12rem">
+        <label for="pin">PIN (voliteľný)</label>
+        <input type="password" id="pin" name="pin" inputmode="numeric" autocomplete="off" maxlength="12">
+      </div>
+      <button class="btn" type="submit">Pokračovať</button>
+    </div>
+  </form>
+</div>
 {% endblock %}

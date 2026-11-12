@@ -21,3 +21,15 @@ def notifications(request) -> dict:
         "unread_count": request.user.notifications.filter(read_at__isnull=True).count(),
         "vapid_public_key": settings.VAPID_PUBLIC_KEY,
     }
+
+
+ROLE_LAYOUTS = {
+    "student": "layouts/student.html",
+    "educator": "layouts/educator.html",
+}
+
+
+def role_layout(request) -> dict:
+    """Rozloženie stránky podľa roly – pre spoločné stránky (napr. Upozornenia)."""
+    role = getattr(request.user, "role", "")
+    return {"role_layout": ROLE_LAYOUTS.get(role, "layouts/desk.html")}

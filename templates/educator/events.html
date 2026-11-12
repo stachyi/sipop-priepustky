@@ -1,27 +1,37 @@
-{% extends "educator/base_educator.html" %}
+{% extends "layouts/educator.html" %}
 {% block title %}Kolektívky a akcie – SIPOP{% endblock %}
 {% block content %}
-<h1>Kolektívky a akcie</h1>
+<h1 style="margin-bottom:1.25rem">Kolektívky a akcie</h1>
+<div class="split even">
+  <form method="post" class="card" novalidate>
+    {% csrf_token %}
+    <div class="row">
+      {% include "partials/_field.html" with field=form.kind %}
+      {% include "partials/_field.html" with field=form.title %}
+    </div>
+    <div class="row">
+      {% include "partials/_field.html" with field=form.date %}
+      {% include "partials/_field.html" with field=form.time %}
+    </div>
+    {% include "partials/_field.html" with field=form.place %}
+    {% include "partials/_field.html" with field=form.description %}
+    <fieldset class="checks">
+      <legend>Pre skupiny</legend>
+      {{ form.groups }}
+      {% if form.groups.errors %}<ul class="errorlist"><li>Vyberte aspoň jednu skupinu.</li></ul>{% endif %}
+    </fieldset>
+    <button class="btn" type="submit">Vytvoriť a upozorniť žiakov</button>
+  </form>
 
-<h2>Naplánované</h2>
-{% for e in events %}
-  {% include "events/_event.html" with e=e show_groups=True %}
-{% empty %}
-  <p class="empty">Žiadne naplánované kolektívky ani akcie.</p>
-{% endfor %}
-
-<h2>Nová kolektívka alebo akcia</h2>
-<form method="post" class="panel" novalidate>
-  {% csrf_token %}
-  {% include "partials/_field.html" with field=form.kind %}
-  {% include "partials/_field.html" with field=form.title %}
-  <div class="row">
-    {% include "partials/_field.html" with field=form.date %}
-    {% include "partials/_field.html" with field=form.time %}
-  </div>
-  {% include "partials/_field.html" with field=form.place %}
-  {% include "partials/_field.html" with field=form.description %}
-  {% include "partials/_field.html" with field=form.groups %}
-  <button class="btn block" type="submit">Vytvoriť a upozorniť žiakov</button>
-</form>
+  <section>
+    <h2 style="margin-top:0">Nadchádzajúce</h2>
+    <div class="stack">
+      {% for e in events %}
+        {% include "events/_event.html" with e=e show_groups=True %}
+      {% empty %}
+        <p class="empty">Žiadne naplánované kolektívky ani akcie.</p>
+      {% endfor %}
+    </div>
+  </section>
+</div>
 {% endblock %}

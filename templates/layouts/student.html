@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{# Rozloženie žiaka: mobil (horná lišta + spodná navigácia) #}
+{% block body %}
+<header class="topbar">
+  {% include "partials/_brand.html" %}
+  {% url 'student:profile' as profile_url %}
+  {% include "partials/_avatar.html" with href=profile_url %}
+</header>
+<main class="page">
+  {% include "partials/_messages.html" %}
+  {% block content %}{% endblock %}
+</main>
+<nav class="bottomnav" aria-label="Hlavná navigácia">
+  {% with name=request.resolver_match.url_name %}
+  <a href="{% url 'student:home' %}" {% if name == 'home' or name == 'home_departure' %}aria-current="page"{% endif %}>Domov</a>
+  <a href="{% url 'student:passes' %}" {% if name == 'passes' or name == 'new_pass' %}aria-current="page"{% endif %}>Priepustky</a>
+  <a href="{% url 'student:events' %}" {% if name == 'events' %}aria-current="page"{% endif %}>Akcie</a>
+  <a href="{% url 'student:profile' %}" {% if name == 'profile' %}aria-current="page"{% endif %}>Profil</a>
+  {% endwith %}
+</nav>
+{% endblock %}

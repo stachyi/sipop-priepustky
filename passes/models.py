@@ -90,7 +90,9 @@ class HomeDeparture(models.Model):
         related_name="home_departures",
     )
     leave_date = models.DateField("dátum odchodu")
+    leave_time = models.TimeField("čas odchodu", null=True, blank=True)
     return_date = models.DateField("dátum návratu", null=True, blank=True)
+    return_time = models.TimeField("čas návratu", null=True, blank=True)
     note = models.CharField("poznámka", max_length=255, blank=True, default="")
     created_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

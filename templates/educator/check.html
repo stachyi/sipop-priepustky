@@ -1,66 +1,117 @@
-{% extends "educator/base_educator.html" %}
+{% extends "layouts/educator.html" %}
 {% block title %}Večerná kontrola – SIPOP{% endblock %}
 {% block content %}
 <div class="page-head">
-  <h1>Večerná kontrola</h1>
+  <div>
+    <h1>Večerná kontrola 20:00</h1>
+    <p class="sub">{% if group %}{{ group }} · {{ today|date:"l j. n." }}{% endif %}
+      {% if group %}<span class="pill {% if check %}pill-approved{% else %}pill-neutral{% endif %}">{% if check %}Odoslaná{% else %}Otvorená{% endif %}</span>{% endif %}
+    </p>
+  </div>
   {% if groups|length > 1 %}
-    <form method="get" class="filters">
-      <label class="visually-hidden" for="check-group">Skupina</label>
+    <form method="get" class="field" style="margin:0;min-width:14rem">
+      <label for="check-group">Skupina</label>
       <select id="check-group" name="group" onchange="this.form.submit()">
         {% for g in groups %}<option value="{{ g.pk }}" {% if g.pk == group.pk %}selected{% endif %}>{{ g }}</option>{% endfor %}
       </select>
-      <noscript><button class="btn secondary" type="submit">Zobraziť</button></noscript>
+      <noscript><button class="btn secondary small" type="submit">Zobraziť</button></noscript>
     </form>
   {% endif %}
 </div>
 
 {% if not group %}
-  <p class="empty">Nemáš žiadnu skupinu ani suplovanie, za ktoré by si robil kontrolu.</p>
+  <p class="empty">Nemáte žiadnu skupinu ani suplovanie, za ktoré by ste robili kontrolu.</p>
+
 {% elif check %}
-  <div class="banner ok" role="status">
-    {{ group }}: odoslané {{ check.submitted_at|date:"j. n. Y H:i" }} ({{ check.submitted_by }}). Údaje sú uložené a už sa nemenia.
+  <div class="banner ok" role="status">Odoslané {{ check.submitted_at|date:"j. n. Y H:i" }} ({{ check.submitted_by }}). Zápis je uložený v zborovni a už sa nemení.</div>
+  <div class="table-card">
+    <table class="table stack-mobile">
+      <thead><tr><th>Meno</th><th>Výsledok</th><th>Do kedy / dôvod</th></tr></thead>
+      <tbody>
+        {% for e in check.entries.all %}
+          <tr>
+            <td class="lead">{{ e.student_name }}</td>
+            <td><span class="pill pill-{% if e.result == 'present' %}present{% elif e.result == 'absent' %}absent{% else %}{{ e.result }}{% endif %}">{{ e.get_result_display }}</span></td>
+            <td data-label="Do kedy / dôvod">{% if e.pass_until %}do {{ e.pass_until|date:"H:i" }}{% endif %} {{ e.reason|default:"" }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
-  <div class="panel">
-    <ul class="list">
-      {% for e in check.entries.all %}
-        <li>
-          <div><div class="name">{{ e.student_name }}</div>
-            {% if e.pass_until or e.reason %}<div class="small muted">{% if e.pass_until %}do {{ e.pass_until|date:"j. n. H:i" }}{% endif %} {{ e.reason }}</div>{% endif %}
-          </div>
-          <span class="status status-{% if e.result == 'present' %}in_dorm{% elif e.result == 'absent' %}late{% else %}{{ e.result }}{% endif %}">{{ e.get_result_display }}</span>
-        </li>
-      {% endfor %}
-    </ul>
-  </div>
+
 {% else %}
-  <p class="muted">{{ group }}, {{ today|date:"l j. n." }}<br>Žiaci doma a na priepustke sú predvyplnení. Ostatných označ.</p>
-  {% if before_time %}<div class="banner warn">Kontrola sa robí o 20:00. Odoslať ju môžeš aj skôr.</div>{% endif %}
+  <p class="note">Žiaci doma a na priepustke sú predvyplnení z priepustiek. Označte už iba ostatných, ako prítomných alebo chýbajúcich.</p>
+  {% if before_time %}<div class="banner warn">Kontrola sa robí o 20:00. Odoslať ju môžete aj skôr.</div>{% endif %}
   {% if error %}<div class="banner error" role="alert">{{ error }}</div>{% endif %}
 
-  <form method="post" class="panel">
+  <div class="stats" style="--cols: 5" aria-live="polite">
+    <div class="stat mobile-hidden"><span class="label">Celkom</span><span class="value">{{ rows|length }}</span></div>
+    <div class="stat"><span class="label">Prítomní</span><span class="value" data-count="present">0</span></div>
+    <div class="stat"><span class="label">Doma</span><span class="value" data-count="home">{{ counts.home }}</span></div>
+    <div class="stat"><span class="label">Na priepustke</span><span class="value" data-count="on_pass">{{ counts.on_pass }}</span></div>
+    <div class="stat emph"><span class="label">Chýba bez priepustky</span><span class="value" data-count="absent">0</span></div>
+  </div>
+
+  <form method="post" id="check-form">
     {% csrf_token %}
-    <ul class="list">
-      {% for row in rows %}
-        <li class="check-row">
-          <div>
-            <div class="name">{{ row.student }}</div>
-            {% if row.locked %}<div class="small muted">{% if row.pass_until %}do {{ row.pass_until|date:"H:i" }}, {% endif %}{{ row.reason }}</div>{% endif %}
-          </div>
-          {% if row.locked %}
-            <span class="status status-{{ row.result }}">{% if row.result == 'home' %}Doma{% else %}Na priepustke{% endif %}</span>
-          {% else %}
-            <fieldset class="toggle">
-              <legend class="visually-hidden">{{ row.student }}</legend>
-              <label><input type="radio" name="s{{ row.student.pk }}" value="present" required {% if row.chosen == 'present' %}checked{% endif %}><span>Prítomný</span></label>
-              <label class="absent"><input type="radio" name="s{{ row.student.pk }}" value="absent" {% if row.chosen == 'absent' %}checked{% endif %}><span>Chýba</span></label>
-            </fieldset>
-          {% endif %}
-        </li>
-      {% empty %}
-        <li class="empty">Skupina nemá žiakov.</li>
-      {% endfor %}
-    </ul>
-    <button class="btn block" type="submit">Odoslať kontrolu</button>
+    <div class="table-card">
+      <table class="table stack-mobile check-table">
+        <thead><tr><th>Meno</th><th>Izba</th><th>Predvyplnené</th><th>Prítomnosť</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+            <tr class="{% if row.locked %}muted-row{% endif %}{% if row.chosen == 'absent' %} attention{% endif %}">
+              <td class="lead">{{ row.student }}</td>
+              <td class="sub-cell" data-label="Izba">{{ row.student.room|default:"–" }}</td>
+              <td class="{% if not row.result and not row.without_pass %}mobile-hidden{% endif %}">
+                {% if row.result == "home" %}<span class="pill pill-home">Doma</span>
+                {% elif row.result == "on_pass" %}<span class="pill pill-on_pass">Priepustka do {{ row.pass_until|date:"H:i" }}</span> <span class="muted small">{{ row.reason }}</span>
+                {% elif row.without_pass %}<span class="pill pill-late">Bez priepustky</span>
+                  <a class="btn secondary small" href="{% url 'educator:create_pass' row.student.pk %}">Vytvoriť priepustku</a>
+                {% else %}<span class="muted">–</span>{% endif %}
+              </td>
+              <td class="cell-actions">
+                {% if row.locked %}
+                  <span class="muted small mobile-hidden">predvyplnené</span>
+                {% else %}
+                  <fieldset class="toggle">
+                    <legend class="visually-hidden">{{ row.student }}</legend>
+                    <label><input type="radio" name="s{{ row.student.pk }}" value="present" {% if row.chosen == 'present' %}checked{% endif %}><span>Prítomný</span></label>
+                    <label class="absent"><input type="radio" name="s{{ row.student.pk }}" value="absent" {% if row.chosen == 'absent' %}checked{% endif %}><span>Chýba</span></label>
+                  </fieldset>
+                {% endif %}
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="empty">Skupina nemá žiakov.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div class="page-head" style="margin-top:1rem">
+      <p class="muted small" style="margin:0">Po odoslaní sa zápis uloží a odíde do zborovne. Neskoršie zmeny priepustiek ho nezmenia.</p>
+      <button class="btn lg" type="submit">Odoslať kontrolu</button>
+    </div>
   </form>
 {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Živé počty Prítomní / Chýba podľa označených prepínačov a zvýraznenie chýbajúcich
+  (function () {
+    var form = document.getElementById("check-form");
+    if (!form) return;
+    function update() {
+      var present = form.querySelectorAll('input[value="present"]:checked').length;
+      var absent = form.querySelectorAll('input[value="absent"]:checked').length;
+      document.querySelector('[data-count="present"]').textContent = present;
+      document.querySelector('[data-count="absent"]').textContent = absent;
+      form.querySelectorAll("tbody tr").forEach(function (tr) {
+        tr.classList.toggle("attention", !!tr.querySelector('input[value="absent"]:checked'));
+      });
+    }
+    form.addEventListener("change", update);
+    update();
+  })();
+</script>
 {% endblock %}

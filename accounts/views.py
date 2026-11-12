@@ -1,11 +1,14 @@
 """Obrazovky suplovania pre vychovávateľa (mobilná sekcia „Viac“)."""
 
 from django.contrib import messages
-from django.core.exceptions import ValidationError
-from django.shortcuts import redirect, render
+from django.core.exceptions import PermissionDenied, ValidationError
+from django.db.models import Q
+from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
+from django.views.decorators.http import require_POST
 
-from core.permissions import role_required
+from core.permissions import managed_groups, role_required
+from events.services import upcoming_for_groups
 
 from . import services
 from .forms import AbsenceForm, CoverageForm, PreferredForm
@@ -19,17 +22,32 @@ def more(request):
     """Rozcestník: suplovanie (moje, za mňa), neprítomnosti, preferovaní, kolektívky."""
     now = timezone.now()
     me = request.user
+    coverages = (
+        Coverage.objects.filter(Q(grantee=me) | Q(group__educator=me), valid_to__gt=now)
+        .select_related("group", "group__educator", "grantee")
+        .order_by("valid_from")
+    )
     context = {
-        "i_cover": Coverage.objects.filter(grantee=me, valid_to__gt=now)
-        .select_related("group", "group__educator")
-        .order_by("valid_from"),
-        "covering_me": Coverage.objects.filter(group__educator=me, valid_to__gt=now)
-        .select_related("group", "grantee")
-        .order_by("valid_from"),
+        "now": now,
+        "coverages": coverages,
+        "coverage_form": CoverageForm(educator=me) if me.own_groups.exists() else None,
         "absences": Absence.objects.filter(educator=me, end__gt=now).order_by("start"),
-        "preferred": me.preferred_substitutes.select_related("substitute"),
+        "preferred": list(me.preferred_substitutes.select_related("substitute")),
+        "events": upcoming_for_groups(managed_groups(me))[:4],
     }
     return render(request, "educator/more.html", context)
+
+
+@require_POST
+@role_required(EDUCATOR)
+def coverage_cancel(request, pk: int):
+    """Zrušiť suplovanie môže vychovávateľ skupiny alebo samotný zástup."""
+    coverage = get_object_or_404(Coverage.objects.select_related("group"), pk=pk)
+    if request.user.pk not in (coverage.group.educator_id, coverage.grantee_id):
+        raise PermissionDenied
+    services.cancel_coverage(coverage, by=request.user)
+    messages.success(request, "Suplovanie je zrušené.")
+    return redirect("educator:more")
 
 
 def _save(request, form, action) -> bool:

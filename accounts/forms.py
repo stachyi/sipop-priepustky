@@ -27,14 +27,17 @@ class PeriodForm(forms.Form):
 
 class CoverageForm(PeriodForm):
     group = forms.ModelChoiceField(label="Skupina", queryset=Group.objects.none())
-    grantee = EducatorChoiceField(label="Zástup", queryset=User.objects.none())
+    grantee = EducatorChoiceField(label="Kto ma bude suplovať", queryset=User.objects.none())
     valid_from = forms.DateTimeField(label="Od", widget=DT)
     valid_to = forms.DateTimeField(label="Do", widget=DT)
 
     def __init__(self, *args, educator: User, **kwargs):
         super().__init__(*args, **kwargs)
-        self.fields["group"].queryset = educator.own_groups.all()  # type: ignore[attr-defined]
+        own = educator.own_groups.all()
+        self.fields["group"].queryset = own  # type: ignore[attr-defined]
+        self.fields["group"].empty_label = None  # type: ignore[attr-defined]
         self.fields["grantee"].queryset = _educators(exclude=educator)  # type: ignore[attr-defined]
+        self.fields["grantee"].empty_label = "Vyberte vychovávateľa"  # type: ignore[attr-defined]
 
     def clean(self):
         super().clean()

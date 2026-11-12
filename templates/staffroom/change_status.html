@@ -1,9 +1,9 @@
-{% extends "staffroom/base_staffroom.html" %}
+{% extends "staffroom/base.html" %}
 {% block title %}Zmena stavu – zborovňa SIPOP{% endblock %}
-{% block content %}
+{% block staff_content %}
 <h1>{{ student }}</h1>
 <p class="muted">{{ student.group }}. Zmena sa zapíše pod menom {{ acting_educator }}.</p>
-<form method="post" class="panel narrow">
+<form method="post" class="card" style="max-width:36rem">
   {% csrf_token %}
   <fieldset class="toggle field">
     <legend class="visually-hidden">Zmena</legend>

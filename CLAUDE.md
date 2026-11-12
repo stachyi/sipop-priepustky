@@ -42,8 +42,8 @@ Pýtaj sa len pri: heslo/admin práva/osobný údaj, rozpor so zadaním, riziko 
 
 ## UI
 - Django šablóny + HTMX (žiadny React/Vue). Partials s prefixom `_`.
-- Vlastné CSS: akcent `#1f4e8c`, tlačidlá min. 44 px; mobil first pre žiaka a vychovávateľa,
-  desktop pre vrátnika a zborovňu.
+- Vlastné CSS: tlačidlá `#1f4e8c`, značka z loga `#24315F` + `#E02736`, tlačidlá min. 44 px; mobil first,
+  desktop pre vrátnika a zborovňu. Rozloženia v `templates/layouts/`, vizuálna špecifikácia = wireframy.
 - Časová zóna `Europe/Bratislava`, `USE_TZ=True`, jazyk `sk`.
 
 ## Testy

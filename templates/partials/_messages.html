@@ -1,0 +1,7 @@
+{% if messages %}
+  <ul class="messages">
+    {% for message in messages %}
+      <li class="banner {% if message.tags == 'error' %}error{% elif message.tags == 'warning' %}warn{% elif message.tags == 'success' %}ok{% endif %}" role="status">{{ message }}</li>
+    {% endfor %}
+  </ul>
+{% endif %}

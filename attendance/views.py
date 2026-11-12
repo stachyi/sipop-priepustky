@@ -1,6 +1,6 @@
 """Prehľad vychovávateľa a prezenčka vrátnika."""
 
-from datetime import datetime, time
+from datetime import datetime, time, timedelta
 
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
@@ -33,6 +33,37 @@ def _selected_group(request, managed) -> Group | None:
     return managed.select_related("educator").first() or Group.objects.first()
 
 
+def _hm(moment: datetime) -> str:
+    return timezone.localtime(moment).strftime("%H:%M")
+
+
+def _pass_info(students, now: datetime) -> dict[int, str]:
+    """Krátky text do stĺpca „Priepustka“: „do 18:00, mesto“, „vypršala 18:00“…"""
+    ids = [s.pk for s in students]
+    last = Pass.objects.in_bulk([s.last_pass_id for s in students if s.last_pass_id])
+    upcoming: dict[int, Pass] = {}
+    for p in (
+        Pass.objects.approved()
+        .filter(student_id__in=ids, valid_to__gte=now, valid_from__lte=_today_bounds(now))
+        .order_by("valid_from")
+    ):
+        upcoming.setdefault(p.student_id, p)
+
+    info: dict[int, str] = {}
+    for s in students:
+        p = last.get(s.last_pass_id) if s.last_pass_id else None
+        if s.status_value == S.ON_PASS and p:
+            info[s.pk] = f"do {_hm(p.valid_to)}, {p.destination}"
+        elif s.status_value == S.LATE and p:
+            info[s.pk] = f"vypršala {_hm(p.valid_to)}"
+        elif s.status_value == S.HOME:
+            info[s.pk] = s.status_reason or "doma"
+        elif s.pk in upcoming:
+            u = upcoming[s.pk]
+            info[s.pk] = f"{_hm(u.valid_from)}–{_hm(u.valid_to)}, {u.destination} (schválená)"
+    return info
+
+
 @role_required(*STAFF)
 def overview(request):
     """Prehľad skupiny. Cudzie skupiny vidí vychovávateľ len na čítanie."""
@@ -62,7 +93,9 @@ def overview(request):
     )
     context.update(
         can_manage=can_manage,
+        managed_ids=set(managed.values_list("pk", flat=True)),
         students=students,
+        pass_info=_pass_info(students, now),
         counts=counts,
         alerts=counts[S.LATE] + counts[S.MISMATCH],
         pending=Pass.objects.pending()
@@ -123,7 +156,16 @@ def gate_board(request):
         services.students_with_status().order_by("user__last_name", "user__first_name")
     )
     counts = services.status_counts(all_students)
-    alerts = [s for s in all_students if s.status_value in (S.LATE, S.MISMATCH)]
+    alert_students = [s for s in all_students if s.status_value in (S.LATE, S.MISMATCH)]
+    alert_passes = Pass.objects.in_bulk([s.last_pass_id for s in alert_students if s.last_pass_id])
+    alerts = [{"s": s, "pass": alert_passes.get(s.last_pass_id)} for s in alert_students]
+    # priepustky schválené za posledné 2 hodiny, ktoré ešte neskončili
+    recent_passes = (
+        Pass.objects.approved()
+        .filter(decided_at__gte=now - timedelta(hours=2), valid_to__gte=now)
+        .select_related("student__user", "decided_by")
+        .order_by("-decided_at")[:3]
+    )
 
     status = request.GET.get("status", "")
     query = request.GET.get("q", "").strip()
@@ -145,6 +187,7 @@ def gate_board(request):
         "counts": counts,
         "total": len(all_students),
         "alerts": alerts,
+        "recent_passes": recent_passes,
         "status": status,
         "q": query,
         "statuses": S.choices,
@@ -234,5 +277,6 @@ def evening_check(request):
             messages.success(request, f"Večerná kontrola skupiny {group} je odoslaná.")
             return redirect(f"{reverse('educator:check')}?group={group.pk}")
 
-    context.update(rows=rows, before_time=timezone.localtime(now).hour < 20)
+    counts = {r: sum(1 for row in rows if row["result"] == r) for r in ("home", "on_pass")}
+    context.update(rows=rows, counts=counts, before_time=timezone.localtime(now).hour < 20)
     return render(request, "educator/check.html", context)

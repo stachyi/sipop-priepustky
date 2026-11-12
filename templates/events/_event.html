@@ -1,14 +1,6 @@
-{# Jedna kolektívka/akcia. Parameter: e #}
-<article class="slip event">
-  <div class="slip-time">
-    <span class="date">{{ e.get_kind_display }}</span>
-    <span class="from">{{ e.date|date:"j. n." }}</span>
-    {% if e.time %}<span class="date">{{ e.time|time:"H:i" }}</span>{% endif %}
-  </div>
-  <div class="slip-body">
-    <div class="who">{{ e.title }}</div>
-    {% if e.place %}<div class="what">{{ e.place }}</div>{% endif %}
-    {% if e.description %}<div class="small muted">{{ e.description }}</div>{% endif %}
-    {% if show_groups %}<div class="small muted">{% for g in e.groups.all %}{{ g }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}
-  </div>
+{% load sipop %}{# Kolektívka/akcia. Parametre: e, show_groups #}
+<article class="card">
+  <div class="card-title">{{ e.get_kind_display }} · {{ e.date|relday|lower }}{% if e.time %} {{ e.time|time:"H:i" }}{% endif %}{% if e.title and e.title != e.get_kind_display %}: {{ e.title }}{% endif %}</div>
+  <div class="meta">{% if e.place %}Miesto: {{ e.place }}{% endif %}{% if show_groups %}{% if e.place %} · {% endif %}{% for g in e.groups.all %}{{ g }}{% if not forloop.last %}, {% endif %}{% endfor %}{% endif %}</div>
+  {% if e.description %}<div class="meta">{{ e.description }}</div>{% endif %}
 </article>

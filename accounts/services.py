@@ -1,6 +1,6 @@
 """Suplovanie: manuálny zástup, neprítomnosť a automatické pridelenie zástupu."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -192,3 +192,22 @@ def save_preferred(educator: User, substitutes: list[User]) -> None:
         seen.add(sub.pk)
         PreferredSubstitute.objects.create(educator=educator, substitute=sub, order=order)
         order += 1
+
+
+@transaction.atomic
+def cancel_coverage(
+    coverage: Coverage, *, by: User, acting_educator: User | None = None
+) -> Coverage | None:
+    """Zruší suplovanie. Prebiehajúce skončí teraz, plánované sa zmaže."""
+    now = timezone.now()
+    target = str(coverage)
+    if coverage.valid_from > now:
+        coverage.delete()
+        result = None
+    else:
+        # DB vyžaduje do > od, preto aspoň o sekundu po začiatku
+        coverage.valid_to = max(now, coverage.valid_from + timedelta(seconds=1))
+        coverage.save(update_fields=["valid_to"])
+        result = coverage
+    log_action(by, "coverage_cancel", target, acting_educator=acting_educator)
+    return result

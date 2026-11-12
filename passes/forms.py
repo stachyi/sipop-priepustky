@@ -42,13 +42,18 @@ class HomeDepartureForm(forms.Form):
     leave_date = forms.DateField(
         label="Dátum odchodu", widget=forms.DateInput(attrs={"type": "date"})
     )
-    return_date = forms.DateField(
-        label="Dátum návratu",
-        required=False,
-        widget=forms.DateInput(attrs={"type": "date"}),
-        help_text="Nepovinné.",
+    leave_time = forms.TimeField(
+        label="Čas odchodu", required=False, widget=forms.TimeInput(attrs={"type": "time"})
     )
-    note = forms.CharField(label="Poznámka", required=False, max_length=255)
+    return_date = forms.DateField(
+        label="Návrat", required=False, widget=forms.DateInput(attrs={"type": "date"})
+    )
+    return_time = forms.TimeField(
+        label="Čas návratu", required=False, widget=forms.TimeInput(attrs={"type": "time"})
+    )
+    note = forms.CharField(
+        label="Poznámka", required=False, max_length=255, widget=forms.Textarea(attrs={"rows": 3})
+    )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

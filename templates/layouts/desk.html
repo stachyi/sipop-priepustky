@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{# Rozloženie pracoviska (vrátnica, zborovňa, admin): horná lišta, široký obsah #}
+{% block body %}
+<header class="topbar">
+  <div class="topbar-title">
+    {% include "partials/_brand.html" %}
+    <h1>{% block desk_title %}SIPOP{% endblock %}</h1>
+    <span class="topbar-meta">{% block desk_meta %}{% now "j. n. Y, H:i" %}{% endblock %}</span>
+  </div>
+  <div class="topbar-right">
+    {% block desk_right %}
+      <span class="topbar-user">Prihlásený: {{ user }}</span>
+      <a href="{% url 'notifications' %}">Upozornenia{% if unread_count %} ({{ unread_count }}){% endif %}</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-button" type="submit">Odhlásiť</button></form>
+    {% endblock %}
+  </div>
+</header>
+<main class="page wide">
+  {% include "partials/_messages.html" %}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}

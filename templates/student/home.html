@@ -1,30 +1,36 @@
-{% extends "student/base_student.html" %}
+{% extends "layouts/student.html" %}
 {% load sipop %}
 {% block title %}Domov – SIPOP{% endblock %}
 {% block content %}
 <h1>Ahoj, {{ student.user.first_name }}</h1>
 <p class="muted">{{ student.group }}{% if student.room %} · izba {{ student.room }}{% endif %}</p>
 
-<section class="panel my-status" aria-label="Môj stav">
-  <div class="muted small">Si evidovaný</div>
-  <span class="status status-{{ status }}">{{ status|status_label }}</span>
+<section class="status-row" aria-label="Tvoj stav">
+  <span class="muted">Tvoj stav</span>
+  <span class="pill pill-{{ status }}">{{ status|status_label }}</span>
 </section>
 
-<div class="actions">
-  <a class="btn block" href="{% url 'student:new_pass' %}">Požiadať o priepustku</a>
-  <a class="btn secondary block" href="{% url 'student:home_departure' %}">Nahlásiť odchod domov</a>
+<div class="actions stacked">
+  <a class="btn block lg" href="{% url 'student:new_pass' %}">Nová priepustka</a>
+  <a class="btn secondary block lg" href="{% url 'student:home_departure' %}">Nahlásiť odchod domov</a>
 </div>
 
-<h2>Najbližšie priepustky</h2>
-{% for p in upcoming %}
-  {% include "passes/_slip.html" with p=p %}
-{% empty %}
-  <p class="empty">Nemáš žiadnu naplánovanú priepustku.</p>
-{% endfor %}
+<h2>Moje priepustky</h2>
+<div class="stack">
+  {% for p in upcoming %}
+    {% include "passes/_slip.html" with p=p %}
+  {% empty %}
+    <p class="empty">Zatiaľ nemáš žiadnu priepustku.</p>
+  {% endfor %}
+</div>
+{% if upcoming %}<p class="small" style="margin-top:.6rem"><a href="{% url 'student:passes' %}">Všetky priepustky</a></p>{% endif %}
+
 <h2>Kolektívky a akcie</h2>
-{% for e in events %}
-  {% include "events/_event.html" with e=e %}
-{% empty %}
-  <p class="empty">Žiadne naplánované kolektívky ani akcie.</p>
-{% endfor %}
+<div class="stack">
+  {% for e in events %}
+    {% include "events/_event.html" with e=e %}
+  {% empty %}
+    <p class="empty">Žiadne naplánované kolektívky ani akcie.</p>
+  {% endfor %}
+</div>
 {% endblock %}

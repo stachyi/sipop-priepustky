@@ -1,0 +1,35 @@
+{% extends "layouts/educator.html" %}
+{% block title %}Priepustky – SIPOP{% endblock %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>Priepustky</h1>
+    <p class="sub">{{ group|default:"" }} · dnes a nasledujúce dni, posledný týždeň</p>
+  </div>
+  <div class="actions">
+    {% if groups|length > 1 %}
+      <form method="get">
+        <label class="visually-hidden" for="pg">Skupina</label>
+        <select id="pg" name="group" onchange="this.form.submit()">
+          {% for g in groups %}<option value="{{ g.pk }}" {% if g.pk == group.pk %}selected{% endif %}>{{ g }}</option>{% endfor %}
+        </select>
+      </form>
+    {% endif %}
+    {% if group %}<a class="btn" href="{% url 'educator:new_pass' %}?group={{ group.pk }}">Vytvoriť priepustku žiakovi</a>{% endif %}
+  </div>
+</div>
+
+{% for title, items in sections %}
+  <h2>{{ title }} ({{ items|length }})</h2>
+  {% if items %}
+    <div class="table-card">
+      <table class="table stack-mobile">
+        <thead><tr><th>Žiak</th><th>Kedy</th><th>Kam alebo čo</th><th>Stav</th></tr></thead>
+        <tbody>{% for p in items %}{% include "educator/_request.html" with p=p can_decide=can_manage %}{% endfor %}</tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="empty">Nič tu nie je.</p>
+  {% endif %}
+{% endfor %}
+{% endblock %}

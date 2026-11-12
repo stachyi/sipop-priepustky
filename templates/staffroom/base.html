@@ -1,0 +1,33 @@
+{% extends "layouts/desk.html" %}
+{% block desk_title %}Zborovňa{% endblock %}
+{% block desk_meta %}spoločný účet · dnes {% now "H:i" %}{% endblock %}
+{% block desk_right %}
+  <form method="post" action="{% url 'staffroom:lock' %}">
+    {% csrf_token %}
+    <button class="btn secondary" type="submit">Uzamknúť obrazovku</button>
+  </form>
+{% endblock %}
+{% block content %}
+{% with name=request.resolver_match.url_name %}
+<div class="card writer">
+  <span>Zapisuje vychovávateľ: <strong>{{ acting_educator }}</strong> <span class="muted small">· každá zmena sa zapíše s týmto menom a časom</span></span>
+  <nav class="chips" aria-label="Zborovňa">
+    <a class="chip" href="{% url 'staffroom:summary' %}" {% if name == 'summary' %}aria-current="true"{% endif %}>Súhrn dňa</a>
+    <a class="chip" href="{% url 'staffroom:students' %}" {% if name == 'students' or name == 'change_status' %}aria-current="true"{% endif %}>Zmena stavu žiaka</a>
+    <a class="chip" href="{% url 'staffroom:coverages' %}" {% if name == 'coverages' or name == 'absence_new' %}aria-current="true"{% endif %}>Suplovanie</a>
+  </nav>
+</div>
+{% endwith %}
+{% block staff_content %}{% endblock %}
+{% endblock %}
+{% block scripts %}
+<script>
+  // Auto-zamknutie: po nečinnosti stránku obnovíme, server ju už zobrazí zamknutú.
+  (function () {
+    var limit = {{ staffroom_lock_seconds|default:300 }} * 1000 + 2000, timer;
+    function reset() { clearTimeout(timer); timer = setTimeout(function () { location.reload(); }, limit); }
+    ["click", "keydown", "touchstart"].forEach(function (e) { document.addEventListener(e, reset); });
+    reset();
+  })();
+</script>
+{% endblock %}

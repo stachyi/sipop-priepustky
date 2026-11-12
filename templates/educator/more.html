@@ -1,47 +1,75 @@
-{% extends "educator/base_educator.html" %}
-{% block title %}Viac – SIPOP{% endblock %}
+{% extends "layouts/educator.html" %}
+{% block title %}Suplovanie – SIPOP{% endblock %}
 {% block content %}
-<h1>Suplovanie</h1>
-<div class="actions">
-  <a class="btn" href="{% url 'educator:coverage_new' %}">Zvoliť zástup</a>
-  <a class="btn secondary" href="{% url 'educator:absence_new' %}">Nahlásiť neprítomnosť</a>
-  <a class="btn secondary" href="{% url 'educator:preferred' %}">Preferovaní zástupovia</a>
+<h1 class="desktop-hidden" style="margin-bottom:1rem">Viac</h1>
+
+<div class="split even">
+  <section>
+    <h2 style="margin-top:0">Suplovanie</h2>
+    <p class="muted">Zástup dočasne dostane prístup k vašej skupine, detailom a žiadostiam. Po skončení obdobia prístup zanikne.</p>
+
+    {% if coverage_form %}
+      <form method="post" action="{% url 'educator:coverage_new' %}" class="card" novalidate>
+        {% csrf_token %}
+        {% include "partials/_field.html" with field=coverage_form.grantee %}
+        {% include "partials/_field.html" with field=coverage_form.group %}
+        <div class="row">
+          {% include "partials/_field.html" with field=coverage_form.valid_from %}
+          {% include "partials/_field.html" with field=coverage_form.valid_to %}
+        </div>
+        <button class="btn" type="submit">Nastaviť suplovanie</button>
+      </form>
+    {% else %}
+      <p class="note">Nemáte vlastnú skupinu, takže zástup si nevyberáte. Suplovania, ktoré vám pridelia, vidíte nižšie.</p>
+    {% endif %}
+
+    <h3 style="margin:1.5rem 0 .6rem">Aktívne a plánované suplovania</h3>
+    <div class="stack">
+      {% for c in coverages %}
+        <article class="card {% if c.valid_from > now %}dashed{% endif %}">
+          <div class="card-row">
+            <div>
+              {% if c.grantee_id == user.pk %}
+                <span class="card-title">Suplujem {{ c.group }}</span> <span class="muted">za {{ c.group.educator }}</span>
+              {% else %}
+                <span class="card-title">{{ c.grantee }}</span> <span class="muted">supluje za mňa ({{ c.group }})</span>
+              {% endif %}
+              <div class="meta">{{ c.valid_from|date:"j. n. H:i" }} – {{ c.valid_to|date:"j. n. H:i" }}{% if c.valid_from > now %} (plánované){% endif %} · {{ c.get_source_display|lower }}</div>
+            </div>
+            <form method="post" action="{% url 'educator:coverage_cancel' c.pk %}">
+              {% csrf_token %}
+              <button class="btn secondary small" type="submit">Zrušiť</button>
+            </form>
+          </div>
+        </article>
+      {% empty %}
+        <p class="empty">Žiadne aktívne ani plánované suplovanie.</p>
+      {% endfor %}
+    </div>
+
+    <h3 style="margin:1.5rem 0 .6rem">Neprítomnosť</h3>
+    <div class="stack">
+      {% for a in absences %}
+        <article class="card"><span class="card-title">Chýbam {{ a.start|date:"j. n. H:i" }} – {{ a.end|date:"j. n. H:i" }}</span>{% if a.note %}<div class="meta">{{ a.note }}</div>{% endif %}</article>
+      {% endfor %}
+    </div>
+    <div class="actions" style="margin-top:.6rem">
+      <a class="btn secondary" href="{% url 'educator:absence_new' %}">Nahlásiť neprítomnosť</a>
+      <a class="btn secondary" href="{% url 'educator:preferred' %}">Preferovaní zástupovia{% if preferred %} ({{ preferred|length }}){% endif %}</a>
+    </div>
+  </section>
+
+  <section>
+    <h2 style="margin-top:0">Kolektívky a akcie</h2>
+    <p class="muted">Žiaci vybraných skupín dostanú upozornenie.</p>
+    <div class="stack">
+      {% for e in events %}
+        {% include "events/_event.html" with e=e show_groups=True %}
+      {% empty %}
+        <p class="empty">Žiadne naplánované kolektívky ani akcie.</p>
+      {% endfor %}
+    </div>
+    <a class="btn" style="margin-top:.75rem" href="{% url 'educator:events' %}">Nová kolektívka alebo akcia</a>
+  </section>
 </div>
-
-<h2>Suplujem</h2>
-<ul class="list panel">
-  {% for c in i_cover %}
-    <li><span><strong>{{ c.group }}</strong> <span class="small muted">za {{ c.group.educator }}</span></span>
-      <span class="small num">{{ c.valid_from|date:"j. n. H:i" }} – {{ c.valid_to|date:"j. n. H:i" }}</span></li>
-  {% empty %}
-    <li class="empty">Momentálne nesupluješ žiadnu skupinu.</li>
-  {% endfor %}
-</ul>
-
-<h2>Za mňa supluje</h2>
-<ul class="list panel">
-  {% for c in covering_me %}
-    <li><span><strong>{{ c.grantee }}</strong> <span class="small muted">{{ c.group }}, {{ c.get_source_display|lower }}</span></span>
-      <span class="small num">{{ c.valid_from|date:"j. n. H:i" }} – {{ c.valid_to|date:"j. n. H:i" }}</span></li>
-  {% empty %}
-    <li class="empty">Nikto za teba nesupluje.</li>
-  {% endfor %}
-</ul>
-
-<h2>Moje neprítomnosti</h2>
-<ul class="list panel">
-  {% for a in absences %}
-    <li><span class="num">{{ a.start|date:"j. n. H:i" }} – {{ a.end|date:"j. n. H:i" }}</span><span class="small muted">{{ a.note }}</span></li>
-  {% empty %}
-    <li class="empty">Žiadna naplánovaná neprítomnosť.</li>
-  {% endfor %}
-</ul>
-
-<h2>Preferovaní zástupovia</h2>
-<ol class="panel">
-  {% for p in preferred %}<li>{{ p.substitute }}</li>{% empty %}<li class="empty">Nenastavené – systém vyberie najmenej vyťaženého.</li>{% endfor %}
-</ol>
-
-<h2>Kolektívky a akcie</h2>
-<a class="btn secondary" href="{% url 'educator:events' %}">Kolektívky a akcie</a>
 {% endblock %}
