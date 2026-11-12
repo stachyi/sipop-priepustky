@@ -183,3 +183,61 @@ class TestViews:
         assert list(
             PreferredSubstitute.objects.filter(educator=me).values_list("substitute", flat=True)
         ) == [b.pk, a.pk]
+
+
+class TestStaffroomViews:
+    @pytest.fixture
+    def staff_client(self, client):
+        client.force_login(make_user(User.Role.STAFFROOM))
+        session = client.session
+        session["staffroom_educator_id"] = make_educator(last_name="Zborovňový").pk
+        session["staffroom_last_seen"] = 9e12
+        session.save()
+        return client
+
+    def test_staffroom_reports_absence_and_triggers_auto_assignment(self, staff_client):
+        absent = make_educator()
+        make_group(educator=absent)
+        now = timezone.localtime()
+        response = staff_client.post(
+            reverse("staffroom:absence_new"),
+            {
+                "educator": absent.pk,
+                "start": now.strftime("%Y-%m-%dT%H:%M"),
+                "end": (now + timedelta(hours=4)).strftime("%Y-%m-%dT%H:%M"),
+                "note": "",
+            },
+        )
+        assert response.status_code == 302
+        coverage = Coverage.objects.get()
+        assert coverage.source == Coverage.Source.AUTO
+        log = AuditLog.objects.get(action="absence_create")
+        assert "Zborovňový" in str(log.acting_educator)
+
+    def test_staffroom_reassigns_coverage(self, staff_client, period):
+        group = make_group()
+        first = make_educator()
+        second = make_educator()
+        coverage = create_coverage(group, first, *period, by=group.educator, source="manual")
+        assert staff_client.get(reverse("staffroom:coverages")).status_code == 200
+
+        staff_client.post(
+            reverse("staffroom:coverages"), {"coverage": coverage.pk, "grantee": second.pk}
+        )
+
+        coverage.refresh_from_db()
+        assert coverage.grantee == second
+        assert coverage.source == Coverage.Source.STAFFROOM
+
+    def test_reassign_to_absent_educator_is_refused(self, staff_client, period):
+        group = make_group()
+        coverage = create_coverage(
+            group, make_educator(), *period, by=group.educator, source="manual"
+        )
+        absent = make_educator()
+        Absence.objects.create(educator=absent, start=period[0], end=period[1])
+        staff_client.post(
+            reverse("staffroom:coverages"), {"coverage": coverage.pk, "grantee": absent.pk}
+        )
+        coverage.refresh_from_db()
+        assert coverage.grantee != absent
