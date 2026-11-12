@@ -1,0 +1,10 @@
+Django>=5.2,<6.0
+psycopg[binary]>=3.2
+django-environ>=0.11
+openpyxl>=3.1
+reportlab>=4.0
+pywebpush>=2.0
+# vývoj a testy
+pytest>=8.0
+pytest-django>=4.9
+ruff>=0.6

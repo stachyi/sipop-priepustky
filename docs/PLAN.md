@@ -35,12 +35,12 @@
 
 - [x] **0.1** Prostredie: Python 3.12, Git, Node, PostgreSQL 16 (winget), venv mimo OneDrive, DB `sipop` + rola `sipop_app`, `.env`, `.gitignore`, `git init`.
 - [x] **0.2** Pluginy (project scope) + pyright + 5 skills z kjnez/claude-code-django do `.claude/skills/`.
-- [ ] **0.3** `docs/KONTEXT.md`, `CLAUDE.md` (≤ 80 riadkov), `.claude/settings.json` (allow/deny), `docs/PLAN.md`, `docs/datovy-model.md`, `docs/DENNIK.md`, `README.md`, súkromný GitHub repozitár + prvý push.
-- [ ] **0.4** Kostra Django: `config/` (settings cez django-environ), apps `accounts, passes, attendance, events, notifications, core`, `pyproject.toml` (ruff, pytest, pyright), `requirements.txt`.
+- [x] **0.3** `docs/KONTEXT.md`, `CLAUDE.md` (≤ 80 riadkov), `.claude/settings.json` (allow/deny), `docs/PLAN.md`, `docs/datovy-model.md`, `docs/DENNIK.md`, `README.md`, súkromný GitHub repozitár + prvý push.
+- [x] **0.4** Kostra Django: `config/` (settings cez django-environ), apps `accounts, passes, attendance, events, notifications, core`, `pyproject.toml` (ruff, pytest, pyright), `requirements.txt`.
   - Modely: `accounts.User(role)`, `Group`, `Room`, `Student`; `attendance.StatusEvent`; `core.AuditLog`.
   - Test `tests/test_models.py`: `student.current_status == "in_dorm"` bez eventov; po `change_status(student, "home", by=user, source="educator")` je `"home"`.
   - Produkuje: `attendance.services.change_status(student, status, *, by, source, reason="", pass_obj=None, home_departure=None, acting_educator=None) -> StatusEvent`, `Student.current_status` (property), `core.audit.log_action(actor, action, target, *, acting_educator=None, details=None) -> AuditLog`.
-- [ ] **0.5** Zvyšné modely (Pass, HomeDeparture, Coverage, Absence, PreferredSubstitute, AttendanceCheck, AttendanceEntry, Event, Notification, PushSubscription), registrácia v admine, migrácie. Test: `makemigrations --check` bez zmien, admin stránky vracajú 200 pre superusera.
+- [x] **0.5** Zvyšné modely (Pass, HomeDeparture, Coverage, Absence, PreferredSubstitute, AttendanceCheck, AttendanceEntry, Event, Notification, PushSubscription), registrácia v admine, migrácie. Test: `makemigrations --check` bez zmien, admin stránky vracajú 200 pre superusera.
 - [ ] **0.6** Príkaz `seed_demo`: 3 skupiny, 20 žiakov, 4 vychovávatelia (jeden bez skupiny), vrátnik, zborovňa, admin, ukážkové priepustky. Idempotentný. Test: dvakrát spustený → rovnaké počty.
 
 ## FÁZA 1 – Jadro
