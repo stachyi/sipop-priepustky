@@ -10,6 +10,7 @@ from django.views.decorators.http import require_POST
 from accounts.models import Student, User
 from attendance.services import set_home
 from core.permissions import can_manage_student, role_required
+from events.services import upcoming_for_student
 
 from . import services
 from .forms import HomeDepartureForm, PassForm, ReasonForm
@@ -43,7 +44,12 @@ def student_home(request):
     return render(
         request,
         "student/home.html",
-        {"student": student, "status": student.current_status, "upcoming": upcoming},
+        {
+            "student": student,
+            "status": student.current_status,
+            "upcoming": upcoming,
+            "events": upcoming_for_student(student)[:3],
+        },
     )
 
 

@@ -77,7 +77,7 @@
 - [x] **3.1** Suplovanie: manuálny zástup (z ľubovoľnej skupiny), preferovaní zástupovia, neprítomnosť (zadá sám/zborovňa/admin) → auto-pridelenie, zmena pridelenia zborovňou, audit.
   - `accounts.services`: `create_coverage(group, grantee, valid_from, valid_to, *, by, source) -> Coverage`, `create_absence(educator, start, end, *, by, note="") -> tuple[Absence, list[Coverage]]`, `pick_substitute(educator, start, end) -> User | None`, `reassign_coverage(coverage, grantee, *, by)`.
   - Testy: zástup z cudzej skupiny; preferované poradie; nikto nesuplje počas vlastnej neprítomnosti; rovnomerné rozdelenie (najmenej skupín, pri zhode abecedne); po konci obdobia prístup zanikne; audit.
-- [ ] **3.2** Kolektívky a akcie: CRUD pre vychovávateľa (len svoje/suplované skupiny), zoznam pre žiaka. Test: žiak vidí len akcie svojej skupiny.
+- [x] **3.2** Kolektívky a akcie: CRUD pre vychovávateľa (len svoje/suplované skupiny), zoznam pre žiaka. Test: žiak vidí len akcie svojej skupiny.
 - [ ] **3.3** Notifikácie: `notifications.services.notify(user, title, body, url="") -> Notification` (DB + e-mail + Web Push). Spúšťače: nová žiadosť → vychovávateľ (+ zástupy), schválená/zamietnutá → žiak, kolektívka → žiaci, zástup → zástup + chýbajúci. Push endpoint subscribe. Testy s `mailoutbox` a mockom `webpush`.
 - [ ] **3.4** PWA: `manifest.webmanifest`, ikony, `/sw.js` (cache statiky + offline stránka). Test: manifest a sw vracajú 200 so správnym content-type.
 - [ ] **3.5** Bezpečnostná kontrola (security-guidance, `manage.py check --deploy`), opravy, DENNIK, push.

@@ -42,5 +42,6 @@
   {% for p in preferred %}<li>{{ p.substitute }}</li>{% empty %}<li class="empty">Nenastavené – systém vyberie najmenej vyťaženého.</li>{% endfor %}
 </ol>
 
-{% block events_link %}{% endblock %}
+<h2>Kolektívky a akcie</h2>
+<a class="btn secondary" href="{% url 'educator:events' %}">Kolektívky a akcie</a>
 {% endblock %}

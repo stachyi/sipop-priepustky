@@ -6,6 +6,7 @@
   <a href="{% url 'student:new_pass' %}" {% if name == 'new_pass' %}aria-current="page"{% endif %}>Priepustka</a>
   <a href="{% url 'student:home_departure' %}" {% if name == 'home_departure' %}aria-current="page"{% endif %}>Idem domov</a>
   <a href="{% url 'student:passes' %}" {% if name == 'passes' %}aria-current="page"{% endif %}>Moje</a>
+  <a href="{% url 'student:events' %}" {% if name == 'events' %}aria-current="page"{% endif %}>Akcie</a>
   {% endwith %}
 </nav>
 {% endblock %}

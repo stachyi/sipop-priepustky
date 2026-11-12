@@ -1,0 +1,27 @@
+{% extends "educator/base_educator.html" %}
+{% block title %}Kolektívky a akcie – SIPOP{% endblock %}
+{% block content %}
+<h1>Kolektívky a akcie</h1>
+
+<h2>Naplánované</h2>
+{% for e in events %}
+  {% include "events/_event.html" with e=e show_groups=True %}
+{% empty %}
+  <p class="empty">Žiadne naplánované kolektívky ani akcie.</p>
+{% endfor %}
+
+<h2>Nová kolektívka alebo akcia</h2>
+<form method="post" class="panel" novalidate>
+  {% csrf_token %}
+  {% include "partials/_field.html" with field=form.kind %}
+  {% include "partials/_field.html" with field=form.title %}
+  <div class="row">
+    {% include "partials/_field.html" with field=form.date %}
+    {% include "partials/_field.html" with field=form.time %}
+  </div>
+  {% include "partials/_field.html" with field=form.place %}
+  {% include "partials/_field.html" with field=form.description %}
+  {% include "partials/_field.html" with field=form.groups %}
+  <button class="btn block" type="submit">Vytvoriť a upozorniť žiakov</button>
+</form>
+{% endblock %}

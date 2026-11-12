@@ -21,5 +21,10 @@
 {% empty %}
   <p class="empty">Nemáš žiadnu naplánovanú priepustku.</p>
 {% endfor %}
-{% block events %}{% endblock %}
+<h2>Kolektívky a akcie</h2>
+{% for e in events %}
+  {% include "events/_event.html" with e=e %}
+{% empty %}
+  <p class="empty">Žiadne naplánované kolektívky ani akcie.</p>
+{% endfor %}
 {% endblock %}

@@ -1,0 +1,14 @@
+{# Jedna kolektívka/akcia. Parameter: e #}
+<article class="slip event">
+  <div class="slip-time">
+    <span class="date">{{ e.get_kind_display }}</span>
+    <span class="from">{{ e.date|date:"j. n." }}</span>
+    {% if e.time %}<span class="date">{{ e.time|time:"H:i" }}</span>{% endif %}
+  </div>
+  <div class="slip-body">
+    <div class="who">{{ e.title }}</div>
+    {% if e.place %}<div class="what">{{ e.place }}</div>{% endif %}
+    {% if e.description %}<div class="small muted">{{ e.description }}</div>{% endif %}
+    {% if show_groups %}<div class="small muted">{% for g in e.groups.all %}{{ g }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}
+  </div>
+</article>

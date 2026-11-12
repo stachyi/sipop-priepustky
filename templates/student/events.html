@@ -1,0 +1,10 @@
+{% extends "student/base_student.html" %}
+{% block title %}Kolektívky a akcie – SIPOP{% endblock %}
+{% block content %}
+<h1>Kolektívky a akcie</h1>
+{% for e in events %}
+  {% include "events/_event.html" with e=e %}
+{% empty %}
+  <p class="empty">Žiadne naplánované kolektívky ani akcie.</p>
+{% endfor %}
+{% endblock %}
