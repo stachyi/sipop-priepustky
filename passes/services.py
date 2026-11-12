@@ -33,10 +33,10 @@ def pass_outside_windows(valid_from: datetime, valid_to: datetime) -> bool:
 
 
 def _notify(func_name: str, *args) -> None:
-    """Notifikácie (fáza 3). Import až tu, aby passes nezávisel od notifications pri štarte."""
+    """Upozornenie sa pošle až po úspešnom uložení (on_commit). Import až tu kvôli cyklom."""
     from notifications import triggers
 
-    getattr(triggers, func_name)(*args)
+    transaction.on_commit(lambda: getattr(triggers, func_name)(*args))
 
 
 @transaction.atomic

@@ -11,3 +11,13 @@ def staffroom(request) -> dict:
         "acting_educator": get_acting_educator(request),
         "staffroom_lock_seconds": settings.STAFFROOM_LOCK_MINUTES * 60,
     }
+
+
+def notifications(request) -> dict:
+    """Počet neprečítaných upozornení a verejný VAPID kľúč pre Web Push."""
+    if not request.user.is_authenticated:
+        return {}
+    return {
+        "unread_count": request.user.notifications.filter(read_at__isnull=True).count(),
+        "vapid_public_key": settings.VAPID_PUBLIC_KEY,
+    }

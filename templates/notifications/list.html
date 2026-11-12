@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Upozornenia – SIPOP{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Upozornenia</h1>
+  <a class="btn secondary" href="{% url 'home' %}">Späť</a>
+</div>
+
+{% if vapid_public_key %}
+  <div class="panel" id="push-panel" hidden>
+    <p>Chceš dostávať upozornenia aj vtedy, keď aplikáciu nemáš otvorenú?</p>
+    <button class="btn" type="button" id="push-enable">Zapnúť upozornenia v tomto zariadení</button>
+    <p class="small muted" id="push-status" role="status"></p>
+  </div>
+{% endif %}
+
+<ul class="list panel">
+  {% for n in items %}
+    <li>
+      <div>
+        <div class="name">{% if n.url %}<a href="{{ n.url }}">{{ n.title }}</a>{% else %}{{ n.title }}{% endif %}{% if not n.read_at %} <span class="status status-pending">nové</span>{% endif %}</div>
+        {% if n.body %}<div class="small">{{ n.body }}</div>{% endif %}
+      </div>
+      <span class="small muted num">{{ n.created_at|date:"j. n. H:i" }}</span>
+    </li>
+  {% empty %}
+    <li class="empty">Zatiaľ nemáš žiadne upozornenia.</li>
+  {% endfor %}
+</ul>
+{% endblock %}

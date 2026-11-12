@@ -11,12 +11,15 @@
   <link rel="stylesheet" href="{% static 'css/app.css' %}">
   {% block head %}{% endblock %}
   <script src="{% static 'js/htmx.min.js' %}" defer></script>
+  <script src="{% static 'js/app.js' %}" defer></script>
+  {% if vapid_public_key %}<meta name="vapid-key" content="{{ vapid_public_key }}">{% endif %}
 </head>
 <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
   {% if user.is_authenticated %}
     <header class="topbar">
       <a class="brand" href="{% url 'home' %}">SIPOP Priepustky</a>
       <div class="actions">
+        <a class="bell" href="{% url 'notifications' %}">Upozornenia{% if unread_count %} <span class="badge">{{ unread_count }}</span>{% endif %}</a>
         <span class="who">{% block who %}{{ user }}{% endblock %}</span>
         <form method="post" action="{% url 'logout' %}">
           {% csrf_token %}

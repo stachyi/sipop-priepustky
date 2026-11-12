@@ -330,3 +330,8 @@ table.grid td.num, table.grid th.num { text-align: right; }
 }
 .pick input:checked + span { border: 2px solid var(--ink); background: var(--ink-soft); color: var(--ink-dark); }
 .pick input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+/* ---------- upozornenia ---------- */
+.bell { display: inline-flex; align-items: center; gap: .3rem; min-height: var(--tap); font-size: .875rem; }
+.badge { background: #fff; color: var(--ink); border-radius: 999px; padding: 0 .45rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+@media (max-width: 30rem) { .topbar .who { display: none; } }

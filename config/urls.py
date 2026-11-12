@@ -4,6 +4,7 @@ from django.urls import include, path
 
 from core import urls as role_urls
 from core import views as core_views
+from notifications import views as notification_views
 
 urlpatterns = [
     path("", core_views.home, name="home"),
@@ -13,5 +14,7 @@ urlpatterns = [
     path("vychovavatel/", include(role_urls.educator_patterns)),
     path("vratnica/", include(role_urls.gate_patterns)),
     path("zborovna/", include(role_urls.staffroom_patterns)),
+    path("upozornenia/", notification_views.notification_list, name="notifications"),
+    path("upozornenia/push/", notification_views.push_subscribe, name="push_subscribe"),
     path("admin/", admin.site.urls),
 ]

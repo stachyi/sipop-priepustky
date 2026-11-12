@@ -19,6 +19,7 @@ env = environ.Env(
     VAPID_CLAIMS_EMAIL=(str, "admin@localhost"),
     STAFFROOM_LOCK_MINUTES=(int, 5),
     PDF_FONT_PATH=(str, r"C:\Windows\Fonts\arial.ttf"),
+    SITE_URL=(str, "http://127.0.0.1:8000"),
 )
 environ.Env.read_env(BASE_DIR / ".env")
 
@@ -66,6 +67,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.staffroom",
+                "core.context_processors.notifications",
             ],
         },
     },
@@ -106,6 +108,9 @@ DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL")
 VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY")
 VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY")
 VAPID_CLAIMS_EMAIL = env("VAPID_CLAIMS_EMAIL")
+
+# Adresa aplikácie pre odkazy v e-mailoch
+SITE_URL = env("SITE_URL")
 
 # Zborovňa: po koľkých minútach nečinnosti sa výber vychovávateľa zamkne
 STAFFROOM_LOCK_MINUTES = env("STAFFROOM_LOCK_MINUTES")
