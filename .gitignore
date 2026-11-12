@@ -1,0 +1,45 @@
+# Tajomstvá
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Virtuálne prostredia (venv je mimo projektu, toto je poistka)
+.venv/
+venv/
+env/
+
+# Databázy a média
+*.sqlite3
+db.sqlite3
+media/
+
+# Django
+staticfiles/
+
+# Node
+node_modules/
+
+# IDE / OS
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# Claude Code – lokálne nastavenia
+.claude/settings.local.json
+
+# Playwright
+.playwright-mcp/
+test-results/
