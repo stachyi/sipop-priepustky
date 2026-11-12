@@ -9,7 +9,7 @@ from django.db.models import Exists, OuterRef, QuerySet, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
-from accounts.models import Student, User
+from accounts.models import Group, Student, User
 from passes.models import HomeDeparture, Pass
 
 from .models import AttendanceCheck, AttendanceEntry, StatusEvent
@@ -289,3 +289,34 @@ def submit_check(group, day, results: dict[int, str], *, by: User, now: datetime
         entry.check_obj = check
     AttendanceEntry.objects.bulk_create(entries)
     return check
+
+
+def daily_summary(day) -> dict:
+    """Súhrn večernej kontroly po skupinách pre zborovňu (zo snapshotov, nie zo živých dát)."""
+
+    R = AttendanceEntry.Result
+    checks = {
+        c.group_id: c
+        for c in AttendanceCheck.objects.filter(date=day)
+        .select_related("submitted_by")
+        .prefetch_related("entries")
+    }
+    keys = ("present", "home", "on_pass", "absent")
+    total = {"total": 0, "submitted": 0, **{k: 0 for k in keys}}
+    rows = []
+    for group in Group.objects.select_related("educator").order_by("name"):
+        check = checks.get(group.pk)
+        row = {"group": group, "check": check, "submitted": check is not None}
+        if check:
+            results = [e.result for e in check.entries.all()]
+            row["total"] = len(results)
+            row.update({k: results.count(R(k)) for k in keys})
+            total["submitted"] += 1
+            for k in keys:
+                total[k] += row[k]
+        else:
+            row["total"] = group.students.count()
+            row.update({k: None for k in keys})
+        total["total"] += row["total"]
+        rows.append(row)
+    return {"rows": rows, "total": total}

@@ -42,6 +42,10 @@ gate_patterns = (
 staffroom_patterns = (
     [
         path("", views.staffroom_select, name="select"),
+        path("uzamknut/", views.staffroom_lock, name="lock"),
+        path("suhrn/", views.staffroom_summary, name="summary"),
+        path("ziaci/", views.staffroom_students, name="students"),
+        path("ziak/<int:pk>/stav/", views.staffroom_change_status, name="change_status"),
     ],
     "staffroom",
 )

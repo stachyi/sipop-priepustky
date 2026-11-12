@@ -1,0 +1,80 @@
+{% extends "staffroom/base_staffroom.html" %}
+{% block title %}Súhrn dňa – zborovňa SIPOP{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Súhrn {{ day|date:"l j. n. Y" }}</h1>
+  <form method="get" class="filters">
+    <label class="visually-hidden" for="day">Deň</label>
+    <input type="date" id="day" name="date" value="{{ day|date:'Y-m-d' }}">
+    <button class="btn secondary" type="submit">Zobraziť</button>
+    {% block exports %}{% endblock %}
+  </form>
+</div>
+
+<h2>Večerná kontrola po skupinách</h2>
+<div class="table-wrap">
+  <table class="grid">
+    <thead>
+      <tr><th>Skupina</th><th>Odovzdaná</th><th class="num">Celkom</th><th class="num">Prítomní</th><th class="num">Doma</th><th class="num">Na priepustke</th><th class="num">Chýba</th></tr>
+    </thead>
+    <tbody>
+      {% for r in summary.rows %}
+        <tr>
+          <td><strong>{{ r.group }}</strong><div class="small muted">{{ r.group.educator }}</div></td>
+          <td>{% if r.submitted %}<span class="status status-approved">áno, {{ r.check.submitted_at|time:"H:i" }}</span>{% else %}<span class="status status-pending">čaká</span>{% endif %}</td>
+          <td class="num">{{ r.total }}</td>
+          <td class="num">{{ r.present|default_if_none:"–" }}</td>
+          <td class="num">{{ r.home|default_if_none:"–" }}</td>
+          <td class="num">{{ r.on_pass|default_if_none:"–" }}</td>
+          <td class="num">{% if r.absent %}<strong class="flag">{{ r.absent }}</strong>{% else %}{{ r.absent|default_if_none:"–" }}{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="7" class="empty">Žiadne skupiny.</td></tr>
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td>Spolu</td>
+        <td>{{ summary.total.submitted }} z {{ summary.rows|length }}</td>
+        <td class="num">{{ summary.total.total }}</td>
+        <td class="num">{{ summary.total.present }}</td>
+        <td class="num">{{ summary.total.home }}</td>
+        <td class="num">{{ summary.total.on_pass }}</td>
+        <td class="num">{{ summary.total.absent }}</td>
+      </tr>
+    </tfoot>
+  </table>
+</div>
+
+<h2>Priepustky dňa</h2>
+<div class="table-wrap">
+  <table class="grid">
+    <thead><tr><th>Žiak</th><th>Skupina</th><th>Od</th><th>Do kedy</th><th>Dôvod / kam</th><th>Schválil</th></tr></thead>
+    <tbody>
+      {% for p in passes %}
+        <tr>
+          <td><strong>{{ p.student }}</strong></td>
+          <td>{{ p.student.group }}</td>
+          <td class="num">{{ p.valid_from|time:"H:i" }}</td>
+          <td class="num"><strong>{{ p.valid_to|time:"H:i" }}</strong></td>
+          <td>{{ p.destination }}</td>
+          <td class="small">{{ p.decided_by|default:"–" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="empty">V tento deň nie sú žiadne schválené priepustky.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<h2>Odchody domov</h2>
+<div class="panel">
+  <ul class="list">
+    {% for hd in home_departures %}
+      <li><span><strong>{{ hd.student }}</strong> <span class="small muted">{{ hd.student.group }}</span></span><span class="small">{% if hd.return_date %}návrat {{ hd.return_date|date:"j. n." }}{% endif %} {{ hd.note }}</span></li>
+    {% empty %}
+      <li class="empty">Nikto nenahlásil odchod domov.</li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

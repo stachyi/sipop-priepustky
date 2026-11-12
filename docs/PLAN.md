@@ -64,7 +64,7 @@
 - [x] **2.1** Večerná kontrola: formulár pre skupinu (predvyplnené doma/na priepustke), odoslanie = snapshot.
   - `attendance.services.prefill_check(group, date) -> list[dict]`, `submit_check(group, date, results: dict[int, str], *, by) -> AttendanceCheck`.
   - Testy: snapshot sa nezmení po úprave priepustky; druhé odoslanie toho istého dňa → chyba; cudzia skupina → 403.
-- [ ] **2.2** Zborovňa: výber vychovávateľa (+PIN), auto-zamknutie po nečinnosti (`STAFFROOM_LOCK_MINUTES = 5`), tlačidlo Uzamknúť, súhrn kontroly po skupinách, zoznam priepustiek dňa, zmena stavu žiaka, AuditLog.
+- [x] **2.2** Zborovňa: výber vychovávateľa (+PIN), auto-zamknutie po nečinnosti (`STAFFROOM_LOCK_MINUTES = 5`), tlačidlo Uzamknúť, súhrn kontroly po skupinách, zoznam priepustiek dňa, zmena stavu žiaka, AuditLog.
   - `core.staffroom`: `select_educator(request, educator, pin)`, `get_acting_educator(request) -> User | None`, middleware `StaffroomLockMiddleware`.
   - `attendance.services.daily_summary(date) -> dict` (riadky po skupinách + spolu).
   - Testy: bez výberu → presmerovanie na výber; po 6 min nečinnosti zamknuté; zlý PIN odmietnutý; zmena stavu zapíše AuditLog s `acting_educator`.
