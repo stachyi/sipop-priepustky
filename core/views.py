@@ -16,7 +16,7 @@ from accounts.services import create_absence, reassign_coverage
 from attendance.services import daily_summary, students_with_status
 from passes.models import HomeDeparture, Pass
 
-from . import exports, staffroom
+from . import exports, staffroom, throttle
 from .forms import StaffroomStatusForm
 from .permissions import role_required
 
@@ -45,9 +45,15 @@ def staffroom_select(request):
     error = ""
     if request.method == "POST":
         educator = educators.filter(pk=request.POST.get("educator") or 0).first()
-        if educator and staffroom.select_educator(request, educator, request.POST.get("pin", "")):
+        ident = str(educator.pk) if educator else "none"
+        if throttle.is_locked("pin", ident):
+            error = "Príliš veľa nesprávnych PIN-ov. Skús to znova o 15 minút."
+        elif educator and staffroom.select_educator(request, educator, request.POST.get("pin", "")):
+            throttle.reset("pin", ident)
             return redirect("staffroom:summary")
-        error = "Nesprávny PIN. Skús to znova."
+        else:
+            throttle.register_failure("pin", ident)
+            error = "Nesprávny PIN. Skús to znova."
     return render(request, "staffroom/select.html", {"educators": educators, "error": error})
 
 

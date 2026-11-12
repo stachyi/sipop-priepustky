@@ -80,7 +80,7 @@
 - [x] **3.2** Kolektívky a akcie: CRUD pre vychovávateľa (len svoje/suplované skupiny), zoznam pre žiaka. Test: žiak vidí len akcie svojej skupiny.
 - [x] **3.3** Notifikácie: `notifications.services.notify(user, title, body, url="") -> Notification` (DB + e-mail + Web Push). Spúšťače: nová žiadosť → vychovávateľ (+ zástupy), schválená/zamietnutá → žiak, kolektívka → žiaci, zástup → zástup + chýbajúci. Push endpoint subscribe. Testy s `mailoutbox` a mockom `webpush`.
 - [x] **3.4** PWA: `manifest.webmanifest`, ikony, `/sw.js` (cache statiky + offline stránka). Test: manifest a sw vracajú 200 so správnym content-type.
-- [ ] **3.5** Bezpečnostná kontrola (security-guidance, `manage.py check --deploy`), opravy, DENNIK, push.
+- [x] **3.5** Bezpečnostná kontrola (security-guidance, `manage.py check --deploy`), opravy, DENNIK, push.
 
 ## FÁZA 4 – Dokončenie (až po fázach 0–3)
 

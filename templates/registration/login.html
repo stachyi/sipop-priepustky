@@ -9,7 +9,7 @@
   <form method="post" class="panel">
     {% csrf_token %}
     {% if form.non_field_errors %}
-      <div class="banner error" role="alert">Meno alebo heslo nie je správne. Skontroluj ich a skús znova.</div>
+      <div class="banner error" role="alert">{{ form.non_field_errors.0 }}</div>
     {% endif %}
     <div class="field">
       <label for="id_username">Používateľské meno</label>

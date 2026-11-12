@@ -20,7 +20,7 @@ def notify(user: User, title: str, body: str = "", url: str = "") -> Notificatio
     if user.email:
         link = f"\n\n{settings.SITE_URL}{url}" if url else ""
         send_mail(
-            f"SIPOP: {title}",
+            f"SIPOP: {' '.join(title.split())}",  # bez nových riadkov v hlavičke
             f"{body}{link}",
             settings.DEFAULT_FROM_EMAIL,
             [user.email],

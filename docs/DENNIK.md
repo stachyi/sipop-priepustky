@@ -66,3 +66,30 @@ Sem sa zapisuje, čo sa urobilo, prečo a aké boli alternatívy. Slúži ako po
 - **Zborovňa pri priepustke vyžaduje „do kedy" aj dôvod** – sú to údaje, ktoré sa diktujú zodpovednému vychovávateľovi.
 - **Export:** jedna funkcia `day_report()` pripraví riadky a Excel aj PDF z nej len kreslia – čísla sú v oboch vždy rovnaké. PDF používa TTF písmo Arial z Windows (`PDF_FONT_PATH`), lebo štandardné PDF písma nemajú znaky ako č, ľ, ť; ak písmo chýba, použije sa Helvetica bez diakritiky.
 - **Súhrn berie čísla zo snapshotov**, nie zo živých stavov – zborovňa vidí presne to, čo vychovávateľ odoslal.
+
+## Fáza 3 – suplovanie, kolektívky, notifikácie, PWA, bezpečnosť (2026-11-12)
+
+**Čo pribudlo:** manuálny zástup z ľubovoľnej skupiny, preferovaní zástupovia (poradie), neprítomnosť (zadá vychovávateľ sám alebo zborovňa) s automatickým pridelením, zmena pridelenia v zborovni, kolektívky a akcie, upozornenia v aplikácii + e-mail + Web Push, PWA (manifest, ikony, service worker, offline stránka), obmedzenie pokusov o heslo/PIN. 148 testov.
+
+**Suplovanie – rozhodnutia:**
+- **Algoritmus `pick_substitute()`:** (1) prvý dostupný z preferovaných v poradí, (2) inak vychovávateľ s najmenším počtom suplovaní prekrývajúcich obdobie, (3) pri zhode abecedne podľa priezviska. „Dostupný" = nemá v tom období neprítomnosť.
+- **Rovnomernosť pri viacerých skupinách:** keď chýba vychovávateľ s dvoma skupinami, každé pridelenie sa hneď uloží, takže pri druhej skupine už má prvý zástup vyššiu záťaž a vyberie sa iný (otestované).
+- **Žiadne reťazenie:** neprítomný nie je nikdy vybraný ako zástup, a ak už nejaké suplovanie má, `managed_groups()` mu ho počas neprítomnosti nepočíta. Skupiny, ktoré neprítomný suploval, sa automaticky nepreraďujú – zborovňa ich preradí ručne (vidí ich v prehľade Suplovanie). Je to zámerne jednoduché; automatické preradenie by bolo ďalšie pravidlo navyše.
+- **Existujúci zástup sa rešpektuje** – ak si vychovávateľ zástup vybral ručne, auto-pridelenie ho neprepíše.
+- **Prístup zástupu zaniká sám** – oprávnenie sa vždy počíta z `valid_from/valid_to`, nič sa nemusí mazať.
+
+**Notifikácie – rozhodnutia:**
+- **Odosielajú sa až po uložení do DB** (`transaction.on_commit`) – ak by sa uloženie nepodarilo, nikto nedostane falošné upozornenie.
+- **Tri kanály v jednej funkcii `notify()`**: záznam v aplikácii (stránka Upozornenia s počtom nových), e-mail (v dev do konzoly), Web Push (`pywebpush`). Chyba e-mailu ani pushu nezablokuje akciu používateľa; odber, ktorý prehliadač zrušil (HTTP 404/410), sa zmaže.
+- **VAPID kľúče** generuje príkaz `python manage.py generate_vapid` a zapíše ich priamo do `.env` – súkromný kľúč sa nikdy nevypíše na obrazovku.
+
+**PWA – rozhodnutia:**
+- **Service worker na `/sw.js`** (nie v `/static/`), aby mal rozsah celej aplikácie.
+- **Stránky s údajmi sa nekešujú** – len statika a offline stránka. Offline stránka je samostatná šablóna bez mena a CSRF tokenu, lebo sa ukladá do cache.
+- **Ikony** kreslí skript `scripts/make_icons.py` (Pillow, už je nainštalovaný ako závislosť reportlabu): lístok priepustky na modrom pozadí.
+- Overené v Chromiu: service worker `activated`, bez siete sa zobrazí offline stránka, v konzole žiadne chyby.
+
+**Bezpečnostná kontrola (3.5):** plugin security-guidance sa v tejto relácii nenačítal (aktivuje sa až pri spustení v projekte), kontrola bola ručná + `manage.py check --deploy`.
+- Prejdené: oprávnenia všetkých views (každá akcia nad žiakom/priepustkou/skupinou volá `permissions.py`), CSRF na všetkých POST (aj HTMX a push cez hlavičku), XSS (autoescape, žiadne `|safe`), presmerovanie po prihlásení (Django overuje `next`), tajomstvá len v `.env`, `X-Frame-Options: DENY`, bezpečné cookies pri `DEBUG=False`.
+- **Opravené:** (1) neobmedzené hádanie hesla a 4-miestneho PIN-u → po 5 chybách zámok na 15 minút (`core/throttle.py`, cache Djanga, bez knižnice); (2) nový riadok v názve akcie by zhodil odoslanie e-mailu (`BadHeaderError`) → predmet sa čistí; (3) odber push prijme len `https://` adresu.
+- **Vedome neriešené (popísať v práci):** `SECURE_HSTS_PRELOAD` (vyžaduje registráciu domény), Content-Security-Policy (aplikácia má 2 malé inline skripty; CSP by bola ďalšia vrstva pri nasadení), cache pre throttle je v pamäti procesu – pri viacerých procesoch na serveri treba zdieľanú cache.

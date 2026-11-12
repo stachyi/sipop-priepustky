@@ -2,6 +2,7 @@ from django.contrib import admin
 from django.contrib.auth import views as auth_views
 from django.urls import include, path
 
+from accounts.auth import SipopLoginView
 from core import pwa
 from core import urls as role_urls
 from core import views as core_views
@@ -9,7 +10,7 @@ from notifications import views as notification_views
 
 urlpatterns = [
     path("", core_views.home, name="home"),
-    path("prihlasenie/", auth_views.LoginView.as_view(), name="login"),
+    path("prihlasenie/", SipopLoginView.as_view(), name="login"),
     path("odhlasenie/", auth_views.LogoutView.as_view(), name="logout"),
     path("ziak/", include(role_urls.student_patterns)),
     path("vychovavatel/", include(role_urls.educator_patterns)),
