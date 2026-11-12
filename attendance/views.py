@@ -173,7 +173,7 @@ def gate_depart(request, pk: int):
     student = get_object_or_404(Student, pk=pk)
     result = services.gate_departure(student, by=request.user)
     if result.not_yet_valid:
-        flash, kind = "Ešte neplatí – odchod zaznamenaný pred začiatkom priepustky.", "warn"
+        flash, kind = "Odchod zaznamenaný pred začiatkom priepustky.", "warn"
     elif result.without_pass:
         flash, kind = "Odchod bez priepustky zaznamenaný.", "warn"
     else:

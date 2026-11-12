@@ -234,6 +234,10 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); outline: 2
 .slip.approved .slip-time { background: var(--st-in-bg); color: var(--st-in); }
 .slip .decision { margin-top: .6rem; display: grid; gap: .5rem; }
 .slip .decision input { min-height: var(--tap); }
+@media (min-width: 64rem) {
+  #pending { display: grid; grid-template-columns: repeat(2, 1fr); gap: .75rem; align-items: start; }
+  #pending .slip { margin: 0; }
+}
 
 /* ---------- zoznamy a tabuľky ---------- */
 
@@ -244,6 +248,16 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); outline: 2
 }
 .list > li:last-child { border-bottom: 0; }
 .list .name { font-weight: 700; }
+
+/* Riadok žiaka: na mobile meno + stav hore, tlačidlá pod nimi; na širokej obrazovke v jednom riadku */
+.list > li.student-row { display: grid; grid-template-columns: 1fr auto; gap: .5rem .75rem; }
+.student-row .actions { grid-column: 1 / -1; }
+.student-row .actions .btn { flex: 1; }
+@media (min-width: 48rem) {
+  .list > li.student-row { grid-template-columns: 1fr auto auto; }
+  .student-row .actions { grid-column: auto; }
+  .student-row .actions .btn { flex: 0 0 auto; }
+}
 .empty { color: var(--muted); padding: .75rem 0; }
 
 table.grid { width: 100%; border-collapse: collapse; background: var(--sheet); }

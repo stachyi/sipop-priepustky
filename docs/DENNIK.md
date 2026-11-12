@@ -34,4 +34,20 @@ Sem sa zapisuje, čo sa urobilo, prečo a aké boli alternatívy. Slúži ako po
 - **História je v admine len na čítanie** (`StatusEvent`, `AuditLog`) – ani admin ich nemôže prepísať, čo chráni pravidlo „stav len cez event".
 - **`seed_demo`** odmietne bežať pri `DEBUG=False` (bez `--force`), aby sa demo heslá nedostali na ostrý server.
 - **Nová knižnica `django-stubs`** (len vývoj): bez nej pyright hlásil 16 falošných chýb (nerozumie poliam modelov). Nie je potrebná za behu aplikácie. Alternatíva – vypnúť kontroly v pyright – by znížila jeho užitočnosť.
-- **Konzola Windows** zobrazuje diakritiku z `manage.py` zle (kódová stránka); dáta v DB sú v poriadku. Riešenie: `$env:PYTHONUTF8=1` (v README).
+- **Konzola Windows** (pozn.: platí aj pre skripty) zobrazuje diakritiku z `manage.py` zle (kódová stránka); dáta v DB sú v poriadku. Riešenie: `$env:PYTHONUTF8=1` (v README).
+
+## Fáza 1 – jadro (2026-11-12)
+
+**Čo pribudlo:** prihlásenie a presmerovanie podľa roly, `core/permissions.py`, obrazovky žiaka (domov, nová priepustka, odchod domov, moje priepustky), prehľad vychovávateľa (výber skupiny, banner suplovania, počty, žiadosti, žiaci), schválenie/zamietnutie cez HTMX, vytvorenie priepustky a „doma", prezenčka vrátnika s Odišiel/Prišiel, „Ešte neplatí", panel nezhôd a meškaní. 83 testov.
+
+**Rozhodnutia a prečo:**
+- **URL podľa rolí v jednom súbore** (`core/urls.py`, menné priestory `student`, `educator`, `gate`, `staffroom`). Pri obhajobe sa dá na jednom mieste ukázať, kto má aké obrazovky. Alternatíva (urls v každej app) by rozhádzala obrazovky jednej roly do viacerých súborov.
+- **Kontrola oprávnení vo views cez funkcie z `permissions.py`**, nie v šablónach. Šablóna len skryje tlačidlo; server aj tak vráti 403 pri priamom POST (otestované).
+- **Aktuálny stav všetkých žiakov jedným SQL dotazom** (`students_with_status()` so `Subquery`) – prezenčka nespraví 1 dotaz na každého žiaka.
+- **Odchod bez priepustky sa zaznamená** ako `on_pass` s dôvodom „Bez priepustky" – mimo okien priepustka nie je potrebná a systém nikdy neblokuje.
+- **„Prišiel" sa naviaže na priepustku** posledného eventu. Vďaka tomu `detect_alerts()` vie, že priepustku už spracoval človek, a neoznačí žiaka znova ako nezhodu.
+- **Nezhoda sa sama zruší**, keď priepustka vyprší nevyužitá (žiak nikam nešiel) – inak by svietila donekonečna.
+- **Progresívne vylepšenie:** všetky HTMX tlačidlá sú zároveň obyčajné formuláre (`formaction`), takže fungujú aj bez JavaScriptu.
+- **Písmo Atkinson Hyperlegible** (navrhnuté pre čitateľnosť, rozlišuje 0/O preškrtnutou nulou). Ak nie je internet, použije sa systémové písmo.
+- **Preklik cez Playwright**: plugin playwright sa aktivuje až v relácii spustenej priamo v projekte, preto preklik robí skript `scripts/walkthrough.py` s Python balíkom `playwright` (len vývojový nástroj, nie je v `requirements.txt` aplikácie; inštalácia: `pip install playwright` + `python -m playwright install chromium`). Výhoda: preklik sa dá kedykoľvek zopakovať. Screenshoty v `docs/screens/`.
+- **Nájdené pri preklikaní a opravené:** zdvojené „Ešte neplatí" vo vrátnici, stiesnené riadky žiakov na mobile.

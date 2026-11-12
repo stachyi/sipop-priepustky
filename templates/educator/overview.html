@@ -49,18 +49,18 @@
   <div class="panel">
     <ul class="list">
       {% for s in students %}
-        <li>
+        <li class="student-row">
           <div>
             <div class="name">{{ s }}</div>
             <div class="small muted">{% if s.room %}izba {{ s.room }}{% endif %}{% if s.status_since %}, od {{ s.status_since|date:"j. n. H:i" }}{% endif %}</div>
           </div>
-          <div class="actions">
-            <span class="status status-{{ s.status_value }}">{{ s.status_value|status_label }}</span>
-            {% if can_manage %}
+          <span class="status status-{{ s.status_value }}">{{ s.status_value|status_label }}</span>
+          {% if can_manage %}
+            <div class="actions">
               <a class="btn secondary" href="{% url 'educator:create_pass' s.pk %}" aria-label="Priepustka pre {{ s }}">Priepustka</a>
               <a class="btn secondary" href="{% url 'educator:set_home' s.pk %}" aria-label="Doma: {{ s }}">Doma</a>
-            {% endif %}
-          </div>
+            </div>
+          {% endif %}
         </li>
       {% empty %}
         <li class="empty">Skupina nemá žiadnych žiakov.</li>

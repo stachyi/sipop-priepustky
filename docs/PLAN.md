@@ -57,7 +57,7 @@
 - [x] **1.4** Vrátnik: prezenčka (filter stavu, hľadanie), Odišiel/Prišiel (HTMX), „Ešte neplatí", panel nezhôd a meškaní.
   - `attendance.services`: `gate_departure(student, *, by, now=None) -> tuple[StatusEvent, bool]` (bool = „ešte neplatí"), `gate_arrival(student, *, by)`, `detect_alerts(now=None) -> list[StatusEvent]` (late = na priepustke po `valid_to`; mismatch = schválená platná priepustka, ale `in_dorm`), `active_pass(student, now) -> Pass | None`.
   - Testy: odchod pred `valid_from` vráti varovanie a aj tak zapíše `on_pass`; vypršaná priepustka → `late`; `detect_alerts` je idempotentný.
-- [ ] **1.5** Playwright preklik žiak → vychovávateľ → vrátnik, screenshoty `docs/screens/`, zápis do DENNIK, push.
+- [x] **1.5** Playwright preklik žiak → vychovávateľ → vrátnik, screenshoty `docs/screens/`, zápis do DENNIK, push.
 
 ## FÁZA 2 – Večerná kontrola, zborovňa, export
 
