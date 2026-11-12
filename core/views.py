@@ -26,12 +26,6 @@ def staffroom_select(request):
 
 
 @role_required(User.Role.EDUCATOR, User.Role.STAFFROOM, User.Role.ADMIN)
-def evening_check_placeholder(request):
-    """Večerná kontrola – nahradí sa vo fáze 2."""
-    return render(request, "educator/more.html", {"title": "Večerná kontrola"})
-
-
-@role_required(User.Role.EDUCATOR, User.Role.STAFFROOM, User.Role.ADMIN)
 def educator_more(request):
     """Mobilné menu „Viac" (suplovanie, kolektívky) – doplní sa vo fáze 3."""
     return render(request, "educator/more.html")

@@ -3,8 +3,10 @@
 from datetime import datetime, time
 
 from django.contrib import messages
+from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
@@ -13,7 +15,7 @@ from core.permissions import managed_groups, role_required
 from passes.models import HomeDeparture, Pass
 
 from . import services
-from .models import StatusEvent
+from .models import AttendanceCheck, StatusEvent
 
 S = StatusEvent.Status
 STAFF = (User.Role.EDUCATOR, User.Role.STAFFROOM, User.Role.ADMIN)
@@ -187,3 +189,51 @@ def gate_arrive(request, pk: int):
     student = get_object_or_404(Student, pk=pk)
     services.gate_arrival(student, by=request.user)
     return _gate_row_response(request, pk, "Príchod zaznamenaný.", "ok")
+
+
+# ---------- večerná kontrola ----------
+
+
+@role_required(User.Role.EDUCATOR, User.Role.ADMIN)
+def evening_check(request):
+    """Večerná kontrola za vlastnú alebo suplovanú skupinu. Odoslanie = snapshot."""
+    now = timezone.now()
+    today = timezone.localdate(now)
+    managed = managed_groups(request.user, now)
+    group_id = request.GET.get("group", "")
+    group = get_object_or_404(Group, pk=group_id) if group_id.isdigit() else managed.first()
+    context = {"groups": managed, "group": group, "today": today}
+    if group is None:
+        return render(request, "educator/check.html", context)
+    if not managed.filter(pk=group.pk).exists():
+        raise PermissionDenied
+
+    existing = (
+        AttendanceCheck.objects.filter(group=group, date=today)
+        .select_related("submitted_by")
+        .prefetch_related("entries")
+        .first()
+    )
+    if existing:
+        context["check"] = existing
+        return render(request, "educator/check.html", context)
+
+    rows = services.prefill_check(group, now)
+    if request.method == "POST":
+        results = {
+            row["student"].pk: request.POST.get(f"s{row['student'].pk}", "")
+            for row in rows
+            if not row["locked"]
+        }
+        try:
+            services.submit_check(group, today, results, by=request.user, now=now)
+        except ValidationError as exc:
+            context["error"] = exc.messages[0]
+            for row in rows:
+                row["chosen"] = results.get(row["student"].pk, "")
+        else:
+            messages.success(request, f"Večerná kontrola skupiny {group} je odoslaná.")
+            return redirect(f"{reverse('educator:check')}?group={group.pk}")
+
+    context.update(rows=rows, before_time=timezone.localtime(now).hour < 20)
+    return render(request, "educator/check.html", context)

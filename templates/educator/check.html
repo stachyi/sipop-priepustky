@@ -1,0 +1,66 @@
+{% extends "educator/base_educator.html" %}
+{% block title %}Večerná kontrola – SIPOP{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Večerná kontrola</h1>
+  {% if groups|length > 1 %}
+    <form method="get" class="filters">
+      <label class="visually-hidden" for="check-group">Skupina</label>
+      <select id="check-group" name="group" onchange="this.form.submit()">
+        {% for g in groups %}<option value="{{ g.pk }}" {% if g.pk == group.pk %}selected{% endif %}>{{ g }}</option>{% endfor %}
+      </select>
+      <noscript><button class="btn secondary" type="submit">Zobraziť</button></noscript>
+    </form>
+  {% endif %}
+</div>
+
+{% if not group %}
+  <p class="empty">Nemáš žiadnu skupinu ani suplovanie, za ktoré by si robil kontrolu.</p>
+{% elif check %}
+  <div class="banner ok" role="status">
+    {{ group }}: odoslané {{ check.submitted_at|date:"j. n. Y H:i" }} ({{ check.submitted_by }}). Údaje sú uložené a už sa nemenia.
+  </div>
+  <div class="panel">
+    <ul class="list">
+      {% for e in check.entries.all %}
+        <li>
+          <div><div class="name">{{ e.student_name }}</div>
+            {% if e.pass_until or e.reason %}<div class="small muted">{% if e.pass_until %}do {{ e.pass_until|date:"j. n. H:i" }}{% endif %} {{ e.reason }}</div>{% endif %}
+          </div>
+          <span class="status status-{% if e.result == 'present' %}in_dorm{% elif e.result == 'absent' %}late{% else %}{{ e.result }}{% endif %}">{{ e.get_result_display }}</span>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+{% else %}
+  <p class="muted">{{ group }}, {{ today|date:"l j. n." }}. Žiaci doma a na priepustke sú predvyplnení. Ostatných označ.</p>
+  {% if before_time %}<div class="banner warn">Kontrola sa robí o 20:00. Odoslať ju môžeš aj skôr.</div>{% endif %}
+  {% if error %}<div class="banner error" role="alert">{{ error }}</div>{% endif %}
+
+  <form method="post" class="panel">
+    {% csrf_token %}
+    <ul class="list">
+      {% for row in rows %}
+        <li class="check-row">
+          <div>
+            <div class="name">{{ row.student }}</div>
+            {% if row.locked %}<div class="small muted">{% if row.pass_until %}do {{ row.pass_until|date:"H:i" }}, {% endif %}{{ row.reason }}</div>{% endif %}
+          </div>
+          {% if row.locked %}
+            <span class="status status-{{ row.result }}">{% if row.result == 'home' %}Doma{% else %}Na priepustke{% endif %}</span>
+          {% else %}
+            <fieldset class="toggle">
+              <legend class="visually-hidden">{{ row.student }}</legend>
+              <label><input type="radio" name="s{{ row.student.pk }}" value="present" required {% if row.chosen == 'present' %}checked{% endif %}><span>Prítomný</span></label>
+              <label class="absent"><input type="radio" name="s{{ row.student.pk }}" value="absent" {% if row.chosen == 'absent' %}checked{% endif %}><span>Chýba</span></label>
+            </fieldset>
+          {% endif %}
+        </li>
+      {% empty %}
+        <li class="empty">Skupina nemá žiakov.</li>
+      {% endfor %}
+    </ul>
+    <button class="btn block" type="submit">Odoslať kontrolu</button>
+  </form>
+{% endif %}
+{% endblock %}

@@ -3,6 +3,8 @@
 from dataclasses import dataclass
 from datetime import datetime, time
 
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, transaction
 from django.db.models import Exists, OuterRef, QuerySet, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
@@ -10,7 +12,7 @@ from django.utils import timezone
 from accounts.models import Student, User
 from passes.models import HomeDeparture, Pass
 
-from .models import StatusEvent
+from .models import AttendanceCheck, AttendanceEntry, StatusEvent
 
 S = StatusEvent.Status
 
@@ -67,6 +69,7 @@ def students_with_status() -> QuerySet[Student]:
         status_value=Coalesce(Subquery(last.values("status")[:1]), Value(S.IN_DORM)),
         status_since=Subquery(last.values("created_at")[:1]),
         last_pass_id=Subquery(last.values("pass_obj")[:1]),
+        status_reason=Subquery(last.values("reason")[:1]),
     )
 
 
@@ -211,3 +214,78 @@ def detect_alerts(now: datetime | None = None) -> list[StatusEvent]:
                 )
             )
     return created
+
+
+# ---------- večerná kontrola ----------
+
+
+def prefill_check(group, now: datetime | None = None) -> list[dict]:
+    """Riadky večernej kontroly. Doma a na priepustke sú predvyplnení a zamknutí.
+
+    Ostatných vychovávateľ označí Prítomný / Chýba.
+    """
+
+    R = AttendanceEntry.Result
+    now = now or timezone.now()
+    students = list(
+        students_with_status().filter(group=group).order_by("user__last_name", "user__first_name")
+    )
+    active = {
+        p.student_id: p
+        for p in Pass.objects.active_at(now).filter(student__group=group).order_by("valid_from")
+    }
+    last_passes = Pass.objects.in_bulk([s.last_pass_id for s in students if s.last_pass_id])
+
+    rows = []
+    for s in students:
+        row = {"student": s, "result": None, "pass_until": None, "reason": "", "locked": False}
+        pass_obj = active.get(s.pk)
+        if s.status_value in (S.ON_PASS, S.LATE) and s.last_pass_id:
+            pass_obj = last_passes.get(s.last_pass_id)
+        if s.status_value == S.HOME:
+            row.update(result=R.HOME, reason=s.status_reason or "Doma", locked=True)
+        elif pass_obj:
+            row.update(
+                result=R.ON_PASS,
+                pass_until=pass_obj.valid_to,
+                reason=pass_obj.destination,
+                locked=True,
+            )
+        rows.append(row)
+    return rows
+
+
+@transaction.atomic
+def submit_check(group, day, results: dict[int, str], *, by: User, now: datetime | None = None):
+    """Uloží snapshot večernej kontroly. Neskoršie zmeny priepustiek ho už neovplyvnia."""
+
+    R = AttendanceEntry.Result
+    if AttendanceCheck.objects.filter(group=group, date=day).exists():
+        raise ValidationError("Večerná kontrola tejto skupiny už bola dnes odoslaná.")
+
+    rows = prefill_check(group, now)
+    entries = []
+    for row in rows:
+        student = row["student"]
+        result = row["result"] if row["locked"] else results.get(student.pk)
+        if result not in (R.values if row["locked"] else (R.PRESENT, R.ABSENT)):
+            raise ValidationError(f"Označ, či je {student} prítomný alebo chýba.")
+        entries.append(
+            AttendanceEntry(
+                student=student,
+                student_name=str(student),
+                result=result,
+                pass_until=row["pass_until"],
+                reason=row["reason"][:255],
+            )
+        )
+
+    try:
+        with transaction.atomic():
+            check = AttendanceCheck.objects.create(group=group, date=day, submitted_by=by)
+    except IntegrityError as exc:  # súbežné odoslanie z dvoch zariadení
+        raise ValidationError("Večerná kontrola tejto skupiny už bola dnes odoslaná.") from exc
+    for entry in entries:
+        entry.check_obj = check
+    AttendanceEntry.objects.bulk_create(entries)
+    return check

@@ -61,7 +61,7 @@
 
 ## FÁZA 2 – Večerná kontrola, zborovňa, export
 
-- [ ] **2.1** Večerná kontrola: formulár pre skupinu (predvyplnené doma/na priepustke), odoslanie = snapshot.
+- [x] **2.1** Večerná kontrola: formulár pre skupinu (predvyplnené doma/na priepustke), odoslanie = snapshot.
   - `attendance.services.prefill_check(group, date) -> list[dict]`, `submit_check(group, date, results: dict[int, str], *, by) -> AttendanceCheck`.
   - Testy: snapshot sa nezmení po úprave priepustky; druhé odoslanie toho istého dňa → chyba; cudzia skupina → 403.
 - [ ] **2.2** Zborovňa: výber vychovávateľa (+PIN), auto-zamknutie po nečinnosti (`STAFFROOM_LOCK_MINUTES = 5`), tlačidlo Uzamknúť, súhrn kontroly po skupinách, zoznam priepustiek dňa, zmena stavu žiaka, AuditLog.

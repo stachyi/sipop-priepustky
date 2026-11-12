@@ -239,6 +239,22 @@ input:focus, select:focus, textarea:focus { border-color: var(--ink); outline: 2
   #pending .slip { margin: 0; }
 }
 
+/* ---------- večerná kontrola: prepínač Prítomný / Chýba ---------- */
+
+.toggle { display: inline-flex; border: 0; padding: 0; margin: 0; }
+.toggle label { position: relative; }
+.toggle input { position: absolute; opacity: 0; inset: 0; }
+.toggle span {
+  display: inline-flex; align-items: center; min-height: var(--tap); padding: 0 .9rem;
+  border: 1px solid var(--line); background: var(--sheet); cursor: pointer; font-weight: 700; color: var(--muted);
+}
+.toggle label:first-of-type span { border-radius: 8px 0 0 8px; }
+.toggle label:last-of-type span { border-radius: 0 8px 8px 0; border-left: 0; }
+.toggle input:checked + span { background: var(--st-in-bg); color: var(--st-in); border-color: var(--st-in); }
+.toggle .absent input:checked + span { background: var(--st-alert-bg); color: var(--st-alert); border-color: var(--st-alert); }
+.toggle input:focus-visible + span { outline: 3px solid var(--ink); outline-offset: 2px; }
+.check-row { flex-wrap: wrap; }
+
 /* ---------- zoznamy a tabuľky ---------- */
 
 .list { list-style: none; padding: 0; margin: 0; }

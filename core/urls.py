@@ -20,7 +20,7 @@ student_patterns = (
 educator_patterns = (
     [
         path("", attendance_views.overview, name="overview"),
-        path("vecerna-kontrola/", views.evening_check_placeholder, name="check"),
+        path("vecerna-kontrola/", attendance_views.evening_check, name="check"),
         path("viac/", views.educator_more, name="more"),
         path("priepustka/<int:pk>/schvalit/", passes_views.approve, name="approve"),
         path("priepustka/<int:pk>/zamietnut/", passes_views.reject, name="reject"),
