@@ -3,15 +3,17 @@ from datetime import datetime
 from django import forms
 from django.utils import timezone
 
+from core.widgets import DateInput, TimeInput
+
 from .services import pass_end, pass_outside_windows
 
 
 class PassForm(forms.Form):
     """Nová priepustka: dátum, od–do, kam/čo, poznámka."""
 
-    day = forms.DateField(label="Dátum", widget=forms.DateInput(attrs={"type": "date"}))
-    time_from = forms.TimeField(label="Od", widget=forms.TimeInput(attrs={"type": "time"}))
-    time_to = forms.TimeField(label="Do", widget=forms.TimeInput(attrs={"type": "time"}))
+    day = forms.DateField(label="Dátum", widget=DateInput())
+    time_from = forms.TimeField(label="Od", widget=TimeInput())
+    time_to = forms.TimeField(label="Do", widget=TimeInput())
     destination = forms.CharField(label="Kam / čo", max_length=200)
     note = forms.CharField(
         label="Poznámka", required=False, widget=forms.Textarea(attrs={"rows": 3})
@@ -39,18 +41,10 @@ class PassForm(forms.Form):
 
 
 class HomeDepartureForm(forms.Form):
-    leave_date = forms.DateField(
-        label="Dátum odchodu", widget=forms.DateInput(attrs={"type": "date"})
-    )
-    leave_time = forms.TimeField(
-        label="Čas odchodu", required=False, widget=forms.TimeInput(attrs={"type": "time"})
-    )
-    return_date = forms.DateField(
-        label="Návrat", required=False, widget=forms.DateInput(attrs={"type": "date"})
-    )
-    return_time = forms.TimeField(
-        label="Čas návratu", required=False, widget=forms.TimeInput(attrs={"type": "time"})
-    )
+    leave_date = forms.DateField(label="Dátum odchodu", widget=DateInput())
+    leave_time = forms.TimeField(label="Čas odchodu", required=False, widget=TimeInput())
+    return_date = forms.DateField(label="Návrat", required=False, widget=DateInput())
+    return_time = forms.TimeField(label="Čas návratu", required=False, widget=TimeInput())
     note = forms.CharField(
         label="Poznámka", required=False, max_length=255, widget=forms.Textarea(attrs={"rows": 3})
     )

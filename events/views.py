@@ -4,6 +4,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 
 from accounts.models import Student, User
 from core.permissions import managed_groups, role_required
+from core.widgets import DateInput, TimeInput
 
 from . import services
 from .models import Event
@@ -14,8 +15,8 @@ class EventForm(forms.ModelForm):
         model = Event
         fields = ["kind", "title", "date", "time", "place", "description", "groups"]
         widgets = {
-            "date": forms.DateInput(attrs={"type": "date"}),
-            "time": forms.TimeInput(attrs={"type": "time"}),
+            "date": DateInput(),
+            "time": TimeInput(),
             "description": forms.Textarea(attrs={"rows": 3}),
             "groups": forms.CheckboxSelectMultiple,
         }

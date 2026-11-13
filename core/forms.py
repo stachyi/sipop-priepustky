@@ -4,6 +4,7 @@ from django import forms
 from django.utils import timezone
 
 from accounts.models import Student
+from core.widgets import DateInput, TimeInput
 from passes.services import pass_end
 
 
@@ -13,15 +14,9 @@ class StaffroomStatusForm(forms.Form):
     KIND_CHOICES = [("pass", "Priepustka"), ("home", "Doma")]
 
     kind = forms.ChoiceField(label="Zmena", choices=KIND_CHOICES, widget=forms.RadioSelect)
-    day = forms.DateField(
-        label="Dátum", required=False, widget=forms.DateInput(attrs={"type": "date"})
-    )
-    time_from = forms.TimeField(
-        label="Od", required=False, widget=forms.TimeInput(attrs={"type": "time"})
-    )
-    time_to = forms.TimeField(
-        label="Do kedy", required=False, widget=forms.TimeInput(attrs={"type": "time"})
-    )
+    day = forms.DateField(label="Dátum", required=False, widget=DateInput())
+    time_from = forms.TimeField(label="Od", required=False, widget=TimeInput())
+    time_to = forms.TimeField(label="Do kedy", required=False, widget=TimeInput())
     reason = forms.CharField(label="Dôvod", required=False, max_length=200)
 
     def __init__(self, *args, **kwargs):
