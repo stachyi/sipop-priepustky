@@ -45,8 +45,12 @@ def coverage_cancel(request, pk: int):
     coverage = get_object_or_404(Coverage.objects.select_related("group"), pk=pk)
     if request.user.pk not in (coverage.group.educator_id, coverage.grantee_id):
         raise PermissionDenied
-    services.cancel_coverage(coverage, by=request.user)
-    messages.success(request, "Suplovanie je zrušené.")
+    try:
+        services.cancel_coverage(coverage, by=request.user)
+    except ValidationError as exc:
+        messages.error(request, exc.messages[0])
+    else:
+        messages.success(request, "Suplovanie je zrušené.")
     return redirect("educator:more")
 
 

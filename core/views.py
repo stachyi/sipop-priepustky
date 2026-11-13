@@ -19,6 +19,7 @@ from passes.models import HomeDeparture, Pass
 from . import exports, staffroom, throttle
 from .forms import StaffroomQuickStatusForm, StaffroomStatusForm
 from .permissions import role_required
+from .utils import int_or_none
 
 # Kam ide používateľ po prihlásení podľa roly
 ROLE_HOME = {
@@ -44,11 +45,13 @@ def staffroom_select(request):
     educators = User.objects.filter(role=User.Role.EDUCATOR, is_active=True)
     error = ""
     if request.method == "POST":
-        educator = educators.filter(pk=request.POST.get("educator") or 0).first()
+        educator = educators.filter(pk=int_or_none(request.POST.get("educator"))).first()
         ident = str(educator.pk) if educator else "none"
-        if throttle.is_locked("pin", ident):
+        if educator is None:
+            error = "Vyberte svoje meno zo zoznamu."
+        elif throttle.is_locked("pin", ident):
             error = "Príliš veľa nesprávnych PIN-ov. Skús to znova o 15 minút."
-        elif educator and staffroom.select_educator(request, educator, request.POST.get("pin", "")):
+        elif staffroom.select_educator(request, educator, request.POST.get("pin", "")):
             throttle.reset("pin", ident)
             return redirect("staffroom:summary")
         else:
@@ -190,7 +193,7 @@ def staffroom_absence_new(request):
 def staffroom_coverages(request):
     """Aktuálne a plánované suplovania; zborovňa môže zmeniť pridelený zástup."""
     if request.method == "POST":
-        coverage = get_object_or_404(Coverage, pk=request.POST.get("coverage") or 0)
+        coverage = get_object_or_404(Coverage, pk=int_or_none(request.POST.get("coverage")))
         form = ReassignForm(request.POST)
         if form.is_valid():
             try:

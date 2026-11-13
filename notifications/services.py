@@ -13,9 +13,14 @@ from .models import Notification
 
 logger = logging.getLogger(__name__)
 
+TITLE_MAX = Notification._meta.get_field("title").max_length
+BODY_MAX = Notification._meta.get_field("body").max_length
+
 
 def notify(user: User, title: str, body: str = "", url: str = "") -> Notification:
     """Pošle upozornenie jednému používateľovi. Chyba e-mailu ani pushu nič nezablokuje."""
+    # skrátime na dĺžku stĺpcov – dlhý názov akcie nesmie zhodiť odoslanie upozornenia
+    title, body = title[:TITLE_MAX], body[:BODY_MAX]
     notification = Notification.objects.create(user=user, title=title, body=body, url=url)
     if user.email:
         link = f"\n\n{settings.SITE_URL}{url}" if url else ""

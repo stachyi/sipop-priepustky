@@ -12,6 +12,7 @@ from django.views.decorators.http import require_POST
 
 from accounts.models import Coverage, Group, Student, User
 from core.permissions import managed_groups, role_required
+from core.utils import int_or_none
 from passes.models import HomeDeparture, Pass
 
 from . import services
@@ -27,10 +28,11 @@ GATE = (User.Role.GATEKEEPER, User.Role.ADMIN)
 
 
 def _selected_group(request, managed) -> Group | None:
-    group_id = request.GET.get("group")
-    if group_id and group_id.isdigit():
-        return Group.objects.filter(pk=group_id).select_related("educator").first()
-    return managed.select_related("educator").first() or Group.objects.first()
+    """Skupina z ?group=…; bez parametra (alebo s neplatným) prvá vlastná, inak prvá vôbec."""
+    groups = Group.objects.select_related("educator")
+    group_id = int_or_none(request.GET.get("group"))
+    chosen = groups.filter(pk=group_id).first() if group_id else None
+    return chosen or managed.select_related("educator").first() or groups.first()
 
 
 def _hm(moment: datetime) -> str:
@@ -100,7 +102,7 @@ def overview(request):
         alerts=counts[S.LATE] + counts[S.MISMATCH],
         pending=Pass.objects.pending()
         .filter(student__group=group)
-        .select_related("student__user")
+        .select_related("student__user", "student__group")
         .order_by("valid_from"),
         my_coverage=my_coverage,
         covered_by=covered_by,
@@ -242,8 +244,8 @@ def evening_check(request):
     now = timezone.now()
     today = timezone.localdate(now)
     managed = managed_groups(request.user, now)
-    group_id = request.GET.get("group", "")
-    group = get_object_or_404(Group, pk=group_id) if group_id.isdigit() else managed.first()
+    group_id = int_or_none(request.GET.get("group"))
+    group = get_object_or_404(Group, pk=group_id) if group_id else managed.first()
     context = {"groups": managed, "group": group, "today": today}
     if group is None:
         return render(request, "educator/check.html", context)

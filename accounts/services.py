@@ -24,7 +24,6 @@ def is_available(educator: User, start: datetime, end: datetime) -> bool:
 
 
 def _fmt(moment: datetime) -> str:
-
     return timezone.localtime(moment).strftime("%d.%m. %H:%M")
 
 
@@ -200,6 +199,9 @@ def cancel_coverage(
 ) -> Coverage | None:
     """Zruší suplovanie. Prebiehajúce skončí teraz, plánované sa zmaže."""
     now = timezone.now()
+    if coverage.valid_to <= now:
+        # skončené suplovanie je história – „zrušením“ by sa mu spätne predĺžila platnosť
+        raise ValidationError("Toto suplovanie už skončilo.")
     target = str(coverage)
     if coverage.valid_from > now:
         coverage.delete()

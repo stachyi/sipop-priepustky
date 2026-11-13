@@ -29,7 +29,7 @@ def test_service_worker(client):
 def test_offline_page_without_login(client):
     response = client.get("/offline/")
     assert response.status_code == 200
-    assert "Si offline" in response.content.decode()
+    assert "Si bez pripojenia" in response.content.decode()
 
 
 def test_base_template_links_manifest(client):

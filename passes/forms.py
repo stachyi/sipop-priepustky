@@ -7,6 +7,9 @@ from core.widgets import DateInput, TimeInput
 
 from .services import pass_end, pass_outside_windows
 
+# Rozsah rokov, v ktorom dáva dátum priepustky zmysel (ochrana pred preklepom)
+MIN_YEAR, MAX_YEAR = 2020, 2100
+
 
 class PassForm(forms.Form):
     """Nová priepustka: dátum, od–do, kam/čo, poznámka."""
@@ -27,7 +30,10 @@ class PassForm(forms.Form):
         super().clean()
         data = self.cleaned_data
         day, t_from, t_to = data.get("day"), data.get("time_from"), data.get("time_to")
-        if day and t_from and t_to:
+        if day and not MIN_YEAR <= day.year <= MAX_YEAR:
+            # preklep v roku (napr. 0202 alebo 9999) – nie je to pravidlo okien, tie neblokujú
+            self.add_error("day", "Skontroluj rok v dátume.")
+        elif day and t_from and t_to:
             data["valid_from"] = timezone.make_aware(datetime.combine(day, t_from))
             data["valid_to"] = pass_end(day, t_from, t_to)
             if data["valid_to"] <= data["valid_from"]:
@@ -57,8 +63,11 @@ class HomeDepartureForm(forms.Form):
         super().clean()
         data = self.cleaned_data
         leave, ret = data.get("leave_date"), data.get("return_date")
+        t_leave, t_ret = data.get("leave_time"), data.get("return_time")
         if leave and ret and ret < leave:
             self.add_error("return_date", "Návrat nemôže byť pred odchodom.")
+        elif leave and ret == leave and t_leave and t_ret and t_ret <= t_leave:
+            self.add_error("return_time", "Návrat nemôže byť pred odchodom.")
         return data
 
 

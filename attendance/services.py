@@ -5,7 +5,7 @@ from datetime import datetime, time
 
 from django.core.exceptions import ValidationError
 from django.db import IntegrityError, transaction
-from django.db.models import Exists, OuterRef, Q, QuerySet, Subquery, Value
+from django.db.models import Count, Exists, OuterRef, Q, QuerySet, Subquery, Value
 from django.db.models.functions import Coalesce
 from django.utils import timezone
 
@@ -331,7 +331,8 @@ def daily_summary(day) -> dict:
     keys = ("present", "home", "on_pass", "absent")
     total = {"total": 0, "submitted": 0, **{k: 0 for k in keys}}
     rows = []
-    for group in Group.objects.select_related("educator").order_by("name"):
+    groups = Group.objects.select_related("educator").annotate(size=Count("students"))
+    for group in groups.order_by("name"):
         check = checks.get(group.pk)
         row = {"group": group, "check": check, "submitted": check is not None}
         if check:
@@ -342,7 +343,7 @@ def daily_summary(day) -> dict:
             for k in keys:
                 total[k] += row[k]
         else:
-            row["total"] = group.students.count()
+            row["total"] = group.size
             row.update({k: None for k in keys})
         total["total"] += row["total"]
         rows.append(row)

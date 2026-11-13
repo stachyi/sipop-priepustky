@@ -13,6 +13,7 @@ from django.views.decorators.http import require_POST
 from accounts.models import Group, Student, User
 from attendance.services import set_home
 from core.permissions import can_manage_student, managed_groups, role_required
+from core.utils import int_or_none
 from events.services import upcoming_for_student
 
 from . import services
@@ -105,7 +106,9 @@ def profile(request):
 
 
 def _manageable_pass(request, pk: int) -> Pass:
-    pass_obj = get_object_or_404(Pass.objects.select_related("student__user"), pk=pk)
+    pass_obj = get_object_or_404(
+        Pass.objects.select_related("student__user", "student__group"), pk=pk
+    )
     if not can_manage_student(request.user, pass_obj.student):
         raise PermissionDenied
     return pass_obj
@@ -165,6 +168,8 @@ def _save_pass(request, form: PassForm, student: Student):
         note=data["note"],
         created_by=request.user,
     )
+    if form.outside_windows:
+        messages.warning(request, OUTSIDE_WINDOWS_MSG)
     messages.success(request, f"Priepustka pre {student} je vytvorená a schválená.")
     return redirect(_overview_url(student.group_id))
 
@@ -185,12 +190,12 @@ class PassWithStudentForm(PassForm):
     student = forms.ModelChoiceField(label="Žiak", queryset=Student.objects.none())
     field_order = ["student", "day", "time_from", "time_to", "destination", "note"]
 
-    def __init__(self, *args, user: User, group_id: str = "", **kwargs):
+    def __init__(self, *args, user: User, group_id: int | None = None, **kwargs):
         super().__init__(*args, **kwargs)
         students = Student.objects.filter(group__in=managed_groups(user)).select_related(
             "user", "group"
         )
-        if group_id.isdigit():
+        if group_id:
             students = students.filter(group_id=group_id)
         self.fields["student"].queryset = students.order_by(  # type: ignore[attr-defined]
             "group__name", "user__last_name"
@@ -199,15 +204,15 @@ class PassWithStudentForm(PassForm):
 
 @role_required(*STAFF)
 def new_pass_any(request):
-    group_id = request.GET.get("group", "")
+    group_id = int_or_none(request.GET.get("group"))
     form = PassWithStudentForm(request.POST or None, user=request.user, group_id=group_id)
     if request.method == "POST" and form.is_valid():
         student = form.cleaned_data["student"]
         if not can_manage_student(request.user, student):
             raise PermissionDenied
         return _save_pass(request, form, student)
-    back = _overview_url(int(group_id)) if group_id.isdigit() else _overview_url()
-    return render(request, "educator/create_pass.html", {"form": form, "back_url": back})
+    context = {"form": form, "back_url": _overview_url(group_id)}
+    return render(request, "educator/create_pass.html", context)
 
 
 @role_required(*STAFF)
@@ -226,10 +231,12 @@ def set_home_view(request, pk: int):
 def educator_passes(request):
     """Priepustky skupiny: čakajúce, dnešné a nasledujúce, posledný týždeň."""
     managed = managed_groups(request.user)
-    group_id = request.GET.get("group", "")
+    group_id = int_or_none(request.GET.get("group"))
     group = (
-        Group.objects.filter(pk=group_id).first() if group_id.isdigit() else managed.first()
-    ) or Group.objects.first()
+        (Group.objects.filter(pk=group_id).first() if group_id else None)
+        or managed.first()
+        or Group.objects.first()
+    )
     sections = []
     can_manage = False
     if group:
@@ -237,15 +244,20 @@ def educator_passes(request):
         now = timezone.now()
         start_today = timezone.localtime(now).replace(hour=0, minute=0, second=0, microsecond=0)
         base = Pass.objects.filter(student__group=group).select_related(
-            "student__user", "decided_by"
+            "student__user", "student__group", "decided_by"
         )
         decided = base.exclude(status=Pass.State.PENDING)
         week_ago = start_today - timedelta(days=7)
         sections = [
-            ("Čakajú na schválenie", list(base.pending().order_by("valid_from"))),
+            (
+                "Čakajú na schválenie",
+                list(base.pending().order_by("valid_from")),
+                "Žiadna žiadosť nečaká na schválenie.",
+            ),
             (
                 "Dnes a nasledujúce dni",
                 list(decided.filter(valid_to__gte=start_today).order_by("valid_from")),
+                "Na dnes ani ďalšie dni nie je žiadna priepustka.",
             ),
             (
                 "Posledný týždeň",
@@ -254,6 +266,7 @@ def educator_passes(request):
                         "-valid_from"
                     )
                 ),
+                "Za posledný týždeň tu nie je žiadna priepustka.",
             ),
         ]
     context = {"groups": managed, "group": group, "sections": sections, "can_manage": can_manage}
