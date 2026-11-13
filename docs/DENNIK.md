@@ -147,3 +147,15 @@ Používateľ predchádzajúci vzhľad podľa wireframov zamietol („UI je hroz
 - **Vrátnica a zborovňa:** tmavá horná lišta s hodinami, kartičky s ikonami, filtre ako záložky, upozornenia ako farebné karty.
 - **Písmo Figtree** (priateľské, čitateľné, s plnou slovenskou diakritikou).
 - Farby ostávajú z loga (`#24315F`, akcent `#E02736`), tlačidlá `#1f4e8c` podľa zadania.
+
+## Kontrola funkčnosti a responzivity (2026-11-13)
+
+Automatický audit (Playwright): každá stránka každej roly v šírkach 360 / 390 / 768 / 1024 / 1366 px, raz s myšou a raz ako dotykové zariadenie. Kontroluje chyby v konzole, HTTP 4xx/5xx, vodorovné pretekanie a dotykové plochy pod 44 px. Hlavný tok overuje `scripts/walkthrough.py`.
+
+- **Chyba – prázdne dátumové polia:** Django pri jazyku `sk` vypisoval do `<input type="date">` hodnotu `13.11.2026`, ktorú prehliadač zahodí. Predvyplnený dátum (nová priepustka, odchod domov, zborovňa) bol preto prázdny. Riešenie: `core/widgets.py` (vždy ISO formát), testy `tests/test_widgets.py`.
+- **Chyba – starý dizajn z cache:** service worker mal napevno `sipop-v1`, po zmene CSS ostal v prehliadači starý súbor (obrovské ikony). Verzia cache je teraz hash obsahu súborov (`core/pwa.py`).
+- **Tablet (48–64 rem):** riadky žiakov sa rozpadali. Rozloženie zoznamov a štatistík sa teraz riadi šírkou samotného zoznamu (CSS container queries), nie šírkou obrazovky – rovnako funguje s bočným menu aj bez neho. Vychovávateľ má na tablete širší obsah.
+- **Dotyk:** na zariadeniach s prstom (`pointer: coarse`) majú všetky tlačidlá aspoň 44 px, na počítači ostávajú kompaktné.
+- **Večerná kontrola na mobile:** tlačidlo „Odoslať kontrolu“ je prilepené nad spodnou lištou, netreba rolovať na koniec zoznamu.
+- **Súhrn zborovne na mobile:** čísla ako mriežka políčok s popisom, riadok „Spolu“ má popisy, filter dňa a exporty sú zarovnané.
+- **Upratanie:** ~45 inline štýlov v šablónach presunutých do pomenovaných CSS tried, odstránené nepoužité triedy.
