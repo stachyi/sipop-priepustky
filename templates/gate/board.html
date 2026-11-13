@@ -4,8 +4,8 @@
 {% block desk_title %}Vrátnica{% endblock %}
 {% block desk_meta %}{% now "l j. n., H:i" %}{% endblock %}
 {% block content %}
-<div class="stats" style="--cols: 4">
-  <div class="stat"><span class="ic tone-in_dorm">{% icon "home" %}</span><div><span class="label">Na internáte</span><span class="value">{{ counts.in_dorm }}<span class="small muted" style="font-weight:600"> / {{ total }}</span></span></div></div>
+<div class="stats">
+  <div class="stat"><span class="ic tone-in_dorm">{% icon "home" %}</span><div><span class="label">Na internáte</span><span class="value">{{ counts.in_dorm }}<span class="of"> / {{ total }}</span></span></div></div>
   <div class="stat"><span class="ic tone-on_pass">{% icon "out" %}</span><div><span class="label">Na priepustke</span><span class="value">{{ counts.on_pass }}</span></div></div>
   <div class="stat"><span class="ic tone-home">{% icon "pin" %}</span><div><span class="label">Doma</span><span class="value">{{ counts.home }}</span></div></div>
   <div class="stat {% if alerts %}alert{% endif %}"><span class="ic tone-late">{% icon "alert" %}</span><div><span class="label">Nezhody a meškania</span><span class="value">{{ alerts|length }}</span></div></div>

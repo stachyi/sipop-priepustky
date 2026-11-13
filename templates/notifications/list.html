@@ -6,26 +6,26 @@
 <div class="page-head"><h1>Upozornenia</h1></div>
 
 {% if vapid_public_key %}
-  <div class="card" id="push-panel" hidden style="margin-bottom:1.25rem">
-    <div class="card-row" style="align-items:center;flex-wrap:wrap">
+  <div class="card mb measure" id="push-panel" hidden>
+    <div class="card-row center">
       <div><div class="card-title">Upozornenia do mobilu</div><div class="meta">Dostaneš správu aj vtedy, keď aplikáciu nemáš otvorenú.</div></div>
       <button class="btn small" type="button" id="push-enable">{% icon "bell" %}Zapnúť</button>
     </div>
-    <p class="small muted" id="push-status" role="status" style="margin:.5rem 0 0"></p>
+    <p class="small muted" id="push-status" role="status"></p>
   </div>
 {% endif %}
 
-<div class="stack" style="max-width:46rem">
+<div class="stack measure">
   {% for n in items %}
     <article class="card event">
-      <span class="ic tone-{% if not n.read_at %}on_pass{% else %}in_dorm{% endif %}" style="width:40px;height:40px;border-radius:12px;display:grid;place-items:center;flex:none">{% icon "bell" %}</span>
-      <div style="min-width:0;flex:1">
+      <span class="ic tone-{% if not n.read_at %}on_pass{% else %}in_dorm{% endif %} ic-box">{% icon "bell" %}</span>
+      <div class="grow">
         <div class="card-row">
-          <span class="card-title">{% if n.url %}<a href="{{ n.url }}" style="color:inherit">{{ n.title }}</a>{% else %}{{ n.title }}{% endif %}</span>
-          <span class="small muted" style="white-space:nowrap">{{ n.created_at|relday }} {{ n.created_at|time:"H:i" }}</span>
+          <span class="card-title">{% if n.url %}<a href="{{ n.url }}">{{ n.title }}</a>{% else %}{{ n.title }}{% endif %}</span>
+          <span class="small muted nowrap">{{ n.created_at|relday }} {{ n.created_at|time:"H:i" }}</span>
         </div>
         {% if n.body %}<div class="meta">{{ n.body }}</div>{% endif %}
-        {% if not n.read_at %}<span class="pill pill-pending" style="margin-top:.4rem">nové</span>{% endif %}
+        {% if not n.read_at %}<span class="pill pill-pending new">nové</span>{% endif %}
       </div>
     </article>
   {% empty %}

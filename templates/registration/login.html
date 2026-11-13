@@ -20,7 +20,7 @@
       <form method="post">
         {% csrf_token %}
         {% if form.non_field_errors %}
-          <div class="banner error" role="alert" style="margin-bottom:1rem">{% icon "alert" %}<span>{{ form.non_field_errors.0 }}</span></div>
+          <div class="banner error" role="alert">{% icon "alert" %}<span>{{ form.non_field_errors.0 }}</span></div>
         {% endif %}
         <div class="field">
           <label for="id_username">Používateľské meno</label>

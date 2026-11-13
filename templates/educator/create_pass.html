@@ -3,13 +3,13 @@
 {% block title %}Priepustka pre žiaka – SIPOP{% endblock %}
 {% block content %}
 <a class="back" href="{{ back_url }}">{% icon "chevron-left" %}Späť</a>
-<div class="page-head" style="margin-top:.25rem">
+<div class="page-head tight">
   <div>
     <h1>{% if student %}Priepustka pre {{ student }}{% else %}Priepustka žiakovi{% endif %}</h1>
     <p class="sub">Bude rovno schválená a hneď sa zobrazí na vrátnici.</p>
   </div>
 </div>
-<form method="post" class="form-card" style="max-width:38rem" novalidate>
+<form method="post" class="form-card narrow" novalidate>
   {% csrf_token %}
   {% if form.student %}{% include "partials/_field.html" with field=form.student %}{% endif %}
   {% include "partials/_field.html" with field=form.day %}

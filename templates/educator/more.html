@@ -14,7 +14,7 @@
     {% if coverage_form %}
       <form method="post" action="{% url 'educator:coverage_new' %}" class="form-card" novalidate>
         {% csrf_token %}
-        <h2 style="margin-bottom:1rem">Zvoliť zástup</h2>
+        <h2>Zvoliť zástup</h2>
         {% include "partials/_field.html" with field=coverage_form.grantee %}
         {% include "partials/_field.html" with field=coverage_form.group %}
         <div class="row">
@@ -27,7 +27,7 @@
       <p class="note">{% icon "swap" %}<span>Nemáte vlastnú skupinu, takže zástup si nevyberáte. Suplovania, ktoré vám pridelia, vidíte vpravo.</span></p>
     {% endif %}
 
-    <div class="list-links" style="margin-top:1rem">
+    <div class="list-links mt">
       <a href="{% url 'educator:absence_new' %}">{% icon "calendar" %}Nahlásiť neprítomnosť{% icon "chevron-right" "chev" %}</a>
       <a href="{% url 'educator:preferred' %}">{% icon "users" %}Preferovaní zástupovia{% if preferred %} <span class="count-chip">{{ preferred|length }}</span>{% endif %}{% icon "chevron-right" "chev" %}</a>
       <a class="desktop-hidden" href="{% url 'educator:events' %}">{% icon "party" %}Kolektívky a akcie{% icon "chevron-right" "chev" %}</a>
@@ -41,7 +41,7 @@
       {% for c in coverages %}
         <article class="card {% if c.valid_from > now %}dashed{% endif %}">
           <div class="card-row">
-            <div style="display:flex;gap:.75rem;align-items:center">
+            <div class="inline-group">
               <span class="avatar sm {{ c.grantee_id|tone }}">{% if c.grantee_id == user.pk %}{{ c.group.educator|initials }}{% else %}{{ c.grantee|initials }}{% endif %}</span>
               <div>
                 {% if c.grantee_id == user.pk %}

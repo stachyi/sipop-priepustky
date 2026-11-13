@@ -9,7 +9,7 @@
   </div>
   <form method="get" class="actions">
     <label class="visually-hidden" for="day">Deň</label>
-    <input type="date" id="day" name="date" value="{{ day|date:'Y-m-d' }}" style="width:auto" onchange="this.form.submit()">
+    <input type="date" id="day" name="date" value="{{ day|date:'Y-m-d' }}" class="auto-width" onchange="this.form.submit()">
     <a class="btn secondary" href="{% url 'staffroom:export_pdf' %}?date={{ day|date:'Y-m-d' }}">{% icon "file" %}PDF</a>
     <a class="btn secondary" href="{% url 'staffroom:export_xlsx' %}?date={{ day|date:'Y-m-d' }}">{% icon "download" %}Excel</a>
   </form>
@@ -38,12 +38,12 @@
     <tfoot>
       <tr>
         <td>Spolu</td>
-        <td>{{ summary.total.submitted }} z {{ summary.rows|length }}</td>
-        <td class="num">{{ summary.total.total }}</td>
-        <td class="num">{{ summary.total.present }}</td>
-        <td class="num">{{ summary.total.home }}</td>
-        <td class="num">{{ summary.total.on_pass }}</td>
-        <td class="num">{{ summary.total.absent }}</td>
+        <td data-label="Odovzdané">{{ summary.total.submitted }} z {{ summary.rows|length }}</td>
+        <td class="num" data-label="Celkom">{{ summary.total.total }}</td>
+        <td class="num" data-label="Prítomní">{{ summary.total.present }}</td>
+        <td class="num" data-label="Doma">{{ summary.total.home }}</td>
+        <td class="num" data-label="Na priepustke">{{ summary.total.on_pass }}</td>
+        <td class="num" data-label="Chýba">{{ summary.total.absent }}</td>
       </tr>
     </tfoot>
   </table>

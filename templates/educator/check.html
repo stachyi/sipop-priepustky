@@ -37,15 +37,15 @@
 
 {% else %}
   {% if error %}<p class="banner error" role="alert">{% icon "alert" %}<span>{{ error }}</span></p>{% endif %}
-  <div class="card" style="margin-bottom:1.25rem">
+  <div class="card mb">
     <div class="card-row">
       <div>
         <div class="card-title"><span data-count="marked">0</span> z <span data-count="open">{{ open_count }}</span> označených</div>
-        <div class="meta">Prítomní <strong data-count="present">0</strong> · Chýba <strong data-count="absent" style="color:var(--bad)">0</strong> · Doma {{ counts.home }} · Na priepustke {{ counts.on_pass }}</div>
+        <div class="meta">Prítomní <strong data-count="present">0</strong> · Chýba <strong data-count="absent" class="text-bad">0</strong> · Doma {{ counts.home }} · Na priepustke {{ counts.on_pass }}</div>
       </div>
       {% if before_time %}<span class="pill pill-neutral no-dot">{% icon "clock" %}pred 20:00</span>{% endif %}
     </div>
-    <div class="progress" aria-hidden="true"><span data-progress style="width:0%"></span></div>
+    <div class="progress" aria-hidden="true"><span data-progress></span></div>
   </div>
 
   <form method="post" id="check-form">
@@ -59,7 +59,7 @@
             <div class="meta">
               {% if row.result == "home" %}Doma · {{ row.reason }}
               {% elif row.result == "on_pass" %}Na priepustke do {{ row.pass_until|date:"H:i" }} · {{ row.reason }}
-              {% elif row.without_pass %}<span style="color:var(--bad);font-weight:700">Odišiel bez priepustky</span> · <a href="{% url 'educator:create_pass' row.student.pk %}">vytvoriť priepustku</a>
+              {% elif row.without_pass %}<strong class="text-bad">Odišiel bez priepustky</strong> · <a href="{% url 'educator:create_pass' row.student.pk %}">vytvoriť priepustku</a>
               {% else %}izba {{ row.student.room|default:"–" }}{% endif %}
             </div>
           </div>
@@ -77,11 +77,12 @@
           </div>
         </div>
       {% empty %}
-        <p class="empty" style="margin:1rem">Skupina nemá žiakov.</p>
+        <p class="empty">Skupina nemá žiakov.</p>
       {% endfor %}
     </div>
-    <div class="page-head" style="margin-top:1.25rem">
-      <p class="small muted" style="margin:0;max-width:40ch">Po odoslaní sa zápis uloží a odíde do zborovne. Neskoršie zmeny priepustiek ho nezmenia.</p>
+    <p class="small muted mobile-only-note">Po odoslaní sa zápis uloží a odíde do zborovne. Neskoršie zmeny priepustiek ho nezmenia.</p>
+    <div class="submit-bar">
+      <p class="small muted">Po odoslaní sa zápis uloží a odíde do zborovne. Neskoršie zmeny priepustiek ho nezmenia.</p>
       <button class="btn lg" type="submit">{% icon "check" %}Odoslať kontrolu</button>
     </div>
   </form>

@@ -3,10 +3,10 @@
 {% block title %}Nastaviť doma – SIPOP{% endblock %}
 {% block content %}
 <a class="back" href="{% url 'educator:overview' %}?group={{ student.group_id }}">{% icon "chevron-left" %}Späť</a>
-<div class="page-head" style="margin-top:.25rem">
+<div class="page-head tight">
   <div><h1>{{ student }} je doma</h1><p class="sub">Žiak bude evidovaný ako doma, kým ho vrátnik nezaeviduje pri príchode.</p></div>
 </div>
-<form method="post" class="form-card" style="max-width:38rem">
+<form method="post" class="form-card narrow">
   {% csrf_token %}
   {% include "partials/_field.html" with field=form.reason %}
   <div class="actions">

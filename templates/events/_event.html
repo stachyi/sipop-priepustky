@@ -1,7 +1,7 @@
 {# Kolektívka/akcia s dátumovým štítkom. Parametre: e, show_groups #}
 <article class="card event">
   <span class="date-chip" aria-hidden="true"><span class="m">{{ e.date|date:"b" }}</span><span class="day">{{ e.date|date:"j" }}</span></span>
-  <div style="min-width:0">
+  <div class="grow">
     <div class="card-title">{{ e.title }}</div>
     <div class="meta">{{ e.get_kind_display }} · {{ e.date|date:"l" }}{% if e.time %} {{ e.time|time:"H:i" }}{% endif %}{% if e.place %} · {{ e.place }}{% endif %}</div>
     {% if show_groups %}<div class="meta">{% for g in e.groups.all %}{{ g }}{% if not forloop.last %}, {% endif %}{% endfor %}</div>{% endif %}

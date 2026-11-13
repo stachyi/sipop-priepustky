@@ -4,7 +4,7 @@
 {% block desk_title %}Zborovňa{% endblock %}
 {% block desk_meta %}spoločný účet · {% now "H:i" %}{% endblock %}
 {% block content %}
-<div style="max-width:56rem">
+<div class="content-md">
   <div class="page-head">
     <div>
       <h1>Kto pracuje v zborovni?</h1>
@@ -22,8 +22,8 @@
         <p class="empty">V systéme nie sú žiadni vychovávatelia.</p>
       {% endfor %}
     </fieldset>
-    <div class="actions" style="align-items:flex-end">
-      <div class="field" style="margin:0;width:13rem">
+    <div class="actions bottom">
+      <div class="field pin-field">
         <label for="pin">PIN <span class="opt">· ak ho máte</span></label>
         <div class="input-icon">{% icon "lock" %}<input type="password" id="pin" name="pin" inputmode="numeric" autocomplete="off" maxlength="12"></div>
       </div>

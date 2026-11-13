@@ -18,11 +18,11 @@
           <td data-label="Obdobie" class="small">{{ c.valid_from|date:"j. n. H:i" }} – {{ c.valid_to|date:"j. n. H:i" }}</td>
           <td data-label="Spôsob"><span class="pill pill-neutral no-dot">{{ c.get_source_display }}</span></td>
           <td class="cell-actions">
-            <form method="post" class="actions" style="flex-wrap:nowrap">
+            <form method="post" class="actions nowrap">
               {% csrf_token %}
               <input type="hidden" name="coverage" value="{{ c.pk }}">
               <label class="visually-hidden" for="g{{ c.pk }}">Nový zástup pre {{ c.group }}</label>
-              <select id="g{{ c.pk }}" name="grantee" required style="min-width:12rem">
+              <select id="g{{ c.pk }}" name="grantee" required class="select-wide">
                 {% for value, label in reassign_form.fields.grantee.choices %}
                   {% if value %}<option value="{{ value }}" {% if value.value == c.grantee_id %}selected{% endif %}>{{ label }}</option>{% endif %}
                 {% endfor %}

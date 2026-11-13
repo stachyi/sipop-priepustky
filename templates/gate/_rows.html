@@ -1,5 +1,5 @@
 {% for row in rows %}
   {% include "gate/_row.html" with s=row.s pass=row.pass home=row.home not_yet_valid=row.not_yet_valid is_out=row.is_out %}
 {% empty %}
-  <tr><td colspan="5"><p class="empty" style="margin:.5rem 0">Nikto nevyhovuje filtru.</p></td></tr>
+  <tr><td colspan="5"><p class="empty">Nikto nevyhovuje filtru.</p></td></tr>
 {% endfor %}

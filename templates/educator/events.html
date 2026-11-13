@@ -8,7 +8,7 @@
 <div class="split even">
   <form method="post" class="form-card" novalidate>
     {% csrf_token %}
-    <h2 style="margin-bottom:1rem">Nová kolektívka alebo akcia</h2>
+    <h2>Nová kolektívka alebo akcia</h2>
     <div class="row">
       {% include "partials/_field.html" with field=form.kind %}
       {% include "partials/_field.html" with field=form.title %}

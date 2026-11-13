@@ -3,10 +3,10 @@
 {% block title %}Zmena stavu – zborovňa SIPOP{% endblock %}
 {% block staff_content %}
 <a class="back" href="{% url 'staffroom:students' %}">{% icon "chevron-left" %}Späť</a>
-<div class="page-head" style="margin-top:.25rem">
+<div class="page-head tight">
   <div><h1>{{ student }}</h1><p class="sub">{{ student.group }} · zmena sa zapíše pod menom {{ acting_educator }}</p></div>
 </div>
-<form method="post" class="form-card" style="max-width:38rem" novalidate>
+<form method="post" class="form-card narrow" novalidate>
   {% csrf_token %}
   <fieldset>
     <legend>Nový stav</legend>
