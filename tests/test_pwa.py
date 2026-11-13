@@ -35,3 +35,15 @@ def test_offline_page_without_login(client):
 def test_base_template_links_manifest(client):
     html = client.get("/prihlasenie/").content.decode()
     assert 'rel="manifest"' in html
+
+
+def test_service_worker_cache_version_follows_assets(client, monkeypatch):
+    from core import pwa
+
+    first = client.get("/sw.js").content.decode()
+    assert 'const CACHE = "sipop-v1"' not in first
+    assert "/static/css/app.css" in first
+
+    monkeypatch.setattr(pwa, "_cache_version", lambda: "changed12345")
+    second = client.get("/sw.js").content.decode()
+    assert 'const CACHE = "sipop-changed12345"' in second

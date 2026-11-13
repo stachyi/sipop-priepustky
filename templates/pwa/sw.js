@@ -1,14 +1,11 @@
 {% load static %}// SIPOP Priepustky – service worker
 // Statika: najprv z cache. Stránky: najprv zo siete, bez siete offline stránka.
 // Osobné údaje (stránky aplikácie) sa do cache neukladajú.
-const CACHE = "sipop-v1";
+const CACHE = "sipop-{{ cache_version }}";
 const OFFLINE_URL = "/offline/";
 const ASSETS = [
-  OFFLINE_URL,
-  "{% static 'css/app.css' %}",
-  "{% static 'js/htmx.min.js' %}",
-  "{% static 'js/app.js' %}",
-  "{% static 'icons/icon-192.png' %}",
+  OFFLINE_URL,{% for asset in assets %}
+  "{% static asset %}",{% endfor %}
 ];
 
 self.addEventListener("install", (event) => {
