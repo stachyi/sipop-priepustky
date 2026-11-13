@@ -159,3 +159,53 @@ Automatický audit (Playwright): každá stránka každej roly v šírkach 360 /
 - **Večerná kontrola na mobile:** tlačidlo „Odoslať kontrolu“ je prilepené nad spodnou lištou, netreba rolovať na koniec zoznamu.
 - **Súhrn zborovne na mobile:** čísla ako mriežka políčok s popisom, riadok „Spolu“ má popisy, filter dňa a exporty sú zarovnané.
 - **Upratanie:** ~45 inline štýlov v šablónach presunutých do pomenovaných CSS tried, odstránené nepoužité triedy.
+
+## Kontrola kvality – funkcie, navigácia, dizajn, kód (2026-11-13)
+
+**Postup:** najprv východiskový stav (ruff čistý, 184 testov zelených, preklik prešiel), potom kontrola po rolách. Na každú chybu vznikol najprv padajúci test (`tests/test_quality_pass.py`), až potom oprava. Na konci 286 testov.
+
+**Nový nástroj `scripts/audit_screens.py`:** otvorí každú stránku každej roly (žiak, vychovávateľ s vlastnou skupinou aj bez nej, vrátnik, zborovňa, admin, neprihlásený) v šírkach 360/390/768/1024/1366 px, raz s myšou a raz ako dotykové zariadenie. Hlási chyby v konzole, odpovede HTTP ≥ 400, vodorovné pretekanie a ovládacie prvky menšie ako 44 px. Ukladá aj screenshoty, lebo automat nevidí všetko (napr. neštýlovanú stránku). Východiskový stav: 195 kombinácií stránka × šírka s nálezom (všetko malé dotykové plochy), po opravách 0.
+
+**Nájdené chyby a opravy**
+
+| Chyba | Prečo vznikla | Oprava |
+|---|---|---|
+| Zrušenie už skončeného suplovania mu **predĺžilo platnosť až do „teraz“** (zástup by spätne získal prístup). | `cancel_coverage` nastavoval koniec na aktuálny čas bez ohľadu na to, či suplovanie ešte beží. | Skončené suplovanie sa zrušiť nedá, používateľ dostane správu. |
+| Akcia s dlhým názvom (nad cca 138 znakov) sa uložila, ale **odoslanie upozornenia spadlo** (chyba 500). | Nadpis upozornenia = „Kolektívka: “ + názov, stĺpec má 150 znakov. | `notify()` skracuje nadpis a text na dĺžku stĺpca. |
+| Upravená požiadavka (`educator=abc` v zborovni, `?group=²`) skončila **chybou 500**. | ID sa bralo priamo z požiadavky; `"²".isdigit()` je v Pythone pravda, ale číslo to nie je. | `core/utils.int_or_none()` – čokoľvek iné než ID dá „nenašlo sa“ alebo predvolený výber. |
+| Priepustka s rokom 9999 zhodila formulár. | Večerná priepustka cez polnoc pripočíta deň a dátum pretečie. | Formulár prijme roky 2020–2100 (ochrana pred preklepom; nie je to pravidlo okien, tie ďalej neblokujú). |
+| Odchod domov s návratom v ten istý deň skôr než odchod prešiel. | Kontroloval sa len dátum. | Pri rovnakom dni sa porovná aj čas. |
+| Vychovávateľ pri priepustke mimo okien **nedostal upozornenie** (žiak áno). | Varovanie bolo len vo view žiaka. | Rovnaké varovanie aj vychovávateľovi; priepustka sa uloží (nič sa neblokuje). |
+| V zborovni v zozname priepustiek **chýbalo meno žiaka**. | Lístok priepustky bol navrhnutý pre žiaka, ktorý vidí len svoje. | Parameter `show_student` – meno a skupina. |
+| Odoslanú večernú kontrolu vedel **admin upraviť alebo zmazať** v administrácii. | Model bol v admine zaregistrovaný bez obmedzení. | `ReadOnlyAdmin` – snapshot je len na čítanie, rovnako ako história stavov. |
+| Offline stránka bola **bez štýlov**. | Používala triedy zo starého dizajnu, ktoré už v CSS nie sú. | Nové spoločné rozloženie `layouts/plain.html`. |
+| Na vrátnici po Odišiel/Prišiel ostali **staré počty** v štatistikách a záložkách. | HTMX vymenil len riadok tabuľky. | Server pošle udalosť `gate-changed` (hlavička `HX-Trigger`) a stránka si jedným dotazom obnoví počty, záložky a panel upozornení. |
+| Admin videl pri každej skupine „suplujem“. | Šablóna to odvodzovala zo spravovaných skupín a admin spravuje všetky. | Popis sa ukáže len vychovávateľovi. |
+
+**Výkon zoznamov (N+1):** žiadosti na prehľade a stránka Priepustky robili dotaz na skupinu každého žiaka, súhrn zborovne dotaz na počet žiakov každej skupiny. Opravené cez `select_related` a `annotate(Count)`; testy `TestListQueries` strážia, že počet SQL dotazov nerastie s počtom riadkov.
+
+**Navigácia – čo chýbalo**
+- Vychovávateľ sa **na mobile nemal ako odhlásiť** (tlačidlo bolo len v bočnom menu na počítači). V zozname „Viac“ pribudli Upozornenia a Odhlásiť sa.
+- Zborovňa po výbere mena nemala v lište upozornenia ani odhlásenie – pridané vedľa „Uzamknúť obrazovku“.
+- Admin mal v menu odkaz „Suplovanie“, ktorý mu vrátil 403 (je to osobná obrazovka vychovávateľa). Admin ho už nevidí; namiesto toho má odkazy Vrátnica, Zborovňa, Administrácia a v administrácii Djanga odkazy späť do aplikácie (`templates/admin/base_site.html`).
+- Chýbali stránky 403, 404, 500 a „formulár vypršal“ – pri `DEBUG=False` by používateľ videl holý anglický text. Všetky majú tlačidlo späť na úvod.
+- Z Upozornení na pracovisku (vrátnik, zborovňa, admin) vedie „Späť na pracovisko“.
+- Prázdne stavy hovoria, čo ďalej (odkaz na novú priepustku, kto pridáva žiakov, ako vznikne suplovanie).
+- Test `tests/test_permission_matrix.py` prejde **každú adresu ako každá rola**: cudzia rola dostane 403, nikdy 500 ani údaje. Adresy berie priamo z `core/urls.py`, takže nová obrazovka sa otestuje sama.
+
+**Dizajn (doladenie, nie prerábka)**
+- **Dotykové plochy:** pravidlo pre 44 px bolo v CSS skôr než základné pravidlo `.tab`, ktoré ho prebilo (rovnaká špecifickosť – vyhráva neskoršie). Dotykový blok je teraz na konci súboru a platí aj pre prepínač Prítomný/Chýba, logo a odkazy v kartách.
+- **Kontrast (WCAG AA 4,5:1):** prepočítané všetky dvojice farieb. Nevyhovel len drobný text vo farbe `--faint` (2,6:1) – „nepovinné“, čas zmeny stavu, počty v záložkách. Na text sa používa `--muted`; `--faint` ostal len pre ikony.
+- **Focus:** obrys pri ovládaní klávesnicou bol svetlomodrý (2,2:1 na bielej). Teraz je vo farbe tlačidiel a na tmavých plochách biely. Pribudol odkaz „Preskočiť na obsah“ (prvé stlačenie Tab).
+- `prefers-reduced-motion` vypína aj animácie a posun dlaždíc, nielen prechody.
+- Jedna ikona pre kolektívky (kalendár) všade, vlastná ikona pre administráciu; posledný inline štýl (sprite ikon) je preč.
+- Farba lišty v manifeste PWA je zjednotená so stránkou (`#24315f`).
+
+**Vedome ponechané**
+- `check --deploy` pri `DEBUG=False` hlási už len `SECURE_HSTS_PRELOAD` (vyžaduje registráciu domény) – bez zmeny.
+- Inline `onchange` pri výbere skupiny a dva malé inline skripty: bez JavaScriptu funguje tlačidlo „Zobraziť“; presun do súboru má zmysel až s Content-Security-Policy.
+- Písmo Figtree sa načíta z Google Fonts; bez internetu sa použije systémové písmo.
+- Admin koná na obrazovkách vychovávateľa pod vlastným menom bez AuditLog – nie je to spoločný účet, autor je v `StatusEvent.created_by`.
+- Známe obmedzenia z fázy 4 (#7, #12, #13) ostávajú.
+- `pyright` nie je vo venv nainštalovaný, v tejto kontrole nebežal.
+- Žiadna nová knižnica.

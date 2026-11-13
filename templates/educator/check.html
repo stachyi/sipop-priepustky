@@ -41,7 +41,7 @@
     <div class="card-row">
       <div>
         <div class="card-title"><span data-count="marked">0</span> z <span data-count="open">{{ open_count }}</span> označených</div>
-        <div class="meta">Prítomní <strong data-count="present">0</strong> · Chýba <strong data-count="absent" class="text-bad">0</strong> · Doma {{ counts.home }} · Na priepustke {{ counts.on_pass }}</div>
+        <div class="meta counts"><span>Prítomní <strong data-count="present">0</strong></span><span>Chýba <strong data-count="absent" class="text-bad">0</strong></span><span>Doma <strong>{{ counts.home }}</strong></span><span>Na priepustke <strong>{{ counts.on_pass }}</strong></span></div>
       </div>
       {% if before_time %}<span class="pill pill-neutral no-dot">{% icon "clock" %}pred 20:00</span>{% endif %}
     </div>

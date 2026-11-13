@@ -115,6 +115,8 @@ def main() -> None:
         row = page.locator("#gate-rows tr", has_text="Baláž Adam")
         row.get_by_role("button", name="Odišiel").click()
         expect(row.get_by_text("Na priepustke")).to_be_visible()
+        # počty v záložkách sa obnovia bez znovunačítania stránky
+        expect(page.locator("#gate-tabs")).to_contain_text("Na priepustke 1")
         shot(page, "15-vratnik-odisiel")
         row.get_by_role("button", name="Prišiel").click()
         expect(row.get_by_text("Na internáte")).to_be_visible()

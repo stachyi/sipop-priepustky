@@ -86,3 +86,9 @@
 
 - [x] **4.1** README, `docs/architektura.md`, prehľad pokrytia testami.
 - [x] **4.2** Upratanie kódu, finálny code review (oprávnenia, StatusEvent), push.
+
+## FÁZA 5 – Kontrola kvality (2026-11-13)
+
+- [x] **5.1** Baseline (ruff, pytest, preklik), funkčná kontrola po rolách, regresné testy `tests/test_quality_pass.py`, matica rola × adresa `tests/test_permission_matrix.py`.
+- [x] **5.2** Úplnosť navigácie (odhlásenie a upozornenia všade, menu admina, chybové stránky), prázdne stavy.
+- [x] **5.3** Doladenie dizajnu (dotykové plochy, kontrast, focus), audit `scripts/audit_screens.py`, zápis do DENNIK, push.

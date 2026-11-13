@@ -77,7 +77,7 @@ Aplikácia beží na http://127.0.0.1:8000/. Na mobile v rovnakej sieti ju možn
 ## Testy a kontrola kódu
 
 ```powershell
-pytest                 # 178 testov
+pytest                 # 286 testov
 ruff check .
 ruff format --check .
 pyright
@@ -89,6 +89,7 @@ Preklik celého toku v prehliadači so screenshotmi (server musí bežať, DB na
 pip install playwright
 python -m playwright install chromium
 python scripts/walkthrough.py
+python scripts/audit_screens.py audit-out   # každá stránka každej roly v 5 šírkach, myš aj dotyk
 ```
 
 ## Štruktúra

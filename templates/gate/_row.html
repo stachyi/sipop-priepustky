@@ -8,7 +8,7 @@
       Odchod domov{% if home.leave_time %} {{ home.leave_time|time:"H:i" }}{% endif %}{% if home.return_date %}<span class="sub">návrat {{ home.return_date|relday|lower }}</span>{% endif %}
     {% elif pass %}
       <strong>{{ pass.valid_from|time:"H:i" }}–{{ pass.valid_to|time:"H:i" }}</strong> {{ pass.destination }}
-      {% if not_yet_valid %}<span class="flag">{% icon "clock" %}Ešte neplatí (začína {{ pass.valid_from|time:"H:i" }})</span>{% endif %}
+      {% if not_yet_valid %}<span class="flag">{% icon "clock" %}Ešte neplatí, od {{ pass.valid_from|time:"H:i" }}</span>{% endif %}
     {% elif s.status_value == "late" and s.status_reason %}
       <span class="muted">{{ s.status_reason }}</span>
     {% else %}
