@@ -4,7 +4,8 @@
 {% block desk_title %}Vrátnica{% endblock %}
 {% block desk_meta %}{% now "l j. n., H:i" %}{% endblock %}
 {% block content %}
-<div class="stats">
+{# Po zmene stavu (udalosť gate-changed z odpovede servera) sa znova načítajú počty, záložky a upozornenia #}
+<div class="stats" id="gate-stats" hx-get="{{ request.get_full_path }}" hx-trigger="gate-changed from:body" hx-select="#gate-stats" hx-select-oob="#gate-tabs,#gate-alerts" hx-swap="outerHTML">
   <div class="stat"><span class="ic tone-in_dorm">{% icon "home" %}</span><div><span class="label">Na internáte</span><span class="value">{{ counts.in_dorm }}<span class="of"> / {{ total }}</span></span></div></div>
   <div class="stat"><span class="ic tone-on_pass">{% icon "out" %}</span><div><span class="label">Na priepustke</span><span class="value">{{ counts.on_pass }}</span></div></div>
   <div class="stat"><span class="ic tone-home">{% icon "pin" %}</span><div><span class="label">Doma</span><span class="value">{{ counts.home }}</span></div></div>
@@ -14,7 +15,7 @@
 <div class="split">
   <section aria-label="Prezenčka">
     <form method="get" class="toolbar" hx-get="{% url 'gate:board' %}" hx-target="#gate-rows" hx-trigger="input changed delay:300ms from:#q, search from:#q" hx-include="this">
-      <nav class="tabs" aria-label="Filter podľa stavu">
+      <nav class="tabs" id="gate-tabs" aria-label="Filter podľa stavu">
         <a class="tab" href="?{% if q %}q={{ q|urlencode }}{% endif %}" {% if not status %}aria-current="true"{% endif %}>Všetci <span class="n">{{ total }}</span></a>
         {% for value, label in statuses %}
           <a class="tab" href="?status={{ value }}{% if q %}&amp;q={{ q|urlencode }}{% endif %}" {% if status == value %}aria-current="true"{% endif %}>{{ label }} <span class="n">{{ counts|get_item:value }}</span></a>
@@ -38,7 +39,7 @@
 
   <aside aria-label="Upozornenia">
     <div class="section-head"><h2>Upozornenia</h2></div>
-    <div class="stack">
+    <div class="stack" id="gate-alerts" aria-live="polite">
       {% for a in alerts %}
         {% if a.s.status_value == "mismatch" %}
           <article class="alert-card">

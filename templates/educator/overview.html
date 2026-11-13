@@ -12,7 +12,7 @@
     <label class="visually-hidden" for="group-select">Výchovná skupina</label>
     <select id="group-select" name="group" onchange="this.form.submit()">
       {% for g in groups %}
-        <option value="{{ g.pk }}" {% if g.pk == group.pk %}selected{% endif %}>{{ g }}{% if g.educator_id == user.pk %} · moja{% elif g.pk in managed_ids %} · suplujem{% endif %}</option>
+        <option value="{{ g.pk }}" {% if g.pk == group.pk %}selected{% endif %}>{{ g }}{% if g.educator_id == user.pk %} · moja{% elif user.is_educator and g.pk in managed_ids %} · suplujem{% endif %}</option>
       {% endfor %}
     </select>
     <noscript><button class="btn secondary small" type="submit">Zobraziť</button></noscript>

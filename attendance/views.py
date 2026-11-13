@@ -210,7 +210,9 @@ def _gate_row_response(request, student_pk: int, flash: str = "", flash_kind: st
     passes, homes = _gate_info([student.pk], now)
     context = _row_context(student, now, passes, homes)
     context.update(flash=flash, flash_kind=flash_kind)
-    return render(request, "gate/_row.html", context)
+    response = render(request, "gate/_row.html", context)
+    response["HX-Trigger"] = "gate-changed"  # stránka si obnoví počty a panel upozornení
+    return response
 
 
 @require_POST

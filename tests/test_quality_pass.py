@@ -261,3 +261,14 @@ def test_evening_check_is_read_only_in_admin(rf):
     assert not model_admin.has_change_permission(request)
     assert not model_admin.has_add_permission(request)
     assert not model_admin.has_delete_permission(request)
+
+
+def test_gate_row_swap_asks_page_to_refresh_counters(client):
+    """Po Odišiel (HTMX) server pošle udalosť, aby sa obnovili počty a upozornenia."""
+    student = make_student()
+    client.force_login(make_user(User.Role.GATEKEEPER))
+    response = client.post(reverse("gate:depart", args=[student.pk]), HTTP_HX_REQUEST="true")
+    assert response.status_code == 200
+    assert response["HX-Trigger"] == "gate-changed"
+    board = client.get(reverse("gate:board")).content.decode()
+    assert 'id="gate-stats"' in board and 'id="gate-tabs"' in board and 'id="gate-alerts"' in board

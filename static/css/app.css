@@ -59,7 +59,7 @@ p { margin: 0 0 .75rem; }
 
 .sprite { display: none; }
 /* Odkaz pre klávesnicu: objaví sa až pri prvom stlačení Tab a preskočí menu */
-.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 100; padding: .6rem 1rem; border-radius: var(--r-sm); background: var(--surface); color: var(--accent); font-weight: 700; box-shadow: var(--shadow-lg); }
+.skip-link { position: absolute; left: 1rem; top: -4rem; z-index: 100; padding: .7rem 1rem; border-radius: var(--r-sm); background: var(--surface); color: var(--accent); font-weight: 700; box-shadow: var(--shadow-lg); }
 .skip-link:focus { top: .75rem; }
 
 .i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -262,7 +262,6 @@ p { margin: 0 0 .75rem; }
 
 .card { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 1.1rem 1.2rem; }
 .card.pad-lg { padding: 1.5rem; }
-.card.flat { box-shadow: none; border: 1px solid var(--line); }
 .card.dashed { box-shadow: none; border: 1.5px dashed #c9cfdd; background: transparent; }
 .card-row { display: flex; align-items: flex-start; justify-content: space-between; gap: .75rem; }
 .card-title { font-weight: 700; }
