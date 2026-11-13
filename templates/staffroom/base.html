@@ -7,6 +7,8 @@
     {% csrf_token %}
     <button class="btn ghost small" type="submit">{% icon "lock" %}Uzamknúť obrazovku</button>
   </form>
+  <a class="icon-btn" href="{% url 'notifications' %}" aria-label="Upozornenia{% if unread_count %}, {{ unread_count }} nové{% endif %}">{% icon "bell" %}{% if unread_count %}<span class="badge-dot">{{ unread_count }}</span>{% endif %}</a>
+  <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="icon-btn" type="submit" aria-label="Odhlásiť sa" title="Odhlásiť sa">{% icon "logout" %}</button></form>
 {% endblock %}
 {% block content %}
 {% with name=request.resolver_match.url_name %}

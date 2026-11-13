@@ -20,13 +20,13 @@
   </div>
 </div>
 
-{% for title, items in sections %}
+{% for title, items, empty_text in sections %}
   <section class="{% if not forloop.first %}section{% endif %}">
     <div class="section-head"><h2>{{ title }}<span class="count-chip">{{ items|length }}</span></h2></div>
     {% if items %}
       <div class="requests">{% for p in items %}{% include "educator/_request.html" with p=p can_decide=can_manage %}{% endfor %}</div>
     {% else %}
-      <p class="empty">Nič tu nie je.</p>
+      <p class="empty">{{ empty_text }}</p>
     {% endif %}
   </section>
 {% endfor %}

@@ -1,0 +1,17 @@
+{% extends "admin/base.html" %}
+{# Administrácia Djanga s odkazmi späť do aplikácie #}
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | SIPOP – administrácia{% endblock %}
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">SIPOP – administrácia</a></div>
+{% if user.is_anonymous %}{% include "admin/color_theme_toggle.html" %}{% endif %}
+{% endblock %}
+{% block nav-global %}
+{% if user.is_authenticated %}
+  <nav class="sipop-links" aria-label="Aplikácia">
+    <a href="{% url 'educator:overview' %}">Prehľad skupín</a>
+    <a href="{% url 'gate:board' %}">Vrátnica</a>
+    <a href="{% url 'staffroom:select' %}">Zborovňa</a>
+  </nav>
+{% endif %}
+{% endblock %}
+{% block extrastyle %}{{ block.super }}{% load static %}<link rel="stylesheet" href="{% static 'css/admin-extra.css' %}">{% endblock %}

@@ -1,0 +1,23 @@
+{% load static %}<!doctype html>
+{# Samostatná stránka bez údajov používateľa: chyby 403/404/500 a offline (ukladá sa do cache). #}
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#24315f">
+  <title>{% block title %}SIPOP Priepustky{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  <link rel="icon" href="{% static 'icons/favicon.png' %}">
+</head>
+<body>
+  <main class="plain-page">
+    <div class="plain-card">
+      <img class="plain-mark" src="{% static 'icons/icon-192.png' %}" alt="SIPOP Priepustky" width="64" height="64">
+      <h1>{% block heading %}{% endblock %}</h1>
+      {% block text %}{% endblock %}
+      <a class="btn block" href="/">{% block action %}Späť na úvod{% endblock %}</a>
+    </div>
+    {% include "partials/_mountains.html" %}
+  </main>
+</body>
+</html>

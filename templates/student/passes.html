@@ -10,7 +10,7 @@
   {% for p in passes %}
     {% include "passes/_slip.html" with p=p %}
   {% empty %}
-    <p class="empty">{% icon "ticket" "xl" %}Zatiaľ si nežiadal o žiadnu priepustku.</p>
+    <p class="empty">{% icon "ticket" "xl" %}Zatiaľ tu nie je žiadna priepustka. <a href="{% url 'student:new_pass' %}">Požiadať o priepustku</a></p>
   {% endfor %}
 </div>
 {% endblock %}

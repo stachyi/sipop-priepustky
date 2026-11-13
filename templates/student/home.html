@@ -51,7 +51,7 @@
     {% for p in upcoming %}
       {% include "passes/_slip.html" with p=p %}
     {% empty %}
-      <p class="empty">{% icon "ticket" "xl" %}Zatiaľ nemáš žiadnu priepustku.</p>
+      <p class="empty">{% icon "ticket" "xl" %}Zatiaľ nemáš žiadnu priepustku. <a href="{% url 'student:new_pass' %}">Požiadať o prvú</a></p>
     {% endfor %}
   </div>
 </section>
@@ -65,7 +65,7 @@
     {% for e in events %}
       {% include "events/_event.html" with e=e %}
     {% empty %}
-      <p class="empty">{% icon "calendar" "xl" %}Nič naplánované.</p>
+      <p class="empty">{% icon "calendar" "xl" %}Žiadna naplánovaná akcia. Keď vychovávateľ nejakú pridá, príde ti upozornenie.</p>
     {% endfor %}
   </div>
 </section>

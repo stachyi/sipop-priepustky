@@ -20,7 +20,7 @@
 </div>
 
 {% if not group %}
-  <p class="empty">{% icon "users" "xl" %}V systéme zatiaľ nie je žiadna skupina.</p>
+  <p class="empty">{% icon "users" "xl" %}V systéme zatiaľ nie je žiadna skupina. Skupiny a žiakov pridáva administrátor.</p>
 {% else %}
   {% if my_coverage %}
     <p class="note">{% icon "swap" %}<span>Suplujete za {{ group.educator }} do {{ my_coverage.valid_to|date:"j. n. H:i" }}. Môžete schvaľovať, vytvárať priepustky aj robiť večernú kontrolu.</span></p>
@@ -46,7 +46,7 @@
         {% for p in pending %}{% include "educator/_request.html" with p=p can_decide=can_manage %}{% endfor %}
       </div>
     {% else %}
-      <p class="empty">{% icon "check" "xl" %}Všetko vybavené – žiadne čakajúce žiadosti.</p>
+      <p class="empty">{% icon "check" "xl" %}Žiadna žiadosť nečaká na schválenie.</p>
     {% endif %}
   </section>
 
@@ -70,7 +70,7 @@
           {% endif %}
         </div>
       {% empty %}
-        <p class="empty">Skupina nemá žiadnych žiakov.</p>
+        <p class="empty">V skupine zatiaľ nie sú žiaci. Pridáva ich administrátor.</p>
       {% endfor %}
     </div>
   </section>

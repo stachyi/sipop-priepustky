@@ -1,22 +1,7 @@
-{% load static %}<!doctype html>
-{# Samostatná stránka bez údajov používateľa – ukladá sa do cache service workera. #}
-<html lang="sk">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#1f4e8c">
-  <title>Offline – SIPOP Priepustky</title>
-  <link rel="stylesheet" href="{% static 'css/app.css' %}">
-</head>
-<body>
-  <main>
-    <div class="login">
-      <div class="stamp" aria-hidden="true">SIPOP</div>
-      <h1>Si offline</h1>
-      <p>Aplikácia potrebuje pripojenie na internet, aby ukázala aktuálne priepustky a stavy.</p>
-      <p class="muted">Pripoj sa k Wi-Fi alebo mobilným dátam a skús to znova.</p>
-      <a class="btn" href="/">Skúsiť znova</a>
-    </div>
-  </main>
-</body>
-</html>
+{% extends "layouts/plain.html" %}
+{% block title %}Bez pripojenia – SIPOP Priepustky{% endblock %}
+{% block heading %}Si bez pripojenia{% endblock %}
+{% block text %}
+  <p>Priepustky a stavy sa načítavajú zo servera internátu. Pripoj sa k Wi-Fi alebo zapni dáta.</p>
+{% endblock %}
+{% block action %}Skúsiť znova{% endblock %}

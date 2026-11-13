@@ -1,34 +1,44 @@
 {% extends "base.html" %}
 {% load sipop %}
-{# Rozloženie vychovávateľa: desktop tmavé bočné menu, mobil horná lišta + spodná lišta #}
+{# Rozloženie vychovávateľa (a admina): desktop tmavé bočné menu, mobil horná lišta + spodná lišta #}
 {% block body %}
 {% with name=request.resolver_match.url_name %}
+<a class="skip-link" href="#obsah">Preskočiť na obsah</a>
 <div class="with-sidebar">
-  <aside class="sidebar" aria-label="Menu vychovávateľa">
+  <aside class="sidebar" aria-label="Menu">
     {% include "partials/_brand.html" with sub="Priepustky" %}
-    <nav>
+    <nav aria-label="Hlavná navigácia">
       <a href="{% url 'educator:overview' %}" {% if name == 'overview' or name == 'set_home' or name == 'create_pass' %}aria-current="page"{% endif %}>{% icon "grid" %}Prehľad skupiny</a>
       <a href="{% url 'educator:passes' %}" {% if name == 'passes' or name == 'new_pass' %}aria-current="page"{% endif %}>{% icon "ticket" %}Priepustky</a>
       <a href="{% url 'educator:check' %}" {% if name == 'check' %}aria-current="page"{% endif %}>{% icon "moon" %}Večerná kontrola</a>
       <a href="{% url 'educator:events' %}" {% if name == 'events' %}aria-current="page"{% endif %}>{% icon "calendar" %}Kolektívky a akcie</a>
-      <a href="{% url 'educator:more' %}" {% if name == 'more' or name == 'coverage_new' or name == 'absence_new' or name == 'preferred' %}aria-current="page"{% endif %}>{% icon "swap" %}Suplovanie</a>
+      {% if user.is_educator %}
+        <a href="{% url 'educator:more' %}" {% if name == 'more' or name == 'coverage_new' or name == 'absence_new' or name == 'preferred' %}aria-current="page"{% endif %}>{% icon "swap" %}Suplovanie</a>
+      {% endif %}
       <a href="{% url 'notifications' %}" {% if name == 'notifications' %}aria-current="page"{% endif %}>{% icon "bell" %}Upozornenia{% if unread_count %}<span class="nav-count">{{ unread_count }}</span>{% endif %}</a>
+      {% if not user.is_educator %}
+        {# administrátor: ostatné pracoviská a správa údajov #}
+        <span class="nav-label">Pracoviská</span>
+        <a href="{% url 'gate:board' %}">{% icon "out" %}Vrátnica</a>
+        <a href="{% url 'staffroom:select' %}">{% icon "check-list" %}Zborovňa</a>
+        <a href="{% url 'admin:index' %}">{% icon "shield" %}Administrácia</a>
+      {% endif %}
     </nav>
     <div class="sidebar-user">
       <span class="avatar sm">{{ user|initials }}</span>
-      <div><div class="name">{{ user }}</div><div class="role">Vychovávateľ</div></div>
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="icon-btn" type="submit" aria-label="Odhlásiť" title="Odhlásiť">{% icon "logout" %}</button></form>
+      <div><div class="name">{{ user }}</div><div class="role">{{ user.get_role_display }}</div></div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="icon-btn" type="submit" aria-label="Odhlásiť sa" title="Odhlásiť sa">{% icon "logout" %}</button></form>
     </div>
   </aside>
 
   <header class="appbar">
-    {% include "partials/_brand.html" with sub="Vychovávateľ" %}
+    {% include "partials/_brand.html" with sub=user.get_role_display %}
     <a class="icon-btn" href="{% url 'notifications' %}" aria-label="Upozornenia{% if unread_count %}, {{ unread_count }} nové{% endif %}">
       {% icon "bell" %}{% if unread_count %}<span class="badge-dot">{{ unread_count }}</span>{% endif %}
     </a>
   </header>
 
-  <main class="page">
+  <main class="page" id="obsah">
     {% include "partials/_messages.html" %}
     {% block content %}{% endblock %}
   </main>
@@ -37,7 +47,12 @@
     <a href="{% url 'educator:overview' %}" {% if name == 'overview' or name == 'set_home' or name == 'create_pass' %}aria-current="page"{% endif %}>{% icon "grid" "lg" %}Prehľad</a>
     <a href="{% url 'educator:passes' %}" {% if name == 'passes' or name == 'new_pass' %}aria-current="page"{% endif %}>{% icon "ticket" "lg" %}Priepustky</a>
     <a href="{% url 'educator:check' %}" {% if name == 'check' %}aria-current="page"{% endif %}>{% icon "moon" "lg" %}Kontrola</a>
-    <a href="{% url 'educator:more' %}" {% if name == 'more' or name == 'events' or name == 'coverage_new' or name == 'absence_new' or name == 'preferred' %}aria-current="page"{% endif %}>{% icon "menu" "lg" %}Viac</a>
+    {% if user.is_educator %}
+      <a href="{% url 'educator:more' %}" {% if name == 'more' or name == 'events' or name == 'coverage_new' or name == 'absence_new' or name == 'preferred' or name == 'notifications' %}aria-current="page"{% endif %}>{% icon "menu" "lg" %}Viac</a>
+    {% else %}
+      <a href="{% url 'educator:events' %}" {% if name == 'events' %}aria-current="page"{% endif %}>{% icon "calendar" "lg" %}Akcie</a>
+      <a href="{% url 'admin:index' %}">{% icon "shield" "lg" %}Správa</a>
+    {% endif %}
   </nav>
 </div>
 {% endwith %}

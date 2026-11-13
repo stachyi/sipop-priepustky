@@ -2,6 +2,7 @@
 {% load sipop %}
 {# Rozloženie pracoviska (vrátnica, zborovňa, admin): tmavá horná lišta, široký obsah #}
 {% block body %}
+<a class="skip-link" href="#obsah">Preskočiť na obsah</a>
 <header class="deskbar">
   <div class="title">
     {% include "partials/_brand.html" %}
@@ -12,12 +13,13 @@
   <div class="right">
     {% block desk_right %}
       <span class="who">{{ user }}</span>
-      <a class="icon-btn" href="{% url 'notifications' %}" aria-label="Upozornenia{% if unread_count %}, {{ unread_count }} nové{% endif %}">{% icon "bell" %}{% if unread_count %}<span class="badge-dot">{{ unread_count }}</span>{% endif %}</a>
-      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn ghost small" type="submit">{% icon "logout" %}Odhlásiť</button></form>
+      {% if user.role == "admin" %}<a class="btn ghost small" href="{% url 'admin:index' %}">{% icon "shield" %}Administrácia</a>{% endif %}
+      <a class="icon-btn" href="{% url 'notifications' %}" aria-label="Upozornenia{% if unread_count %}, {{ unread_count }} nové{% endif %}" {% if request.resolver_match.url_name == 'notifications' %}aria-current="page"{% endif %}>{% icon "bell" %}{% if unread_count %}<span class="badge-dot">{{ unread_count }}</span>{% endif %}</a>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn ghost small" type="submit">{% icon "logout" %}Odhlásiť sa</button></form>
     {% endblock %}
   </div>
 </header>
-<main class="page wide">
+<main class="page wide" id="obsah">
   {% include "partials/_messages.html" %}
   {% block content %}{% endblock %}
 </main>

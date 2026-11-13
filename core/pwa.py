@@ -24,8 +24,8 @@ def manifest(request):
         "start_url": "/",
         "scope": "/",
         "display": "standalone",
-        "background_color": "#f6f7f9",
-        "theme_color": "#1f4e8c",
+        "background_color": "#f4f5f9",
+        "theme_color": "#24315f",
         "icons": [
             {"src": static("icons/icon-192.png"), "sizes": "192x192", "type": "image/png"},
             {"src": static("icons/icon-512.png"), "sizes": "512x512", "type": "image/png"},
@@ -58,7 +58,8 @@ def _cache_version():
         if found:
             with open(found, "rb") as f:
                 digest.update(f.read())
-    digest.update(get_template("pwa/offline.html").template.source.encode())
+    for name in ("pwa/offline.html", "layouts/plain.html"):
+        digest.update(get_template(name).template.source.encode())
     return digest.hexdigest()[:12]
 
 

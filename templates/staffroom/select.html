@@ -19,7 +19,7 @@
       {% for e in educators %}
         <label><input type="radio" name="educator" value="{{ e.pk }}" required><span><span class="avatar sm {{ e.pk|tone }}">{{ e|initials }}</span>{{ e }}</span></label>
       {% empty %}
-        <p class="empty">V systéme nie sú žiadni vychovávatelia.</p>
+        <p class="empty">V systéme nie sú žiadni vychovávatelia. Pridáva ich administrátor.</p>
       {% endfor %}
     </fieldset>
     <div class="actions bottom">

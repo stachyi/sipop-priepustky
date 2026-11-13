@@ -20,7 +20,7 @@
 </div>
 
 {% if not group %}
-  <p class="empty">{% icon "moon" "xl" %}Nemáte žiadnu skupinu ani suplovanie, za ktoré by ste robili kontrolu.</p>
+  <p class="empty">{% icon "moon" "xl" %}Nemáte vlastnú skupinu a práve nikoho nesuplujete. Kontrola sa tu objaví, keď vám pridelia suplovanie.</p>
 
 {% elif check %}
   <p class="banner ok">{% icon "check" %}<span>Odoslané {{ check.submitted_at|date:"j. n. H:i" }} ({{ check.submitted_by }}). Zápis je v zborovni a už sa nemení.</span></p>
@@ -77,7 +77,7 @@
           </div>
         </div>
       {% empty %}
-        <p class="empty">Skupina nemá žiakov.</p>
+        <p class="empty">V skupine zatiaľ nie sú žiaci. Pridáva ich administrátor.</p>
       {% endfor %}
     </div>
     <p class="small muted mobile-only-note">Po odoslaní sa zápis uloží a odíde do zborovne. Neskoršie zmeny priepustiek ho nezmenia.</p>

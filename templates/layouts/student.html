@@ -2,6 +2,7 @@
 {% load sipop %}
 {# Rozloženie žiaka: mobilná aplikácia s plávajúcou spodnou lištou #}
 {% block body %}
+<a class="skip-link" href="#obsah">Preskočiť na obsah</a>
 {% block header %}
 <header class="appbar">
   {% include "partials/_brand.html" %}
@@ -10,7 +11,7 @@
   </a>
 </header>
 {% endblock %}
-<main class="page">
+<main class="page" id="obsah">
   {% include "partials/_messages.html" %}
   {% block content %}{% endblock %}
 </main>
@@ -19,7 +20,7 @@
   <a href="{% url 'student:home' %}" {% if name == 'home' or name == 'home_departure' %}aria-current="page"{% endif %}>{% icon "home" "lg" %}Domov</a>
   <a href="{% url 'student:passes' %}" {% if name == 'passes' or name == 'new_pass' %}aria-current="page"{% endif %}>{% icon "ticket" "lg" %}Priepustky</a>
   <a href="{% url 'student:events' %}" {% if name == 'events' %}aria-current="page"{% endif %}>{% icon "calendar" "lg" %}Akcie</a>
-  <a href="{% url 'student:profile' %}" {% if name == 'profile' %}aria-current="page"{% endif %}>{% icon "user" "lg" %}Profil</a>
+  <a href="{% url 'student:profile' %}" {% if name == 'profile' or name == 'notifications' %}aria-current="page"{% endif %}>{% icon "user" "lg" %}Profil</a>
   {% endwith %}
 </nav>
 {% endblock %}

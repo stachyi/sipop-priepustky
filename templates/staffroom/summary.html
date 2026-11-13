@@ -54,9 +54,9 @@
     <div class="section-head"><h2>Priepustky s časom a dôvodom<span class="count-chip">{{ passes|length }}</span></h2></div>
     <div class="stack">
       {% for p in passes %}
-        {% include "passes/_slip.html" with p=p %}
+        {% include "passes/_slip.html" with p=p show_student=True %}
       {% empty %}
-        <p class="empty">{% icon "ticket" "xl" %}V tento deň nie sú žiadne schválené priepustky.</p>
+        <p class="empty">{% icon "ticket" "xl" %}Na tento deň nie je schválená žiadna priepustka.</p>
       {% endfor %}
     </div>
     {% if home_departures %}
@@ -77,7 +77,7 @@
     <div class="section-head"><h2>Zmeniť stav žiaka</h2></div>
     <form method="post" class="form-card" novalidate>
       {% csrf_token %}
-      {% if status_form.non_field_errors %}<p class="banner error">{{ status_form.non_field_errors.0 }}</p>{% endif %}
+      {% if status_form.non_field_errors %}<p class="banner error" role="alert">{{ status_form.non_field_errors.0 }}</p>{% endif %}
       {% include "partials/_field.html" with field=status_form.student %}
       <fieldset>
         <legend>Nový stav</legend>

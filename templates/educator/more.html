@@ -30,8 +30,9 @@
     <div class="list-links mt">
       <a href="{% url 'educator:absence_new' %}">{% icon "calendar" %}Nahlásiť neprítomnosť{% icon "chevron-right" "chev" %}</a>
       <a href="{% url 'educator:preferred' %}">{% icon "users" %}Preferovaní zástupovia{% if preferred %} <span class="count-chip">{{ preferred|length }}</span>{% endif %}{% icon "chevron-right" "chev" %}</a>
-      <a class="desktop-hidden" href="{% url 'educator:events' %}">{% icon "party" %}Kolektívky a akcie{% icon "chevron-right" "chev" %}</a>
-      <a class="desktop-hidden" href="{% url 'educator:check' %}">{% icon "moon" %}Večerná kontrola{% icon "chevron-right" "chev" %}</a>
+      <a class="desktop-hidden" href="{% url 'educator:events' %}">{% icon "calendar" %}Kolektívky a akcie{% icon "chevron-right" "chev" %}</a>
+      <a class="desktop-hidden" href="{% url 'notifications' %}">{% icon "bell" %}Upozornenia{% if unread_count %} <span class="count-chip">{{ unread_count }}</span>{% endif %}{% icon "chevron-right" "chev" %}</a>
+      <form class="desktop-hidden" method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="danger" type="submit">{% icon "logout" %}Odhlásiť sa</button></form>
     </div>
   </div>
 
@@ -56,7 +57,7 @@
           </div>
         </article>
       {% empty %}
-        <p class="empty">{% icon "swap" "xl" %}Žiadne aktívne ani plánované suplovanie.</p>
+        <p class="empty">{% icon "swap" "xl" %}Nikto vás nesupluje a nikoho nesuplujete.</p>
       {% endfor %}
     </div>
 
@@ -71,7 +72,7 @@
 
     <div class="section-head section mobile-hidden"><h2>Najbližšie akcie</h2><a href="{% url 'educator:events' %}">Spravovať</a></div>
     <div class="stack mobile-hidden">
-      {% for e in events %}{% include "events/_event.html" with e=e show_groups=True %}{% empty %}<p class="empty">Nič naplánované.</p>{% endfor %}
+      {% for e in events %}{% include "events/_event.html" with e=e show_groups=True %}{% empty %}<p class="empty">Žiadna naplánovaná akcia. <a href="{% url 'educator:events' %}">Pridať kolektívku alebo akciu</a></p>{% endfor %}
     </div>
   </div>
 </div>

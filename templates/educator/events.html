@@ -33,7 +33,7 @@
       {% for e in events %}
         {% include "events/_event.html" with e=e show_groups=True %}
       {% empty %}
-        <p class="empty">{% icon "calendar" "xl" %}Žiadne naplánované kolektívky ani akcie.</p>
+        <p class="empty">{% icon "calendar" "xl" %}Nič naplánované. Novú kolektívku alebo akciu pridáte formulárom.</p>
       {% endfor %}
     </div>
   </section>

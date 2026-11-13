@@ -1,0 +1,3 @@
+/* Odkazy z administrácie späť do aplikácie (templates/admin/base_site.html) */
+.sipop-links { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: 0 1.5rem; font-size: .875rem; }
+.sipop-links a { color: var(--header-link-color); text-decoration: underline; }
