@@ -274,3 +274,15 @@ Kontrola na bežiacom serveri (DEBUG=False, za nginx a Cloudflare tunelom). Str�
 
 Overené na serveri: 6. pokus je zamknutý, favicon 301, HTMX bez prihlásenia dostane `HX-Redirect`,
 hláška pri výpadku siete (Playwright, offline režim). Testy: `tests/test_hardening.py`.
+
+### Content-Security-Policy a stránkovanie
+
+- **CSP hlavička** (`ContentSecurityPolicyMiddleware`): prehliadač spustí len skripty z `/static/`,
+  takže podstrčený `<script>` (napr. v mene alebo poznámke) by sa nevykonal. Predtým to nešlo,
+  lebo v šablónach boli inline skripty a `onchange="…"` – presunuté do `app.js`
+  (`data-autosubmit`, `data-idle-reload`, priebeh večernej kontroly). HTMX má vypnuté vlastné
+  `<style>` a `eval` (`htmx-config`). Povolené je ešte písmo z Google Fonts.
+- **Stránkovanie:** upozornenia a priepustky žiaka sa predtým ticho orezali na 50 – teraz po
+  30 na stranu (`?strana=2`, tlačidlá Novšie / Staršie). Ostatné zoznamy sú obmedzené časom
+  alebo počtom žiakov.
+- Test `test_templates_have_no_inline_javascript` stráži, aby sa inline skript do šablón nevrátil.

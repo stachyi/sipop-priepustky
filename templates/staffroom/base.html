@@ -24,16 +24,7 @@
   </nav>
 </div>
 {% endwith %}
+{# po nečinnosti app.js stránku obnoví a server ju zobrazí zamknutú #}
+<span hidden data-idle-reload="{{ staffroom_lock_seconds|default:300 }}"></span>
 {% block staff_content %}{% endblock %}
-{% endblock %}
-{% block scripts %}
-<script>
-  // Auto-zamknutie: po nečinnosti stránku obnovíme, server ju už zobrazí zamknutú.
-  (function () {
-    var limit = {{ staffroom_lock_seconds|default:300 }} * 1000 + 2000, timer;
-    function reset() { clearTimeout(timer); timer = setTimeout(function () { location.reload(); }, limit); }
-    ["click", "keydown", "touchstart"].forEach(function (e) { document.addEventListener(e, reset); });
-    reset();
-  })();
-</script>
 {% endblock %}

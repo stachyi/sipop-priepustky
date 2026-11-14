@@ -58,6 +58,7 @@ python manage.py generate_vapid
 
 ```powershell
 python manage.py migrate
+python manage.py createcachetable  # zámok po zlých heslách
 python manage.py seed_demo      # ukážkové dáta (len pri DEBUG=True)
 python manage.py runserver
 ```

@@ -6,15 +6,18 @@ from django.shortcuts import render
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from core.utils import page_of
+
 from .models import PushSubscription
 
 
 @login_required
 def notification_list(request):
-    """Posledné upozornenia; otvorením sa označia ako prečítané."""
-    items = list(request.user.notifications.all()[:50])
+    """Upozornenia po stranách; otvorením sa označia ako prečítané."""
+    page = page_of(request, request.user.notifications.all())
+    items = list(page)  # načítať ešte pred označením, aby nové ostali zvýraznené
     request.user.notifications.filter(read_at__isnull=True).update(read_at=timezone.now())
-    return render(request, "notifications/list.html", {"items": items})
+    return render(request, "notifications/list.html", {"items": items, "page": page})
 
 
 @require_POST

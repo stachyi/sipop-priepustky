@@ -10,7 +10,7 @@
   </div>
   <form method="get" class="head-control">
     <label class="visually-hidden" for="group-select">Výchovná skupina</label>
-    <select id="group-select" name="group" onchange="this.form.submit()">
+    <select id="group-select" name="group" data-autosubmit>
       {% for g in groups %}
         <option value="{{ g.pk }}" {% if g.pk == group.pk %}selected{% endif %}>{{ g }}{% if g.educator_id == user.pk %} · moja{% elif user.is_educator and g.pk in managed_ids %} · suplujem{% endif %}</option>
       {% endfor %}

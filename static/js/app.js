@@ -28,6 +28,49 @@
   });
 })();
 
+// Drobnosti, ktoré boli predtým priamo v šablónach (CSP inline skripty nepovolí)
+(function () {
+  "use strict";
+
+  // <select data-autosubmit> – výber skupiny alebo dňa hneď odošle formulár
+  document.addEventListener("change", function (event) {
+    if (event.target.matches("[data-autosubmit]")) event.target.form.submit();
+  });
+
+  // Zborovňa: po nečinnosti stránku obnovíme, server ju už zobrazí zamknutú
+  var idle = document.querySelector("[data-idle-reload]");
+  if (idle) {
+    var limit = parseInt(idle.dataset.idleReload, 10) * 1000 + 2000, timer;
+    var reset = function () {
+      clearTimeout(timer);
+      timer = setTimeout(function () { location.reload(); }, limit);
+    };
+    ["click", "keydown", "touchstart"].forEach(function (e) { document.addEventListener(e, reset); });
+    reset();
+  }
+
+  // Večerná kontrola: koľko žiakov je označených, prítomní / chýba, zvýraznenie chýbajúcich
+  var form = document.getElementById("check-form");
+  if (form) {
+    var set = function (name, value) {
+      var el = document.querySelector('[data-count="' + name + '"]');
+      if (el) el.textContent = value;
+    };
+    var update = function () {
+      var present = form.querySelectorAll('input[value="present"]:checked').length;
+      var absent = form.querySelectorAll('input[value="absent"]:checked').length;
+      var open = parseInt(document.querySelector('[data-count="open"]').textContent, 10) || 0;
+      set("present", present); set("absent", absent); set("marked", present + absent);
+      document.querySelector("[data-progress]").style.width = (open ? (present + absent) / open * 100 : 100) + "%";
+      form.querySelectorAll(".person").forEach(function (row) {
+        row.classList.toggle("flagged", !!row.querySelector('input[value="absent"]:checked'));
+      });
+    };
+    form.addEventListener("change", update);
+    update();
+  }
+})();
+
 // HTMX: keď akcia zlyhá (výpadok siete, chyba servera), povedať to – inak by sa nestalo nič
 (function () {
   "use strict";

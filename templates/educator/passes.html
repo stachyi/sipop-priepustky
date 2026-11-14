@@ -11,7 +11,7 @@
     {% if groups|length > 1 %}
       <form method="get">
         <label class="visually-hidden" for="pg">Skupina</label>
-        <select id="pg" name="group" onchange="this.form.submit()">
+        <select id="pg" name="group" data-autosubmit>
           {% for g in groups %}<option value="{{ g.pk }}" {% if g.pk == group.pk %}selected{% endif %}>{{ g }}</option>{% endfor %}
         </select>
       </form>

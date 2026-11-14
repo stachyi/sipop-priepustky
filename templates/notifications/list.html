@@ -32,5 +32,6 @@
   {% empty %}
     <p class="empty">{% icon "bell" "xl" %}Zatiaľ žiadne upozornenia. Objavia sa tu žiadosti, rozhodnutia o priepustkách, suplovanie a akcie.</p>
   {% endfor %}
+  {% include "partials/_pager.html" %}
 </div>
 {% endblock %}

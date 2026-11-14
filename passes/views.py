@@ -13,7 +13,7 @@ from django.views.decorators.http import require_POST
 from accounts.models import Group, Student, User
 from attendance.services import set_home
 from core.permissions import can_manage_student, managed_groups, role_required
-from core.utils import int_or_none
+from core.utils import int_or_none, page_of
 from events.services import upcoming_for_student
 
 from . import services
@@ -93,8 +93,8 @@ def home_departure(request):
 @role_required(STUDENT)
 def my_passes(request):
     student = _student_of(request)
-    passes = student.passes.select_related("decided_by").order_by("-valid_from")[:50]
-    return render(request, "student/passes.html", {"passes": passes})
+    page = page_of(request, student.passes.select_related("decided_by").order_by("-valid_from"))
+    return render(request, "student/passes.html", {"passes": page, "page": page})
 
 
 @role_required(STUDENT)

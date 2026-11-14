@@ -12,5 +12,6 @@
   {% empty %}
     <p class="empty">{% icon "ticket" "xl" %}Zatiaľ tu nie je žiadna priepustka. <a href="{% url 'student:new_pass' %}">Požiadať o priepustku</a></p>
   {% endfor %}
+  {% include "partials/_pager.html" %}
 </div>
 {% endblock %}
