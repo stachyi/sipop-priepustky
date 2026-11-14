@@ -1,0 +1,15 @@
+# Rýchly Cloudflare Tunnel bez účtu: verejná HTTPS adresa *.trycloudflare.com.
+# Adresa sa pri každom reštarte zmení – zistíš ju príkazom: sudo sipop-url
+[Unit]
+Description=Cloudflare quick tunnel pre SIPOP
+After=network-online.target nginx.service
+Wants=network-online.target
+
+[Service]
+ExecStart=/usr/bin/cloudflared tunnel --no-autoupdate --url http://127.0.0.1:8080
+Restart=always
+RestartSec=5
+DynamicUser=true
+
+[Install]
+WantedBy=multi-user.target

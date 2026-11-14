@@ -127,15 +127,24 @@ def export_day_xlsx(day: date) -> bytes:
     return out.getvalue()
 
 
+def bold_font_path(regular: Path) -> Path:
+    """Tučný rez k písmu: arial.ttf -> arialbd.ttf (Windows), DejaVuSans.ttf -> DejaVuSans-Bold.ttf
+    (Linux). Ak tučný rez neexistuje, použije sa bežný."""
+    for name in (regular.stem + "bd", regular.stem + "-Bold"):
+        candidate = regular.with_name(name + regular.suffix)
+        if candidate.exists():
+            return candidate
+    return regular
+
+
 def _register_font() -> tuple[str, str]:
     """TTF písmo s diakritikou (štandardné PDF písma nemajú č, ľ, ť...)."""
     regular = Path(settings.PDF_FONT_PATH)
     if not regular.exists():
         return "Helvetica", "Helvetica-Bold"  # núdzové riešenie bez diakritiky
-    bold = regular.with_name(regular.stem + "bd" + regular.suffix)
     if "SipopFont" not in pdfmetrics.getRegisteredFontNames():
         pdfmetrics.registerFont(TTFont("SipopFont", str(regular)))
-        pdfmetrics.registerFont(TTFont("SipopFont-Bold", str(bold if bold.exists() else regular)))
+        pdfmetrics.registerFont(TTFont("SipopFont-Bold", str(bold_font_path(regular))))
     return "SipopFont", "SipopFont-Bold"
 
 
