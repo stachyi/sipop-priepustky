@@ -1,4 +1,4 @@
-/* =====================================================================
+﻿/* =====================================================================
    SIPOP Priepustky – dizajn „Tatry večer“
    Farby z loga internátu: námorná modrá #24315F, červená #E02736.
    Tlačidlá #1f4e8c (zadanie). Mobil first.
@@ -447,7 +447,8 @@ fieldset legend { font-size: .875rem; font-weight: 600; color: #344054; margin-b
 .person > .row-actions { grid-area: act; display: flex; gap: .5rem; flex-wrap: wrap; }
 .person .name { font-weight: 700; line-height: 1.25; }
 .person .meta { color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
-.person.flagged { background: #fff8f8; box-shadow: inset 3px 0 0 var(--bad); }
+/* problémový riadok: len jemný farebný podklad, bez pruhu na okraji */
+.person.flagged { background: #fff3f4; }
 .person.muted-row { background: #fafbfd; }
 @container people (max-width: 33.99rem) {
   .person > .side.wrap-mobile { grid-area: act; justify-content: flex-start; }
@@ -527,10 +528,11 @@ table.table { width: 100%; border-collapse: collapse; }
 .toolbar .search { flex: 1 1 16rem; max-width: 22rem; }
 
 /* Upozornenia vo vrátnici */
-.alert-card { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); padding: 1rem; border-left: 4px solid var(--bad); }
-.alert-card.warn { border-left-color: var(--warn); }
-.alert-card.info { border-left-color: var(--accent); }
-.alert-card .t { display: flex; align-items: center; gap: .45rem; font-weight: 800; font-size: .92rem; color: var(--bad); }
+/* upozornenie: celé tenké orámovanie vo farbe závažnosti namiesto pruhu na ľavom okraji */
+.alert-card { --tone: var(--bad); background: var(--surface); border-radius: var(--r); padding: 1rem; border: 1px solid color-mix(in srgb, var(--tone) 40%, transparent); }
+.alert-card.warn { --tone: var(--warn); }
+.alert-card.info { --tone: var(--accent); }
+.alert-card .t { display: flex; align-items: center; gap: .5rem; font-weight: 800; font-size: .92rem; color: var(--bad); }
 .alert-card.warn .t { color: var(--warn); }
 .alert-card.info .t { color: var(--accent); }
 .alert-card p { margin: .35rem 0 .7rem; font-size: .92rem; color: #344054; }
