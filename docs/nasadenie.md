@@ -25,6 +25,7 @@ Mobil / prehliadač ──HTTPS──► Cloudflare ──tunel──► VM „s
 
 | Súbor | Účel |
 |---|---|
+| `deploy/create-vm.ps1` | vytvorí VM a automaticky nainštaluje Debian (minimálny, bez grafiky) |
 | `deploy/setup.sh` | inštalácia aj aktualizácia na serveri (balíky, DB, `.env`, venv, migrácie, služby) – dá sa spúšťať opakovane |
 | `deploy/deploy.ps1` | z Windows: zabalí commit, nahrá ho do VM cez SSH a spustí `setup.sh` |
 | `deploy/sipop.service` | systemd služba pre gunicorn (beží ako používateľ `sipop-web` bez práv meniť systém) |
@@ -38,7 +39,9 @@ Mobil / prehliadač ──HTTPS──► Cloudflare ──tunel──► VM „s
 - Sieť **bridged** (Realtek USB GbE) – VM má vlastnú IP v domácej sieti, kvôli SSH z počítača.
 - Používateľ `sipop` (sudo). Prihlasovanie cez SSH kľúč `%USERPROFILE%\.ssh\sipop_vm`,
   heslo používateľa je v `%USERPROFILE%\.ssh\sipop_vm_heslo.txt` (len na tomto počítači).
-- Vytvorená automaticky: `VBoxManage unattended install` s Guest Additions.
+- Vytvorená automaticky skriptom `deploy/create-vm.ps1` (`VBoxManage unattended install`, Guest Additions).
+  Prvý pokus nainštaloval celé GNOME (VirtualBox bez `--package-selection-adjustment=minimal` necháva
+  predvolený výber Debianu) a vlastný príkaz po inštalácii bežal mimo nového systému – preto `chroot /target`.
 
 ## Bežná práca
 
