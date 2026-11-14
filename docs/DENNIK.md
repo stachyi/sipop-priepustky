@@ -256,3 +256,21 @@ ikona pri texte zarovnaná na stred, spoločné zarovnávacie línie):
   zarovnaný opticky – presahuje len jeho dotyková plocha, nie samotná ikona.
 - **Karty:** jedno vnútorné odsadenie 1 rem, takže ikony a texty kariet pod sebou ležia v jednej línii.
 - **Vrátnica:** panel upozornení začína presne pod poslednou dlaždicou štatistík (spoločná 4-stĺpcová mriežka).
+
+## Typické chyby webových aplikácií (2026-11-14)
+
+Kontrola na bežiacom serveri (DEBUG=False, za nginx a Cloudflare tunelom). Stránky 403/404/500/CSRF už existovali.
+
+| Problém | Príčina | Riešenie |
+|---|---|---|
+| Zámok po 5 zlých heslách reálne nefungoval. | Cache bola v pamäti každého procesu gunicornu zvlášť (3 procesy = 15 pokusov, reštart = nula). | Spoločná `DatabaseCache` (`createcachetable` v `setup.sh`). |
+| Zámok „meno + IP“ zamkol spoločný účet (vrátnica) pre všetkých. | Za proxy je `REMOTE_ADDR` vždy 127.0.0.1. | `core/net.py` – skutočná IP z `CF-Connecting-IP`, len ak `BEHIND_PROXY` (inak by sa dala podvrhnúť). |
+| Hláška pri zlom hesle bola Djangova úradná („Zadajte prosím… Všimnite si…“). | Predvolený text `AuthenticationForm`. | „Nesprávne meno alebo heslo.“ Rovnaký tón aj pri PIN-e zborovne. |
+| Po vypršaní prihlásenia sa prihlasovacia stránka vložila do riadku tabuľky. | HTMX nasleduje presmerovanie a výsledok vymení za cieľ. | `HtmxLoginRedirectMiddleware` vráti `HX-Redirect` – presmeruje sa celá stránka. |
+| Pri výpadku siete alebo chybe servera sa po kliknutí nestalo nič. | HTMX chyby nikto nespracoval. | Hláška „Zmena sa neuložila – …“ (`app.js`, `.net-error`). |
+| Dvojklik odoslal formulár dvakrát. | — | Tlačidlá sa po odoslaní vypnú; po návrate Späť sa zapnú. |
+| Zrušenie suplovania bez potvrdenia. | — | `data-confirm` na formulári. |
+| `/favicon.ico` vracal 404. | Prehliadače ho žiadajú automaticky. | Presmerovanie na ikonu aplikácie. |
+
+Overené na serveri: 6. pokus je zamknutý, favicon 301, HTMX bez prihlásenia dostane `HX-Redirect`,
+hláška pri výpadku siete (Playwright, offline režim). Testy: `tests/test_hardening.py`.
