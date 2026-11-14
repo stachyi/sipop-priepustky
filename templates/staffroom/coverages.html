@@ -16,7 +16,7 @@
           <td><span class="who"><span class="avatar sm {{ c.group.educator_id|tone }}">{{ c.group.educator|initials }}</span><span>{{ c.group }}<span class="sub">{{ c.group.educator }}</span></span></span></td>
           <td data-label="Zástup"><strong>{{ c.grantee }}</strong></td>
           <td data-label="Obdobie" class="small">{{ c.valid_from|date:"j. n. H:i" }} – {{ c.valid_to|date:"j. n. H:i" }}</td>
-          <td data-label="Spôsob"><span class="pill pill-neutral no-dot">{{ c.get_source_display }}</span></td>
+          <td data-label="Spôsob"><span class="pill pill-neutral">{{ c.get_source_display }}</span></td>
           <td class="cell-actions">
             <form method="post" class="actions nowrap">
               {% csrf_token %}
