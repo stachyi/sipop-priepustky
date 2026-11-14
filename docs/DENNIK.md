@@ -227,3 +227,16 @@ Cloudflare Tunnel s HTTPS. Postup a architektúra sú v `docs/nasadenie.md`.
 
 **Overené:** prihlasovacia stránka cez nginx (200), prihlásenie žiaka cez verejnú HTTPS adresu, service worker,
 statické súbory, hlavičky HSTS a `X-Frame-Options`. `check --deploy` hlási len `SECURE_HSTS_PRELOAD`.
+
+## Odstránenie „AI“ prvkov z rozhrania (2026-11-14)
+
+Cieľ: aby aplikácia nepôsobila ako vygenerovaná. Dizajn ostal, nahradili sa len typické šablónové prvky
+(návrh `docs/superpowers/specs/2026-11-14-de-ai-polish-design.md`).
+
+- **Texty:** reklamné vety na prihlásení („Priepustky bez papiera.“, „schváli jedným ťuknutím“) a „hneď“
+  v popisoch nahradené vecným školským jazykom.
+- **Štítky stavu** ostali ako pilulky, bez bodky.
+- **Krúžky s iniciálami** pri žiakoch zrušené (prehľad, žiadosti, večerná kontrola, vrátnica, zborovňa,
+  profil). Ostávajú len pri vychovávateľoch. Riadok žiaka (`.person`) má mriežku bez stĺpca pre avatar.
+- Vedome bez zmeny: ikony v tlačidlách, štatistické dlaždice, domov žiaka, hory, písmo, farby.
+- Testy `tests/test_copy.py` strážia texty prihlásenia a že vrátnica ani prehľad nemajú krúžky žiakov.
