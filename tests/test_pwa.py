@@ -47,3 +47,10 @@ def test_service_worker_cache_version_follows_assets(client, monkeypatch):
     monkeypatch.setattr(pwa, "_cache_version", lambda: "changed12345")
     second = client.get("/sw.js").content.decode()
     assert 'const CACHE = "sipop-changed12345"' in second
+
+
+def test_favicon_ico_points_to_app_icon(client):
+    response = client.get("/favicon.ico")
+
+    assert response.status_code == 301
+    assert response["Location"].endswith("icons/favicon.png")

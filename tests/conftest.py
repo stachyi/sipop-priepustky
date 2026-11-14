@@ -1,5 +1,8 @@
 import pytest
 
+from accounts.models import User
+from tests.factories import make_user
+
 
 @pytest.fixture(autouse=True)
 def _fast_passwords(settings):
@@ -14,3 +17,9 @@ def _memory_cache(settings):
     from django.core.cache import cache
 
     cache.clear()
+
+
+@pytest.fixture
+def staffroom_client(client):
+    client.force_login(make_user(User.Role.STAFFROOM))
+    return client

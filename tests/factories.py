@@ -3,6 +3,7 @@
 from datetime import datetime, timedelta
 from itertools import count
 
+from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import Group, Room, Student, User
@@ -42,3 +43,7 @@ def at(hour: int, minute: int = 0, days: int = 0) -> datetime:
     """Dnesny datum posunuty o `days` dni, s danou hodinou."""
     today = timezone.localdate() + timedelta(days=days)
     return timezone.make_aware(datetime(today.year, today.month, today.day, hour, minute))
+
+
+def select_educator(client, educator: User, pin: str = ""):
+    return client.post(reverse("staffroom:select"), {"educator": educator.pk, "pin": pin})

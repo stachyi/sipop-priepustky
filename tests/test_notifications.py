@@ -13,7 +13,7 @@ from events.services import create_event
 from notifications.models import Notification, PushSubscription
 from notifications.services import notify
 from passes.services import approve_pass, create_pass, reject_pass
-from tests.factories import at, make_educator, make_group, make_student
+from tests.factories import at, make_educator, make_group, make_student, make_user
 
 pytestmark = pytest.mark.django_db
 
@@ -148,3 +148,72 @@ class TestViews:
         html = client.get(reverse("notifications")).content.decode()
         assert "Prvé upozornenie" in html
         assert Notification.objects.get().read_at is not None
+
+
+def _notify(user, count):
+    Notification.objects.bulk_create(
+        Notification(user=user, title=f"Upozornenie {i}") for i in range(count)
+    )
+
+
+class TestNotificationLength:
+    def test_long_title_and_body_are_truncated(self):
+        n = notify(make_user(), "N" * 400, "B" * 900)
+        n.refresh_from_db()
+        assert len(n.title) <= 150 and len(n.body) <= 500
+
+    def test_event_with_longest_title_still_notifies(
+        self, client, django_capture_on_commit_callbacks
+    ):
+        group = make_group()
+        student = make_student(group=group)
+        client.force_login(group.educator)
+        with django_capture_on_commit_callbacks(execute=True):
+            response = client.post(
+                reverse("educator:events"),
+                {"kind": "collective", "title": "K" * 150, "date": timezone.localdate().isoformat(),
+                 "time": "", "place": "", "description": "", "groups": [group.pk]},
+            )  # fmt: skip
+        assert response.status_code == 302
+        assert Event.objects.count() == 1
+        assert Notification.objects.filter(user=student.user).count() == 1
+
+
+class TestNotificationPaging:
+    def test_first_page_links_to_older(self, client):
+        user = make_user()
+        _notify(user, 35)
+        client.force_login(user)
+
+        html = client.get(reverse("notifications")).content.decode()
+
+        assert html.count('class="card event"') == 30
+        assert "?strana=2" in html
+
+    def test_second_page_shows_the_rest(self, client):
+        user = make_user()
+        _notify(user, 35)
+        client.force_login(user)
+
+        html = client.get(reverse("notifications"), {"strana": 2}).content.decode()
+
+        assert html.count('class="card event"') == 5
+        assert "?strana=1" in html
+
+    def test_short_list_has_no_pager(self, client):
+        user = make_user()
+        _notify(user, 3)
+        client.force_login(user)
+
+        html = client.get(reverse("notifications")).content.decode()
+
+        assert 'class="pager"' not in html
+
+    def test_nonsense_page_falls_back_to_last(self, client):
+        user = make_user()
+        _notify(user, 3)
+        client.force_login(user)
+
+        response = client.get(reverse("notifications"), {"strana": "999"})
+
+        assert response.status_code == 200

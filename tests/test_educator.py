@@ -115,3 +115,41 @@ class TestStudentActions:
         response = client.post(reverse("educator:set_home", args=[foreign.pk]))
         assert response.status_code == 403
         assert foreign.current_status == StatusEvent.Status.IN_DORM
+
+
+def test_educator_passes_page_lists_group_passes(client):
+    educator = make_educator()
+    group = make_group(educator=educator)
+    student = make_student(group=group)
+    create_pass(student, valid_from=at(16), valid_to=at(17), destination="Kino",
+                created_by=educator)  # fmt: skip
+    client.force_login(educator)
+    html = client.get(reverse("educator:passes")).content.decode()
+    assert "Kino" in html
+
+
+class TestNewPassWithStudentPicker:
+    def test_creates_pass_for_chosen_student(self, client):
+        educator = make_educator()
+        student = make_student(group=make_group(educator=educator))
+        client.force_login(educator)
+        response = client.post(
+            reverse("educator:new_pass"),
+            {"student": student.pk, "day": at(16).date().isoformat(), "time_from": "16:00",
+             "time_to": "17:00", "destination": "Lekár"},
+        )  # fmt: skip
+        assert response.status_code == 302
+        assert Pass.objects.get().student == student
+
+    def test_foreign_student_not_offered(self, client):
+        educator = make_educator()
+        make_group(educator=educator)
+        foreign = make_student()
+        client.force_login(educator)
+        response = client.post(
+            reverse("educator:new_pass"),
+            {"student": foreign.pk, "day": at(16).date().isoformat(), "time_from": "16:00",
+             "time_to": "17:00", "destination": "X"},
+        )  # fmt: skip
+        assert response.status_code == 200
+        assert not Pass.objects.exists()

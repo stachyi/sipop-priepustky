@@ -6,7 +6,13 @@ from django.utils import timezone
 
 from accounts.models import User
 from attendance.models import StatusEvent
-from attendance.services import change_status, detect_alerts, gate_arrival, gate_departure
+from attendance.services import (
+    change_status,
+    detect_alerts,
+    gate_arrival,
+    gate_departure,
+)
+from passes.models import HomeDeparture
 from passes.services import approve_pass, create_pass, report_home_departure
 from tests.factories import make_educator, make_student, make_user
 
@@ -155,3 +161,65 @@ class TestBoardView:
         student = make_student()
         client.force_login(make_educator())
         assert client.post(reverse("gate:arrive", args=[student.pk])).status_code == 403
+
+
+def _approved(student, start, end):
+    p = create_pass(student, valid_from=start, valid_to=end, destination="Mesto",
+                    created_by=student.user)  # fmt: skip
+    approve_pass(p, by=make_educator())
+    return p
+
+
+class TestStaleHomeDeparture:
+    def test_old_report_without_return_date_is_ignored(self):
+        student = make_student()
+        HomeDeparture.objects.create(
+            student=student, leave_date=timezone.localdate() - timedelta(days=7),
+            created_by=student.user,
+        )  # fmt: skip
+        now = timezone.now()
+        p = _approved(student, now - timedelta(minutes=5), now + timedelta(hours=1))
+
+        result = gate_departure(student, by=make_user(User.Role.GATEKEEPER), now=now)
+
+        assert result.event.status == S.ON_PASS
+        assert result.event.pass_obj == p
+
+    def test_multi_day_report_still_valid_within_range(self):
+        student = make_student()
+        today = timezone.localdate()
+        HomeDeparture.objects.create(
+            student=student, leave_date=today - timedelta(days=1),
+            return_date=today + timedelta(days=1), created_by=student.user,
+        )  # fmt: skip
+        result = gate_departure(student, by=make_user(User.Role.GATEKEEPER))
+        assert result.event.status == S.HOME
+
+
+class TestGateIdempotent:
+    def test_double_arrival_creates_one_event(self):
+        student = make_student()
+        gate = make_user(User.Role.GATEKEEPER)
+        gate_departure(student, by=gate)
+        gate_arrival(student, by=gate)
+        gate_arrival(student, by=gate)
+        assert list(student.status_events.values_list("status", flat=True)) == [
+            S.IN_DORM, S.ON_PASS,
+        ]  # fmt: skip
+
+    def test_double_departure_creates_one_event(self):
+        student = make_student()
+        gate = make_user(User.Role.GATEKEEPER)
+        gate_departure(student, by=gate)
+        gate_departure(student, by=gate)
+        assert student.status_events.count() == 1
+
+
+def test_gate_row_swap_asks_page_to_refresh_counters(client):
+    student = make_student()
+    client.force_login(make_user(User.Role.GATEKEEPER))
+    response = client.post(reverse("gate:depart", args=[student.pk]), HTTP_HX_REQUEST="true")
+    assert response.status_code == 200
+    assert response["HX-Trigger"] == "gate-changed"
+    board = client.get(reverse("gate:board")).content.decode()
+    assert 'id="gate-stats"' in board and 'id="gate-tabs"' in board and 'id="gate-alerts"' in board

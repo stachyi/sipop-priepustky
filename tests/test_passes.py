@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import time, timedelta
 
 import pytest
 from django.core.exceptions import ValidationError
@@ -202,3 +202,69 @@ class TestStudentViews:
     def test_educator_cannot_use_student_pages(self, client):
         client.force_login(make_user(User.Role.EDUCATOR))
         assert client.get(reverse("student:home")).status_code == 403
+
+
+def test_evening_pass_can_cross_midnight(client):
+    student = make_student()
+    client.force_login(student.user)
+    client.post(
+        reverse("student:new_pass"),
+        {"day": timezone.localdate().isoformat(), "time_from": "21:00", "time_to": "00:30",
+         "destination": "Koncert"},
+    )  # fmt: skip
+    p = Pass.objects.get()
+    assert timezone.localtime(p.valid_to).date() == timezone.localdate() + timedelta(days=1)
+
+
+class TestWindowsWarning:
+    def test_educator_pass_outside_windows_warns_but_saves(self, client):
+        student = make_student()
+        client.force_login(student.group.educator)
+        response = client.post(
+            reverse("educator:create_pass", args=[student.pk]),
+            {"day": timezone.localdate().isoformat(), "time_from": "10:00", "time_to": "11:00",
+             "destination": "Lekár", "note": ""},
+            follow=True,
+        )  # fmt: skip
+        assert Pass.objects.filter(student=student, status=Pass.State.APPROVED).count() == 1
+        assert "nie je priepustka potrebná" in response.content.decode()
+
+
+def test_home_departure_with_times(client):
+    student = make_student()
+    client.force_login(student.user)
+    today = timezone.localdate().isoformat()
+    client.post(
+        reverse("student:home_departure"),
+        {"leave_date": today, "leave_time": "15:30", "return_date": "", "return_time": "",
+         "note": ""},
+    )  # fmt: skip
+    assert HomeDeparture.objects.get().leave_time == time(15, 30)
+
+
+def test_student_profile(client):
+    student = make_student(first_name="Adam", last_name="Baláž")
+    client.force_login(student.user)
+    html = client.get(reverse("student:profile")).content.decode()
+    assert "Baláž Adam" in html
+    assert student.group.name in html
+
+
+def test_student_passes_are_paged(client):
+    student = make_student()
+    Pass.objects.bulk_create(
+        Pass(
+            student=student,
+            valid_from=at(16, days=-i),
+            valid_to=at(16, days=-i) + timedelta(hours=1),
+            destination=f"Miesto {i}",
+        )
+        for i in range(35)
+    )
+    client.force_login(student.user)
+
+    first = client.get(reverse("student:passes")).content.decode()
+    second = client.get(reverse("student:passes"), {"strana": 2}).content.decode()
+
+    assert "Miesto 0<" in first and "Miesto 34<" not in first
+    assert "Miesto 34<" in second

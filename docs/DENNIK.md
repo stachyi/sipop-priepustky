@@ -286,3 +286,13 @@ hláška pri výpadku siete (Playwright, offline režim). Testy: `tests/test_har
   30 na stranu (`?strana=2`, tlačidlá Novšie / Staršie). Ostatné zoznamy sú obmedzené časom
   alebo počtom žiakov.
 - Test `test_templates_have_no_inline_javascript` stráži, aby sa inline skript do šablón nevrátil.
+
+## Upratanie kódu (2026-11-14)
+
+- Komentáre a docstringy len tam, kde vysvetľujú *prečo* (nie čo robí funkcia s jasným menom), bez diakritiky.
+  Texty v rozhraní ostali s diakritikou.
+- Testy presunuté zo súborov pomenovaných podľa etáp práce (`test_review_fixes`, `test_quality_pass`,
+  `test_wireframe_features`, `test_hardening`, `test_csp_paging`, `test_copy`) k funkciám, ktoré testujú
+  (`test_gate`, `test_security`, `test_passes`…, nové `test_layout` a `test_queries`). Počet testov sa
+  nezmenil (351). Spoločné `staffroom_client` je v `conftest.py`, `select_educator` vo `factories.py`.
+

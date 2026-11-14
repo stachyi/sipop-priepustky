@@ -7,8 +7,14 @@ from django.utils import timezone
 
 from accounts.models import User
 from attendance.models import AttendanceCheck, AttendanceEntry, StatusEvent
-from attendance.services import change_status, prefill_check, submit_check
-from passes.services import create_pass
+from attendance.services import (
+    change_status,
+    gate_arrival,
+    gate_departure,
+    prefill_check,
+    submit_check,
+)
+from passes.services import approve_pass, create_pass
 from tests.factories import make_educator, make_group, make_student, make_user
 
 pytestmark = pytest.mark.django_db
@@ -119,3 +125,40 @@ class TestCheckView:
     def test_gatekeeper_cannot_open(self, client):
         client.force_login(make_user(User.Role.GATEKEEPER))
         assert client.get(reverse("educator:check")).status_code == 403
+
+
+def _approved(student, start, end):
+    p = create_pass(student, valid_from=start, valid_to=end, destination="Mesto",
+                    created_by=student.user)  # fmt: skip
+    approve_pass(p, by=make_educator())
+    return p
+
+
+class TestPrefillUsesCurrentStatus:
+    def test_returned_student_is_not_locked(self):
+        educator = make_educator()
+        group = make_group(educator=educator)
+        student = make_student(group=group)
+        gate = make_user(User.Role.GATEKEEPER)
+        now = timezone.now()
+        _approved(student, now - timedelta(minutes=30), now + timedelta(hours=1))
+        gate_departure(student, by=gate, now=now - timedelta(minutes=20))
+        gate_arrival(student, by=gate)
+
+        (row,) = prefill_check(group, now)
+
+        assert row["locked"] is False
+
+    def test_late_student_reason_says_late(self):
+        group = make_group()
+        student = make_student(group=group)
+        gate = make_user(User.Role.GATEKEEPER)
+        now = timezone.now()
+        _approved(student, now - timedelta(hours=3), now - timedelta(hours=1))
+        gate_departure(student, by=gate, now=now - timedelta(hours=3))
+        from attendance.services import detect_alerts
+
+        detect_alerts(now)
+        (row,) = prefill_check(group, now)
+        assert row["result"] == AttendanceEntry.Result.ON_PASS
+        assert "mešká" in row["reason"]

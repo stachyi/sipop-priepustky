@@ -23,7 +23,9 @@ python -m coverage report --skip-empty
 | Suplovanie | `test_coverage.py` | preferované poradie, rovnomernosť, žiadne reťazenie |
 | Notifikácie | `test_notifications.py` | správni príjemcovia, push, zrušené odbery |
 | PWA, bezpečnosť | `test_pwa.py`, `test_security.py` | manifest, SW, offline; obmedzenie pokusov |
-| Nálezy z code review | `test_review_fixes.py` | zborovňa bez výberu nemá prístup k akciám vychovávateľa, starý odchod domov, polnoc |
+| Rozloženie, navigácia | `test_layout.py` | odhlásenie na mobile, menu admina, žiadne krúžky žiakov |
+| Výkon zoznamov | `test_queries.py` | počet SQL dotazov nerastie s počtom riadkov (N+1) |
+| Ľubovoľná adresa × rola | `test_permission_matrix.py` | cudzia rola 403, nezmyselný vstup nikdy 500 |
 
 ## Výstup merania
 

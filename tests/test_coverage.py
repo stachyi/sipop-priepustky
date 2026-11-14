@@ -6,7 +6,13 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import Absence, Coverage, PreferredSubstitute, User
-from accounts.services import create_absence, create_coverage, pick_substitute, reassign_coverage
+from accounts.services import (
+    cancel_coverage,
+    create_absence,
+    create_coverage,
+    pick_substitute,
+    reassign_coverage,
+)
 from core.models import AuditLog
 from core.permissions import managed_groups
 from tests.factories import make_educator, make_group, make_user
@@ -241,3 +247,100 @@ class TestStaffroomViews:
         )
         coverage.refresh_from_db()
         assert coverage.grantee != absent
+
+
+class TestAutoAssignmentGaps:
+    def test_partial_coverage_does_not_block(self):
+        absent = make_educator()
+        group = make_group(educator=absent)
+        short = make_educator(last_name="Krátky")
+        make_educator(last_name="Druhý")
+        start = timezone.now()
+        create_coverage(group, short, start, start + timedelta(hours=1), by=absent,
+                        source="manual")  # fmt: skip
+        _, coverages = create_absence(absent, start, start + timedelta(days=2), by=absent)
+        assert len(coverages) == 1
+
+    def test_absent_substitute_does_not_block(self):
+        absent = make_educator()
+        group = make_group(educator=absent)
+        sub = make_educator()
+        make_educator()
+        start = timezone.now()
+        end = start + timedelta(days=1)
+        create_coverage(group, sub, start, end, by=absent, source="manual")
+        Absence.objects.create(educator=sub, start=start, end=end)
+        _, coverages = create_absence(absent, start, end, by=absent)
+        assert len(coverages) == 1
+        assert coverages[0].grantee != sub
+
+    def test_non_educator_preferred_is_skipped(self):
+        absent = make_educator()
+        make_group(educator=absent)
+        former = make_educator()
+        PreferredSubstitute.objects.create(educator=absent, substitute=former, order=1)
+        former.role = User.Role.GATEKEEPER
+        former.save()
+        other = make_educator()
+        start = timezone.now()
+        _, (coverage,) = create_absence(absent, start, start + timedelta(hours=3), by=absent)
+        assert coverage.grantee == other
+
+
+class TestCoverageCancel:
+    def test_ended_coverage_is_not_extended(self):
+        group = make_group()
+        now = timezone.now()
+        coverage = create_coverage(
+            group, make_educator(), now - timedelta(days=3), now - timedelta(days=2),
+            by=group.educator, source="manual",
+        )  # fmt: skip
+        ended_at = coverage.valid_to
+        with pytest.raises(ValidationError):
+            cancel_coverage(coverage, by=group.educator)
+        coverage.refresh_from_db()
+        assert coverage.valid_to == ended_at
+
+    def test_view_shows_message_instead_of_error(self, client):
+        group = make_group()
+        now = timezone.now()
+        coverage = create_coverage(
+            group, make_educator(), now - timedelta(days=3), now - timedelta(days=2),
+            by=group.educator, source="manual",
+        )  # fmt: skip
+        client.force_login(group.educator)
+        response = client.post(reverse("educator:coverage_cancel", args=[coverage.pk]), follow=True)
+        assert response.status_code == 200
+        assert "už skončilo" in response.content.decode()
+
+
+class TestCancelCoverage:
+    def test_running_coverage_ends_now(self):
+        group = make_group()
+        sub = make_educator()
+        now = timezone.now()
+        c = create_coverage(group, sub, now - timedelta(hours=1), now + timedelta(days=1),
+                            by=group.educator, source="manual")  # fmt: skip
+        cancel_coverage(c, by=group.educator)
+        c.refresh_from_db()
+        assert c.valid_to <= timezone.now()
+        assert AuditLog.objects.filter(action="coverage_cancel").exists()
+
+    def test_planned_coverage_is_deleted(self):
+        group = make_group()
+        now = timezone.now()
+        start, end = now + timedelta(days=1), now + timedelta(days=2)
+        c = create_coverage(group, make_educator(), start, end, by=group.educator, source="manual")
+        cancel_coverage(c, by=group.educator)
+        assert not Coverage.objects.filter(pk=c.pk).exists()
+
+    def test_view_only_for_owner_or_grantee(self, client):
+        group = make_group()
+        sub = make_educator()
+        now = timezone.now()
+        c = create_coverage(group, sub, now, now + timedelta(days=1), by=group.educator,
+                            source="manual")  # fmt: skip
+        client.force_login(make_educator())
+        assert client.post(reverse("educator:coverage_cancel", args=[c.pk])).status_code == 403
+        client.force_login(sub)
+        assert client.post(reverse("educator:coverage_cancel", args=[c.pk])).status_code == 302

@@ -5,8 +5,11 @@ from django.urls import reverse
 from django.utils import timezone
 
 from accounts.models import Absence, Coverage, User
+from attendance.models import StatusEvent
 from core.permissions import can_manage_student, managed_groups
-from tests.factories import make_educator, make_group, make_student, make_user
+from passes.models import Pass
+from passes.services import create_pass
+from tests.factories import at, make_educator, make_group, make_student, make_user
 
 pytestmark = pytest.mark.django_db
 
@@ -106,3 +109,26 @@ class TestHomeRedirect:
     def test_student_cannot_open_gate_board(self, client):
         client.force_login(make_student().user)
         assert client.get(reverse("gate:board")).status_code == 403
+
+
+class TestStaffroomCannotUseEducatorActions:
+    @pytest.mark.parametrize("name", ["approve", "reject"])
+    def test_pass_decisions_forbidden(self, client, name):
+        student = make_student()
+        p = create_pass(student, valid_from=at(16), valid_to=at(17), destination="X",
+                        created_by=student.user)  # fmt: skip
+        client.force_login(make_user(User.Role.STAFFROOM))
+        assert client.post(reverse(f"educator:{name}", args=[p.pk])).status_code == 403
+        p.refresh_from_db()
+        assert p.status == Pass.State.PENDING
+
+    @pytest.mark.parametrize("name", ["set_home", "create_pass"])
+    def test_student_actions_forbidden(self, client, name):
+        student = make_student()
+        client.force_login(make_user(User.Role.STAFFROOM))
+        assert client.post(reverse(f"educator:{name}", args=[student.pk])).status_code == 403
+        assert not StatusEvent.objects.exists()
+
+    def test_overview_forbidden(self, client):
+        client.force_login(make_user(User.Role.STAFFROOM))
+        assert client.get(reverse("educator:overview")).status_code == 403
