@@ -128,7 +128,8 @@ SESSION_COOKIE_HTTPONLY = True
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
 # Za reverznou proxy (nginx + Cloudflare Tunnel) končí HTTPS už na proxy. Django sa o tom dozvie
-# z hlavičky X-Forwarded-Proto – zapnúť len vtedy, keď sa k aplikácii nedá dostať inak ako cez proxy.
+# z hlavičky X-Forwarded-Proto – zapnúť len vtedy, keď sa k aplikácii nedá dostať
+# inak ako cez proxy.
 if env("BEHIND_PROXY"):
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 if not DEBUG:
