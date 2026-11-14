@@ -151,6 +151,8 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = True
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    # preload zoznam prehliadačov je pre stálu doménu, nie pre dočasnú adresu tunela
+    SILENCED_SYSTEM_CHECKS = ["security.W021"]
 
 # Chyby (500) do štandardného výstupu – na serveri ich zachytí journald (journalctl -u sipop)
 LOGGING = {

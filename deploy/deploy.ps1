@@ -34,5 +34,7 @@ $remote = "sed -e '1s/^\xEF\xBB\xBF//' -e 's/\r$//' | sudo -S -p '' bash -c 'mkd
 # Varovania zo servera idú na stderr – PowerShell by ich pri "Stop" bral ako chybu a skript
 # prerušil uprostred setup.sh. O úspechu rozhoduje návratový kód ssh.
 $ErrorActionPreference = "Continue"
-(Get-Content $PasswordFile -Raw).Trim() | ssh @ssh "sipop@$ip" $remote 2>&1 | ForEach-Object { "$_" }
+(Get-Content $PasswordFile -Raw).Trim() | ssh @ssh "sipop@$ip" $remote 2>&1 | ForEach-Object {
+    if ($_ -is [System.Management.Automation.ErrorRecord]) { $_.Exception.Message } else { $_ }
+}
 if ($LASTEXITCODE -ne 0) { throw "Nasadenie zlyhalo (kód $LASTEXITCODE)." }
