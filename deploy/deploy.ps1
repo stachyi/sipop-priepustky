@@ -31,5 +31,8 @@ Remove-Item $archive
 $flag = if ($Demo) { "--demo" } else { "" }
 # PowerShell 5.1 posiela do rúry BOM na začiatku a CRLF na konci – inak by boli súčasťou hesla pre sudo
 $remote = "sed -e '1s/^\xEF\xBB\xBF//' -e 's/\r$//' | sudo -S -p '' bash -c 'mkdir -p /srv/sipop/app && find /srv/sipop/app -mindepth 1 -maxdepth 1 ! -name .env ! -name staticfiles -exec rm -rf {} + && tar -xzf /tmp/sipop-app.tar.gz -C /srv/sipop/app && rm /tmp/sipop-app.tar.gz && bash /srv/sipop/app/deploy/setup.sh $flag'"
-(Get-Content $PasswordFile -Raw).Trim() | ssh @ssh "sipop@$ip" $remote
+# Varovania zo servera idú na stderr – PowerShell by ich pri "Stop" bral ako chybu a skript
+# prerušil uprostred setup.sh. O úspechu rozhoduje návratový kód ssh.
+$ErrorActionPreference = "Continue"
+(Get-Content $PasswordFile -Raw).Trim() | ssh @ssh "sipop@$ip" $remote 2>&1 | ForEach-Object { "$_" }
 if ($LASTEXITCODE -ne 0) { throw "Nasadenie zlyhalo (kód $LASTEXITCODE)." }
