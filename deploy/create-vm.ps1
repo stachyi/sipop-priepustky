@@ -12,6 +12,8 @@ param(
     [int]$DiskMb = 20480
 )
 $ErrorActionPreference = "Stop"
+# Na tomto PC je zapnutá izolácia jadra (VBS), VirtualBox preto beží cez Hyper-V (NEM).
+# V tomto režime sa inštalátor s 2 CPU zasekával pri delení disku – 1 CPU funguje spoľahlivo.
 $vb = "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
 $templates = "C:\Program Files\Oracle\VirtualBox\UnattendedTemplates"
 $dir = Join-Path "$env:USERPROFILE\VirtualBox VMs" $Name
@@ -24,7 +26,7 @@ $template = Join-Path $env:TEMP "sipop_debian_preseed.cfg"
     Set-Content -Encoding ascii $template
 
 & $vb createvm --name $Name --ostype Debian_64 --register | Out-Null
-& $vb modifyvm $Name --memory $MemoryMb --cpus 2 --nic1 bridged --bridgeadapter1 $Bridge `
+& $vb modifyvm $Name --memory $MemoryMb --cpus 1 --paravirt-provider none --nic1 bridged --bridgeadapter1 $Bridge `
     --graphicscontroller vmsvga --vram 16 --audio-enabled off --usb-ohci off --rtc-use-utc on
 & $vb createmedium disk --filename "$dir\$Name.vdi" --size $DiskMb --format VDI | Out-Null
 & $vb storagectl $Name --name SATA --add sata --controller IntelAhci --portcount 2

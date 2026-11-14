@@ -35,7 +35,11 @@ Mobil / prehliadač ──HTTPS──► Cloudflare ──tunel──► VM „s
 
 ## VM
 
-- Názov `sipop-server`, Debian 13.7, 2 GB RAM, 2 CPU, disk 20 GB.
+- Názov `sipop-server`, Debian 13.7, 2 GB RAM, 1 CPU, disk 20 GB.
+- **Prečo 1 CPU:** vo Windows je zapnutá izolácia jadra (Virtualization-Based Security). Tá drží
+  hardvérovú virtualizáciu (VT-x), takže VirtualBox beží cez Hyper-V (režim NEM – v `VBox.log`:
+  „VT-x is not available, fall back to NEM“). V tomto režime sa VM s 2 CPU zasekávala; s 1 CPU
+  beží stabilne. Pre malú školskú aplikáciu 1 CPU stačí.
 - Sieť **bridged** (Realtek USB GbE) – VM má vlastnú IP v domácej sieti, kvôli SSH z počítača.
 - Používateľ `sipop` (sudo). Prihlasovanie cez SSH kľúč `%USERPROFILE%\.ssh\sipop_vm`,
   heslo používateľa je v `%USERPROFILE%\.ssh\sipop_vm_heslo.txt` (len na tomto počítači).
