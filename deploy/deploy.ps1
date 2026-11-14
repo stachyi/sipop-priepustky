@@ -29,6 +29,7 @@ Remove-Item $archive
 
 # .env a staticfiles na serveri ostávajú, kód sa nahradí
 $flag = if ($Demo) { "--demo" } else { "" }
-$remote = "sudo -S -p '' bash -c 'mkdir -p /srv/sipop/app && find /srv/sipop/app -mindepth 1 -maxdepth 1 ! -name .env ! -name staticfiles -exec rm -rf {} + && tar -xzf /tmp/sipop-app.tar.gz -C /srv/sipop/app && rm /tmp/sipop-app.tar.gz && bash /srv/sipop/app/deploy/setup.sh $flag'"
+# PowerShell 5.1 posiela do rúry koniec riadku CRLF – \r by sa stal súčasťou hesla, preto tr
+$remote = "tr -d '\r' | sudo -S -p '' bash -c 'mkdir -p /srv/sipop/app && find /srv/sipop/app -mindepth 1 -maxdepth 1 ! -name .env ! -name staticfiles -exec rm -rf {} + && tar -xzf /tmp/sipop-app.tar.gz -C /srv/sipop/app && rm /tmp/sipop-app.tar.gz && bash /srv/sipop/app/deploy/setup.sh $flag'"
 (Get-Content $PasswordFile -Raw).Trim() | ssh @ssh "sipop@$ip" $remote
 if ($LASTEXITCODE -ne 0) { throw "Nasadenie zlyhalo (kód $LASTEXITCODE)." }
