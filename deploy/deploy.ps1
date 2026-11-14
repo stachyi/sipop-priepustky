@@ -15,7 +15,9 @@ $repo = Split-Path -Parent $PSScriptRoot
 $vbox = "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
 
 # IP adresa VM (hlási ju VirtualBox Guest Additions)
-$ip = (& $vbox guestproperty get $VmName "/VirtualBox/GuestInfo/Net/0/V4/IP") -replace "^Value: ", ""
+# (`guestproperty get` vo VirtualBoxe 7.2 vracia „No value set!“, enumerate funguje)
+$line = & $vbox guestproperty enumerate $VmName | Select-String "Net/0/V4/IP\s*=" | Select-Object -First 1
+$ip = if ($line -match "'([\d.]+)'") { $Matches[1] } else { "" }
 if ($ip -notmatch "^\d+\.\d+\.\d+\.\d+$") { throw "VM '$VmName' nebeží alebo ešte nemá IP adresu." }
 Write-Host "VM: $ip"
 
