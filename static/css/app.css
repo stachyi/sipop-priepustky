@@ -418,18 +418,17 @@ fieldset legend { font-size: .875rem; font-weight: 600; color: #344054; margin-b
 .people { background: var(--surface); border-radius: var(--r); box-shadow: var(--shadow); overflow: hidden; container: people / inline-size; }
 /* Riadok osoby: pevné oblasti mriežky, aby sa nič nerozsýpalo. Rozloženie sa riadi šírkou
    zoznamu (container query), nie šírkou obrazovky – funguje rovnako s bočným menu aj bez neho.
-   úzky (< 34rem):  [avatar | meno | stav]  / [   | info ] / [   | tlačidlá ]
-   stredný:         [avatar | meno | stav | tlačidlá] / [   | info ]
-   široký (≥ 54rem): [avatar | meno | info | stav | tlačidlá] */
+   úzky (< 34rem):  [meno | stav] / [info] / [tlačidlá]
+   stredný:         [meno | stav | tlačidlá] / [info]
+   široký (≥ 54rem): [meno | info | stav | tlačidlá] */
 .person {
   display: grid; align-items: center; column-gap: .85rem; row-gap: .45rem;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  grid-template-areas: "av main side" ". info info" ". act act";
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas: "main side" "info info" "act act";
   padding: .85rem 1.1rem; border-bottom: 1px solid var(--line);
 }
 .person:last-child { border-bottom: 0; }
-.person > .avatar { grid-area: av; }
-.person > :nth-child(2) { grid-area: main; min-width: 0; }
+.person > :first-child { grid-area: main; min-width: 0; }
 .person > .info { grid-area: info; color: var(--muted); font-size: .85rem; overflow-wrap: anywhere; }
 .person > .info:empty { display: none; }
 .person > .side { grid-area: side; display: flex; align-items: center; gap: .5rem; justify-content: flex-end; }
@@ -442,11 +441,11 @@ fieldset legend { font-size: .875rem; font-weight: 600; color: #344054; margin-b
   .person > .side.wrap-mobile { grid-area: act; justify-content: flex-start; }
 }
 @container people (min-width: 34rem) {
-  .person { grid-template-columns: auto minmax(0, 1fr) auto auto; grid-template-areas: "av main side act" ". info info info"; }
+  .person { grid-template-columns: minmax(0, 1fr) auto auto; grid-template-areas: "main side act" "info info info"; }
   .person > .row-actions { justify-content: flex-end; flex-wrap: nowrap; }
 }
 @container people (min-width: 54rem) {
-  .person { grid-template-columns: auto minmax(0, 1.2fr) minmax(0, 1.5fr) auto auto; grid-template-areas: "av main info side act"; }
+  .person { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.5fr) auto auto; grid-template-areas: "main info side act"; }
   .person > .info:empty { display: block; }
 }
 

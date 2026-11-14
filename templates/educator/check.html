@@ -27,7 +27,6 @@
   <div class="people">
     {% for e in check.entries.all %}
       <div class="person">
-        <span class="avatar sm {{ e.student_id|tone }}">{{ e.student_name|slice:":1" }}</span>
         <div><div class="name">{{ e.student_name }}</div>{% if e.pass_until or e.reason %}<div class="meta">{% if e.pass_until %}do {{ e.pass_until|date:"H:i" }} {% endif %}{{ e.reason }}</div>{% endif %}</div>
         <div class="info"></div>
         <div class="side"><span class="pill pill-{% if e.result == 'present' %}present{% elif e.result == 'absent' %}absent{% else %}{{ e.result }}{% endif %}">{{ e.get_result_display }}</span></div>
@@ -53,7 +52,6 @@
     <div class="people">
       {% for row in rows %}
         <div class="person {% if row.locked %}muted-row{% endif %}{% if row.chosen == 'absent' %} flagged{% endif %}">
-          <span class="avatar sm {{ row.student.pk|tone }}">{{ row.student|initials }}</span>
           <div>
             <div class="name">{{ row.student }}</div>
             <div class="meta">

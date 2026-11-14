@@ -58,7 +58,6 @@
     <div class="people">
       {% for s in students %}
         <div class="person {% if s.status_value == 'late' or s.status_value == 'mismatch' %}flagged{% endif %}">
-          <span class="avatar sm {{ s.pk|tone }}">{{ s|initials }}</span>
           <div><div class="name">{{ s }}</div><div class="meta">{% if s.room %}izba {{ s.room }}{% else %}bez izby{% endif %}</div></div>
           <div class="info">{{ pass_info|get_item:s.pk|default:"" }}</div>
           <div class="side"><span class="pill pill-{{ s.status_value }}">{{ s.status_value|status_label }}</span></div>

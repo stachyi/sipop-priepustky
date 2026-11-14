@@ -64,7 +64,6 @@
       <div class="stack">
         {% for hd in home_departures %}
           <article class="card event">
-            <span class="avatar sm {{ hd.student_id|tone }}">{{ hd.student|initials }}</span>
             <div><div class="card-title">{{ hd.student }} · {{ hd.student.group }}</div>
               <div class="meta">{% if hd.leave_time %}odchod {{ hd.leave_time|time:"H:i" }}{% endif %}{% if hd.return_date %} · návrat {{ hd.return_date|date:"j. n." }}{% if hd.return_time %} {{ hd.return_time|time:"H:i" }}{% endif %}{% endif %}{% if hd.note %} · {{ hd.note }}{% endif %}</div></div>
           </article>
