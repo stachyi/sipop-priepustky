@@ -22,7 +22,7 @@
 {% block content %}
 <section class="status-card" aria-label="Tvoj stav">
   <span class="dot-ring tone-{{ status }}">
-    {% if status == "in_dorm" %}{% icon "home" "xl" %}{% elif status == "home" %}{% icon "pin" "xl" %}{% elif status == "on_pass" %}{% icon "out" "xl" %}{% else %}{% icon "alert" "xl" %}{% endif %}
+    {% if status == "in_dorm" %}{% icon "home" "xl" %}{% elif status == "home" %}{% icon "pin" "xl" %}{% elif status == "on_pass" %}{% icon "ticket" "xl" %}{% else %}{% icon "alert" "xl" %}{% endif %}
   </span>
   <div>
     <div class="label">Tvoj stav</div>

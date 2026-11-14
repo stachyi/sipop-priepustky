@@ -34,7 +34,7 @@
 
   <div class="stats">
     <div class="stat"><span class="ic tone-in_dorm">{% icon "home" %}</span><div><span class="label">Na internáte</span><span class="value">{{ counts.in_dorm }}<span class="of"> / {{ students|length }}</span></span></div></div>
-    <div class="stat"><span class="ic tone-on_pass">{% icon "out" %}</span><div><span class="label">Na priepustke</span><span class="value">{{ counts.on_pass }}</span></div></div>
+    <div class="stat"><span class="ic tone-on_pass">{% icon "ticket" %}</span><div><span class="label">Na priepustke</span><span class="value">{{ counts.on_pass }}</span></div></div>
     <div class="stat"><span class="ic tone-home">{% icon "pin" %}</span><div><span class="label">Doma</span><span class="value">{{ counts.home }}</span></div></div>
     <div class="stat {% if alerts %}alert{% endif %}"><span class="ic tone-late">{% icon "alert" %}</span><div><span class="label">Meškanie / nezhoda</span><span class="value">{{ alerts }}</span></div></div>
   </div>

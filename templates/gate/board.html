@@ -7,12 +7,12 @@
 {# Po zmene stavu (udalosť gate-changed z odpovede servera) sa znova načítajú počty, záložky a upozornenia #}
 <div class="stats" id="gate-stats" hx-get="{{ request.get_full_path }}" hx-trigger="gate-changed from:body" hx-select="#gate-stats" hx-select-oob="#gate-tabs,#gate-alerts" hx-swap="outerHTML">
   <div class="stat"><span class="ic tone-in_dorm">{% icon "home" %}</span><div><span class="label">Na internáte</span><span class="value">{{ counts.in_dorm }}<span class="of"> / {{ total }}</span></span></div></div>
-  <div class="stat"><span class="ic tone-on_pass">{% icon "out" %}</span><div><span class="label">Na priepustke</span><span class="value">{{ counts.on_pass }}</span></div></div>
+  <div class="stat"><span class="ic tone-on_pass">{% icon "ticket" %}</span><div><span class="label">Na priepustke</span><span class="value">{{ counts.on_pass }}</span></div></div>
   <div class="stat"><span class="ic tone-home">{% icon "pin" %}</span><div><span class="label">Doma</span><span class="value">{{ counts.home }}</span></div></div>
   <div class="stat {% if alerts %}alert{% endif %}"><span class="ic tone-late">{% icon "alert" %}</span><div><span class="label">Nezhody a meškania</span><span class="value">{{ alerts|length }}</span></div></div>
 </div>
 
-<div class="split">
+<div class="split on-stats">
   <section aria-label="Prezenčka">
     <form method="get" class="toolbar" hx-get="{% url 'gate:board' %}" hx-target="#gate-rows" hx-trigger="input changed delay:300ms from:#q, search from:#q" hx-include="this">
       <nav class="tabs" id="gate-tabs" aria-label="Filter podľa stavu">
