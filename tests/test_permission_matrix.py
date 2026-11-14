@@ -1,7 +1,4 @@
-"""Každá adresa × každá rola: nesprávna rola dostane 403 alebo presmerovanie, nikdy 500.
-
-Test prejde všetky pomenované adresy z core/urls.py, takže nová obrazovka sa doň dostane sama.
-"""
+"""Kazda adresa x kazda rola: cudzia rola dostane 403 alebo presmerovanie, nikdy 500."""
 
 import pytest
 from django.urls import reverse
@@ -14,16 +11,16 @@ from tests.factories import at, make_educator, make_group, make_student, make_us
 
 pytestmark = pytest.mark.django_db
 
-# ktoré role smú otvoriť obrazovky daného menného priestoru
+# ktore roly smu otvorit obrazovky daneho namespace
 ALLOWED = {
     "student": {User.Role.STUDENT},
     "educator": {User.Role.EDUCATOR, User.Role.ADMIN},
     "gate": {User.Role.GATEKEEPER, User.Role.ADMIN},
     "staffroom": {User.Role.STAFFROOM, User.Role.ADMIN},
 }
-# obrazovky suplovania sú osobné – má ich len vychovávateľ, nie admin
+# suplovanie je osobne, ma ho len vychovavatel
 EDUCATOR_ONLY = {"more", "coverage_new", "absence_new", "preferred", "coverage_cancel"}
-OK = {200, 302, 405}  # 405 = adresa prijíma len POST
+OK = {200, 302, 405}  # 405 = adresa prijima len POST
 
 
 @pytest.fixture
@@ -72,13 +69,12 @@ def test_get_as_every_role(client, world, namespace, name):
         if allowed:
             assert status in OK, f"{role} GET {url} → {status}"
         else:
-            # adresy len pre POST odmietnu GET (405) ešte pred kontrolou roly
+            # adresy len pre POST odmietnu GET este pred kontrolou roly
             assert status in (403, 405), f"{role} GET {url} → {status} (čakal som 403)"
 
 
 @pytest.mark.parametrize(("namespace", "name"), list(_routes()))
 def test_empty_post_as_every_role_never_crashes(client, world, namespace, name):
-    """Prázdny POST: povolená rola dostane formulár s chybami, cudzia 403 – nikdy 500."""
     users, pks = world
     url = reverse(f"{namespace}:{name}", args=[pks[name]] if name in pks else [])
     for role, user in users.items():

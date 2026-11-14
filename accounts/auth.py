@@ -1,5 +1,3 @@
-"""Prihlásenie s obmedzením počtu neúspešných pokusov."""
-
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
 from django.contrib.auth.views import LoginView
@@ -19,8 +17,7 @@ class ThrottledAuthenticationForm(AuthenticationForm):
     }
 
     def clean(self):
-        # zámok podľa mena AJ adresy počítača – inak by ktokoľvek zamkol
-        # spoločný účet (zborovňa, vrátnica) piatimi zlými heslami
+        # zamok podla mena aj IP, inak by cudzi zamkol spolocny ucet (vratnica, zborovna)
         ip = client_ip(self.request) if self.request else ""
         username = f"{self.data.get('username', '')}|{ip}"
         if throttle.is_locked("login", username):

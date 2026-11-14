@@ -28,7 +28,7 @@ class TestLoginThrottle:
             reverse("login"), {"username": user.username, "password": "heslo-123"}
         )
 
-        assert response.status_code == 200  # ani správne heslo teraz nepustí
+        assert response.status_code == 200  # ani spravne heslo teraz nepusti
         assert "Príliš veľa" in response.content.decode()
         assert "_auth_user_id" not in client.session
 

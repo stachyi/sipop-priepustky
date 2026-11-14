@@ -1,5 +1,3 @@
-"""Funkcie doplnené podľa wireframov."""
-
 from datetime import time, timedelta
 
 import pytest

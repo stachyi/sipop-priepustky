@@ -9,8 +9,6 @@ from passes.services import pass_end
 
 
 class StaffroomStatusForm(forms.Form):
-    """Zmena stavu žiaka v zborovni: priepustka (čas + dôvod) alebo doma."""
-
     KIND_CHOICES = [("pass", "Priepustka"), ("home", "Doma")]
 
     kind = forms.ChoiceField(label="Zmena", choices=KIND_CHOICES, widget=forms.RadioSelect)
@@ -30,11 +28,11 @@ class StaffroomStatusForm(forms.Form):
         data = self.cleaned_data
         if data.get("kind") != "pass":
             return data
-        # ak chýba deň alebo „od“, priepustka začína teraz
+        # bez dna alebo casu od zacina priepustka teraz
         now = timezone.localtime()
         data["day"] = data.get("day") or now.date()
         data["time_from"] = data.get("time_from") or now.time().replace(second=0, microsecond=0)
-        # priepustka musí mať „do kedy“ aj dôvod (údaje sa diktujú vychovávateľovi)
+        # priepustka musi mat cas do aj dovod
         for name in ("time_to", "reason"):
             if not data.get(name):
                 self.add_error(name, "Pri priepustke je toto pole povinné.")
@@ -48,8 +46,6 @@ class StaffroomStatusForm(forms.Form):
 
 
 class StaffroomQuickStatusForm(StaffroomStatusForm):
-    """Zmena stavu priamo zo súhrnu: výber žiaka + nový stav, do kedy, dôvod."""
-
     student = forms.ModelChoiceField(label="Žiak", queryset=Student.objects.none())
     field_order = ["student", "kind", "time_to", "reason"]
 

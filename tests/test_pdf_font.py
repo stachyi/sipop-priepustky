@@ -1,5 +1,3 @@
-"""Tučný rez písma pre PDF: Windows (arialbd.ttf) aj Linux (DejaVuSans-Bold.ttf)."""
-
 from core.exports import bold_font_path
 
 

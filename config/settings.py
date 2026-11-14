@@ -1,8 +1,3 @@
-"""Django nastavenia projektu SIPOP Priepustky.
-
-Tajomstvá a nastavenia prostredia sa čítajú z .env cez django-environ.
-"""
-
 from pathlib import Path
 
 import environ
@@ -28,7 +23,7 @@ environ.Env.read_env(BASE_DIR / ".env")
 SECRET_KEY = env("SECRET_KEY")
 DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
-# Adresy, z ktorých sa smú posielať formuláre (napr. https://*.trycloudflare.com)
+# napr. https://*.trycloudflare.com
 CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 
 INSTALLED_APPS = [
@@ -111,31 +106,28 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 EMAIL_BACKEND = env("EMAIL_BACKEND")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL")
 
-# Web Push (VAPID kľúče sú len v .env)
+# Web Push (VAPID kluce su len v .env)
 VAPID_PUBLIC_KEY = env("VAPID_PUBLIC_KEY")
 VAPID_PRIVATE_KEY = env("VAPID_PRIVATE_KEY")
 VAPID_CLAIMS_EMAIL = env("VAPID_CLAIMS_EMAIL")
 
-# Adresa aplikácie pre odkazy v e-mailoch
+# adresa aplikacie pre odkazy v e-mailoch
 SITE_URL = env("SITE_URL")
 
-# Zborovňa: po koľkých minútach nečinnosti sa výber vychovávateľa zamkne
+# zborovna: po kolkych minutach necinnosti sa vyber zamkne
 STAFFROOM_LOCK_MINUTES = env("STAFFROOM_LOCK_MINUTES")
 
-# TTF písmo s diakritikou pre PDF export (reportlab)
+# TTF pismo s diakritikou pre PDF
 PDF_FONT_PATH = env("PDF_FONT_PATH")
 
-# Bezpečnosť
+# Bezpecnost
 SESSION_COOKIE_HTTPONLY = True
 X_FRAME_OPTIONS = "DENY"
 SECURE_CONTENT_TYPE_NOSNIFF = True
-# Za reverznou proxy (nginx + Cloudflare Tunnel) končí HTTPS už na proxy. Django sa o tom dozvie
-# z hlavičky X-Forwarded-Proto – zapnúť len vtedy, keď sa k aplikácii nedá dostať
-# inak ako cez proxy.
+# HTTPS konci na proxy (nginx + Cloudflare), zapnut len ked sa k appke neda dostat inak
 BEHIND_PROXY = env("BEHIND_PROXY")
 
-# Spoločná cache pre všetky procesy gunicornu (zámok po zlých heslách, PIN zborovne).
-# Pamäťová cache by mala v každom procese vlastné počítadlo. Tabuľku vytvorí createcachetable.
+# spolocna cache pre vsetky procesy gunicornu (zamok po zlych heslach)
 CACHES = {
     "default": {
         "BACKEND": "django.core.cache.backends.db.DatabaseCache",
@@ -151,10 +143,10 @@ if not DEBUG:
     SECURE_SSL_REDIRECT = True
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
-    # preload zoznam prehliadačov je pre stálu doménu, nie pre dočasnú adresu tunela
+    # HSTS preload je pre stalu domenu, nie pre docasny tunel
     SILENCED_SYSTEM_CHECKS = ["security.W021"]
 
-# Chyby (500) do štandardného výstupu – na serveri ich zachytí journald (journalctl -u sipop)
+# chyby do stdout, na serveri ich zachyti journald
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,

@@ -1,5 +1,3 @@
-"""Prehľad vychovávateľa a prezenčka vrátnika."""
-
 from datetime import datetime, time, timedelta
 
 from django.contrib import messages
@@ -19,16 +17,13 @@ from . import services
 from .models import AttendanceCheck, StatusEvent
 
 S = StatusEvent.Status
-# Zborovňa koná len cez svoje obrazovky (výber vychovávateľa + AuditLog), nie tu.
+# zborovna kona len cez svoje obrazovky (s AuditLog)
 STAFF = (User.Role.EDUCATOR, User.Role.ADMIN)
 GATE = (User.Role.GATEKEEPER, User.Role.ADMIN)
 
 
-# ---------- vychovávateľ ----------
-
-
 def _selected_group(request, managed) -> Group | None:
-    """Skupina z ?group=…; bez parametra (alebo s neplatným) prvá vlastná, inak prvá vôbec."""
+    """Bez parametra alebo s neplatnym: prva vlastna skupina, inak prva vobec."""
     groups = Group.objects.select_related("educator")
     group_id = int_or_none(request.GET.get("group"))
     chosen = groups.filter(pk=group_id).first() if group_id else None
@@ -40,7 +35,6 @@ def _hm(moment: datetime) -> str:
 
 
 def _pass_info(students, now: datetime) -> dict[int, str]:
-    """Krátky text do stĺpca „Priepustka“: „do 18:00, mesto“, „vypršala 18:00“…"""
     ids = [s.pk for s in students]
     last = Pass.objects.in_bulk([s.last_pass_id for s in students if s.last_pass_id])
     upcoming: dict[int, Pass] = {}
@@ -68,7 +62,7 @@ def _pass_info(students, now: datetime) -> dict[int, str]:
 
 @role_required(*STAFF)
 def overview(request):
-    """Prehľad skupiny. Cudzie skupiny vidí vychovávateľ len na čítanie."""
+    """Cudzie skupiny vidi vychovavatel len na citanie."""
     now = timezone.now()
     managed = managed_groups(request.user, now)
     group = _selected_group(request, managed)
@@ -110,15 +104,11 @@ def overview(request):
     return render(request, "educator/overview.html", context)
 
 
-# ---------- vrátnica ----------
-
-
 def _today_bounds(now: datetime) -> datetime:
     return timezone.make_aware(datetime.combine(timezone.localdate(now), time.max))
 
 
 def _gate_info(student_ids, now: datetime) -> tuple[dict, dict]:
-    """Najbližšia schválená priepustka a nespracovaný odchod domov pre každého žiaka."""
     passes: dict[int, Pass] = {}
     for p in (
         Pass.objects.approved()
@@ -161,7 +151,7 @@ def gate_board(request):
     alert_students = [s for s in all_students if s.status_value in (S.LATE, S.MISMATCH)]
     alert_passes = Pass.objects.in_bulk([s.last_pass_id for s in alert_students if s.last_pass_id])
     alerts = [{"s": s, "pass": alert_passes.get(s.last_pass_id)} for s in alert_students]
-    # priepustky schválené za posledné 2 hodiny, ktoré ešte neskončili
+    # schvalene za posledne 2 hodiny, este neskoncili
     recent_passes = (
         Pass.objects.approved()
         .filter(decided_at__gte=now - timedelta(hours=2), valid_to__gte=now)
@@ -202,7 +192,7 @@ def gate_board(request):
 
 def _gate_row_response(request, student_pk: int, flash: str = "", flash_kind: str = ""):
     if not request.headers.get("HX-Request"):
-        # bez JavaScriptu: klasický redirect so správou
+        # bez JavaScriptu klasicky redirect
         (messages.warning if flash_kind == "warn" else messages.success)(request, flash)
         return redirect("gate:board")
     now = timezone.now()
@@ -211,7 +201,7 @@ def _gate_row_response(request, student_pk: int, flash: str = "", flash_kind: st
     context = _row_context(student, now, passes, homes)
     context.update(flash=flash, flash_kind=flash_kind)
     response = render(request, "gate/_row.html", context)
-    response["HX-Trigger"] = "gate-changed"  # stránka si obnoví počty a panel upozornení
+    response["HX-Trigger"] = "gate-changed"  # stranka si obnovi pocty a upozornenia
     return response
 
 
@@ -237,12 +227,8 @@ def gate_arrive(request, pk: int):
     return _gate_row_response(request, pk, "Príchod zaznamenaný.", "ok")
 
 
-# ---------- večerná kontrola ----------
-
-
 @role_required(User.Role.EDUCATOR, User.Role.ADMIN)
 def evening_check(request):
-    """Večerná kontrola za vlastnú alebo suplovanú skupinu. Odoslanie = snapshot."""
     now = timezone.now()
     today = timezone.localdate(now)
     managed = managed_groups(request.user, now)

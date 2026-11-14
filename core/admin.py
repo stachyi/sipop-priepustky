@@ -5,8 +5,6 @@ from .models import AuditLog
 
 @admin.register(AuditLog)
 class AuditLogAdmin(admin.ModelAdmin):
-    """Auditný log je len na čítanie."""
-
     list_display = ["created_at", "actor", "acting_educator", "action", "target"]
     list_filter = ["action"]
 

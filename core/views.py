@@ -21,7 +21,7 @@ from .forms import StaffroomQuickStatusForm, StaffroomStatusForm
 from .permissions import role_required
 from .utils import int_or_none
 
-# Kam ide používateľ po prihlásení podľa roly
+# kam ide pouzivatel po prihlaseni
 ROLE_HOME = {
     User.Role.STUDENT: "student:home",
     User.Role.EDUCATOR: "educator:overview",
@@ -36,12 +36,8 @@ def home(request):
     return redirect(ROLE_HOME.get(request.user.role, "login"))
 
 
-# ---------- zborovňa ----------
-
-
 @role_required(*staffroom.STAFFROOM_ROLES)
 def staffroom_select(request):
-    """Vychovávateľ si vyberie svoje meno (a zadá PIN, ak ho má)."""
     educators = User.objects.filter(role=User.Role.EDUCATOR, is_active=True)
     error = ""
     if request.method == "POST":
@@ -75,7 +71,7 @@ def _day_from(request) -> date:
 
 
 def _apply_status_change(request, student: Student, data: dict) -> None:
-    """Zapíše zmenu stavu zo zborovne (vždy aj do AuditLog) a zobrazí správu."""
+    """Vzdy aj do AuditLog."""
     acting = request.acting_educator
     if data["kind"] == "home":
         staffroom.staffroom_set_home(
@@ -156,12 +152,9 @@ def staffroom_export_pdf(request):
     return response
 
 
-# ---------- zborovňa: neprítomnosť a suplovanie ----------
-
-
 @staffroom.staffroom_required
 def staffroom_absence_new(request):
-    """Zborovňa zadá, že vychovávateľ chýba – spustí automatické pridelenie zástupu."""
+    """Spusti automaticke pridelenie zastupu."""
     form = StaffroomAbsenceForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         d = form.cleaned_data
@@ -191,7 +184,6 @@ def staffroom_absence_new(request):
 
 @staffroom.staffroom_required
 def staffroom_coverages(request):
-    """Aktuálne a plánované suplovania; zborovňa môže zmeniť pridelený zástup."""
     if request.method == "POST":
         coverage = get_object_or_404(Coverage, pk=int_or_none(request.POST.get("coverage")))
         form = ReassignForm(request.POST)

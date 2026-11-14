@@ -1,14 +1,8 @@
-# ruff: noqa: E501 (dlhé riadky sú v JavaScripte pre prehliadač)
-"""Audit obrazoviek: každá stránka každej roly v piatich šírkach, s myšou aj dotykom.
+# ruff: noqa: E501 (dlhe riadky su v JavaScripte)
+"""Audit obrazoviek: kazda stranka kazdej roly v piatich sirkach, mys aj dotyk.
 
-Zbiera chyby v konzole, HTTP odpovede >= 400, vodorovné pretekanie a (pri dotyku) ovládacie
-prvky nižšie ako 44 px. Ku každej stránke uloží screenshot, aby sa dala skontrolovať aj očami.
-
-Použitie (server beží na http://127.0.0.1:8000, DB naplnená cez seed_demo):
-    python scripts/audit_screens.py [výstupný priečinok]
-
-Výstup: <priečinok>/<šírka>-<mouse|touch>/<rola>-<stránka>.png a <priečinok>/report.json.
-Service worker je v kontextoch zablokovaný, aby stará cache neskryla zmeny v CSS.
+Pouzitie (server na http://127.0.0.1:8000, data zo seed_demo):
+    python scripts/audit_screens.py [vystupny priecinok]
 """
 
 import json
@@ -23,7 +17,7 @@ PASSWORD = "demo1234"
 WIDTHS = [360, 390, 768, 1024, 1366]
 MIN_TAP = 44
 
-# {student} a {student2} sa nahradia ID žiaka z vlastnej a z cudzej skupiny
+# {student} a {student2} sa nahradia ID ziaka z vlastnej a cudzej skupiny
 PAGES = {
     "anon": [("prihlasenie", "/prihlasenie/"), ("offline", "/offline/")],
     "ziak01": [
@@ -114,7 +108,6 @@ def login(context: BrowserContext, username: str) -> Page:
 
 
 def discover_ids(context: BrowserContext) -> dict[str, str]:
-    """ID žiaka z 1. skupiny a ID cudzej skupiny – z odkazov na prehľade vychovávateľa."""
     page = login(context, "novakova")
     html = page.content()
     student = re.search(r"/ziak/(\d+)/priepustka/", html)
@@ -164,7 +157,7 @@ def main() -> None:
                     page = login(context, username)
                     for name, path in pages:
                         if username == "zborovna" and name == "suhrn":
-                            # vyber meno – bez neho sú ostatné stránky zborovne zamknuté
+                            # bez vyberu mena su stranky zborovne zamknute
                             page.goto(f"{BASE}/zborovna/")
                             page.locator(".pick label").first.click()
                             page.get_by_role("button", name="Pokračovať").click()

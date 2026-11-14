@@ -7,13 +7,11 @@ from core.widgets import DateInput, TimeInput
 
 from .services import pass_end, pass_outside_windows
 
-# Rozsah rokov, v ktorom dáva dátum priepustky zmysel (ochrana pred preklepom)
+# rozsah rokov proti preklepu
 MIN_YEAR, MAX_YEAR = 2020, 2100
 
 
 class PassForm(forms.Form):
-    """Nová priepustka: dátum, od–do, kam/čo, poznámka."""
-
     day = forms.DateField(label="Dátum", widget=DateInput())
     time_from = forms.TimeField(label="Od", widget=TimeInput())
     time_to = forms.TimeField(label="Do", widget=TimeInput())
@@ -31,7 +29,7 @@ class PassForm(forms.Form):
         data = self.cleaned_data
         day, t_from, t_to = data.get("day"), data.get("time_from"), data.get("time_to")
         if day and not MIN_YEAR <= day.year <= MAX_YEAR:
-            # preklep v roku (napr. 0202 alebo 9999) – nie je to pravidlo okien, tie neblokujú
+            # preklep v roku (0202, 9999)
             self.add_error("day", "Skontroluj rok v dátume.")
         elif day and t_from and t_to:
             data["valid_from"] = timezone.make_aware(datetime.combine(day, t_from))

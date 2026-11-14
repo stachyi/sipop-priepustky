@@ -4,8 +4,6 @@ from .models import AttendanceCheck, AttendanceEntry, StatusEvent
 
 
 class ReadOnlyAdmin(admin.ModelAdmin):
-    """Záznam sa dá v admine len prezerať."""
-
     def has_add_permission(self, request):
         return False
 
@@ -18,7 +16,7 @@ class ReadOnlyAdmin(admin.ModelAdmin):
 
 @admin.register(StatusEvent)
 class StatusEventAdmin(ReadOnlyAdmin):
-    """História stavov je len na čítanie – stav sa mení iba cez services.change_status()."""
+    """Stav sa meni iba cez services.change_status()."""
 
     list_display = ["created_at", "student", "status", "source", "created_by", "reason"]
     list_filter = ["status", "source"]
@@ -38,8 +36,6 @@ class AttendanceEntryInline(admin.TabularInline):
 
 @admin.register(AttendanceCheck)
 class AttendanceCheckAdmin(ReadOnlyAdmin):
-    """Odoslaná kontrola je snapshot – nedá sa upraviť ani zmazať."""
-
     list_display = ["date", "group", "submitted_by", "submitted_at"]
     list_select_related = ["group", "submitted_by"]
     inlines = [AttendanceEntryInline]

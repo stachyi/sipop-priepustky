@@ -1,4 +1,4 @@
-"""Biznis logika prítomnosti. Jediné miesto, kde vzniká StatusEvent."""
+"""Jedine miesto, kde vznika StatusEvent."""
 
 from dataclasses import dataclass
 from datetime import datetime, time
@@ -28,7 +28,6 @@ def change_status(
     home_departure: HomeDeparture | None = None,
     acting_educator: User | None = None,
 ) -> StatusEvent:
-    """Zmení stav žiaka zapísaním nového StatusEvent (stav sa nikdy neprepisuje)."""
     if status not in S.values:
         raise ValueError(f"Neznámy stav: {status}")
     if source not in StatusEvent.Source.values:
@@ -53,17 +52,13 @@ def set_home(
     reason: str = "",
     acting_educator: User | None = None,
 ) -> StatusEvent:
-    """Vychovávateľ alebo zborovňa nastaví žiakovi stav „doma"."""
     return change_status(
         student, S.HOME, by=by, source=source, reason=reason, acting_educator=acting_educator
     )
 
 
-# ---------- dotazy ----------
-
-
 def students_with_status() -> QuerySet[Student]:
-    """Žiaci s pripojeným aktuálnym stavom (jeden SQL dotaz namiesto dotazu na každého žiaka)."""
+    """Jeden SQL dotaz namiesto dotazu na kazdeho ziaka."""
     last = StatusEvent.objects.filter(student=OuterRef("pk")).order_by("-created_at", "-id")
     return Student.objects.select_related("user", "group", "room").annotate(
         status_value=Coalesce(Subquery(last.values("status")[:1]), Value(S.IN_DORM)),
@@ -74,7 +69,7 @@ def students_with_status() -> QuerySet[Student]:
 
 
 def status_counts(students) -> dict[str, int]:
-    """Počty žiakov podľa stavu; `students` musí byť z students_with_status()."""
+    """`students` musi byt z students_with_status()."""
     counts = {value: 0 for value in S.values}
     for student in students:
         counts[student.status_value] += 1
@@ -82,7 +77,6 @@ def status_counts(students) -> dict[str, int]:
 
 
 def relevant_pass(student: Student, now: datetime | None = None) -> Pass | None:
-    """Najbližšia schválená priepustka, ktorá ešte neskončila a začína najneskôr dnes."""
     now = now or timezone.now()
     end_of_day = timezone.make_aware(datetime.combine(timezone.localdate(now), time.max))
     return (
@@ -94,10 +88,8 @@ def relevant_pass(student: Student, now: datetime | None = None) -> Pass | None:
 
 
 def open_home_departures(today) -> QuerySet[HomeDeparture]:
-    """Nespracované odchody domov platné dnes.
-
-    Bez dátumu návratu platí len v deň odchodu – starý zabudnutý odchod
-    tak nikdy neprebije platnú priepustku.
+    """Bez datumu navratu plati len v den odchodu, aby stary zabudnuty odchod
+    neprebil platnu priepustku.
     """
     return HomeDeparture.objects.filter(
         Q(return_date__isnull=True, leave_date=today)
@@ -107,28 +99,24 @@ def open_home_departures(today) -> QuerySet[HomeDeparture]:
 
 
 def pending_home_departure(student: Student, now: datetime | None = None) -> HomeDeparture | None:
-    """Nahlásený odchod domov na dnes, ktorý vrátnica ešte nespracovala."""
     today = timezone.localdate(now or timezone.now())
     return open_home_departures(today).filter(student=student).order_by("-leave_date").first()
-
-
-# ---------- vrátnica ----------
 
 
 @dataclass
 class DepartureResult:
     event: StatusEvent
-    not_yet_valid: bool = False  # priepustka ešte nezačala – len varovanie
-    without_pass: bool = False  # odchod bez priepustky – len poznámka
+    not_yet_valid: bool = False  # priepustka este nezacala, len varovanie
+    without_pass: bool = False  # odchod bez priepustky, len poznamka
 
 
 def gate_departure(student: Student, *, by: User, now: datetime | None = None) -> DepartureResult:
-    """Vrátnik stlačil „Odišiel". Nič sa neblokuje, len sa vráti varovanie."""
+    """Nic sa neblokuje, len sa vrati varovanie."""
     now = now or timezone.now()
 
     last = student.last_event
     if last and last.status in (S.ON_PASS, S.HOME, S.LATE):
-        # už je vonku (dvojklik, druhý počítač) – nezapisujeme duplicitu
+        # uz je vonku (dvojklik, druhy pocitac)
         return DepartureResult(last)
 
     home = pending_home_departure(student, now)
@@ -152,10 +140,10 @@ def gate_departure(student: Student, *, by: User, now: datetime | None = None) -
 
 
 def gate_arrival(student: Student, *, by: User) -> StatusEvent | None:
-    """Vrátnik stlačil „Prišiel". Návrat sa naviaže na priepustku, ktorej sa týkal."""
+    """Navrat sa naviaze na priepustku, ktorej sa tykal."""
     last = student.last_event
     if last is None or last.status == S.IN_DORM:
-        return last  # už je na internáte – nezapisujeme duplicitu
+        return last  # uz je na internate
     return change_status(
         student,
         S.IN_DORM,
@@ -167,18 +155,16 @@ def gate_arrival(student: Student, *, by: User) -> StatusEvent | None:
 
 
 def detect_alerts(now: datetime | None = None) -> list[StatusEvent]:
-    """Zapíše stavy `late` a `mismatch`. Spúšťa sa pri načítaní prezenčky.
+    """Zapise stavy late a mismatch, spusta sa pri nacitani prezencky.
 
-    - late: žiak je na priepustke a jej čas „do" už uplynul,
-    - mismatch: platná schválená priepustka, ktorú vrátnica ešte nezaznamenala,
-      ale žiak je evidovaný na internáte,
-    - mismatch sa zruší (späť na internát), keď priepustka vyprší nevyužitá.
-    Funkcia je idempotentná: event zapíše len pri skutočnej zmene stavu.
+    late: ziak je na priepustke a cas "do" uplynul.
+    mismatch: platna priepustka, ktoru vratnica nezaznamenala, ale ziak je na internate.
+    Ak priepustka vyprsi nevyuzita, mismatch sa zrusi. Event sa zapise len pri zmene stavu.
     """
     now = now or timezone.now()
     created: list[StatusEvent] = []
 
-    # priepustka, ktorú už spracoval človek (vrátnik, vychovávateľ...)
+    # priepustku uz spracoval clovek (vratnik, vychovavatel)
     handled = StatusEvent.objects.filter(pass_obj=OuterRef("pk")).exclude(source="system")
     unused_active = (
         Pass.objects.active_at(now).annotate(handled=Exists(handled)).filter(handled=False)
@@ -230,21 +216,15 @@ def detect_alerts(now: datetime | None = None) -> list[StatusEvent]:
     return created
 
 
-# ---------- večerná kontrola ----------
-
-
 def prefill_check(group, now: datetime | None = None) -> list[dict]:
-    """Riadky večernej kontroly. Doma a na priepustke sú predvyplnení a zamknutí.
-
-    Ostatných vychovávateľ označí Prítomný / Chýba.
-    """
+    """Doma a na priepustke su predvyplneni a zamknuti."""
 
     R = AttendanceEntry.Result
     now = now or timezone.now()
     students = list(
         students_with_status().filter(group=group).order_by("user__last_name", "user__first_name")
     )
-    # platné priepustky, ktoré vrátnica ešte nespracovala (kto sa už vrátil, sem nepatrí)
+    # platne priepustky, ktore vratnica este nespracovala
     handled = StatusEvent.objects.filter(pass_obj=OuterRef("pk")).exclude(source="system")
     unused_active = {
         p.student_id: p
@@ -259,7 +239,7 @@ def prefill_check(group, now: datetime | None = None) -> list[dict]:
     rows = []
     for s in students:
         row = {"student": s, "result": None, "pass_until": None, "reason": "", "locked": False}
-        # odišiel bez priepustky – vychovávateľ ho označí a môže mu priepustku vytvoriť
+        # odisiel bez priepustky
         row["without_pass"] = s.status_value in (S.ON_PASS, S.LATE) and not s.last_pass_id
         pass_obj = None
         if s.status_value in (S.ON_PASS, S.LATE) and s.last_pass_id:
@@ -284,7 +264,7 @@ def prefill_check(group, now: datetime | None = None) -> list[dict]:
 
 @transaction.atomic
 def submit_check(group, day, results: dict[int, str], *, by: User, now: datetime | None = None):
-    """Uloží snapshot večernej kontroly. Neskoršie zmeny priepustiek ho už neovplyvnia."""
+    """Snapshot, neskorsie zmeny priepustiek ho neovplyvnia."""
 
     R = AttendanceEntry.Result
     if AttendanceCheck.objects.filter(group=group, date=day).exists():
@@ -310,7 +290,7 @@ def submit_check(group, day, results: dict[int, str], *, by: User, now: datetime
     try:
         with transaction.atomic():
             check = AttendanceCheck.objects.create(group=group, date=day, submitted_by=by)
-    except IntegrityError as exc:  # súbežné odoslanie z dvoch zariadení
+    except IntegrityError as exc:  # subezne odoslanie z dvoch zariadeni
         raise ValidationError("Večerná kontrola tejto skupiny už bola dnes odoslaná.") from exc
     for entry in entries:
         entry.check_obj = check
@@ -319,7 +299,7 @@ def submit_check(group, day, results: dict[int, str], *, by: User, now: datetime
 
 
 def daily_summary(day) -> dict:
-    """Súhrn večernej kontroly po skupinách pre zborovňu (zo snapshotov, nie zo živých dát)."""
+    """Zo snapshotov, nie zo zivych dat."""
 
     R = AttendanceEntry.Result
     checks = {

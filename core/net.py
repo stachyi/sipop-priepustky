@@ -1,8 +1,7 @@
-"""Skutočná adresa návštevníka.
+"""Skutocna IP navstevnika.
 
-Za nginx a Cloudflare tunelom je REMOTE_ADDR vždy 127.0.0.1. Cloudflare posiela adresu
-v hlavičke CF-Connecting-IP; veriť sa jej dá len vtedy, keď aplikácia beží za proxy
-(BEHIND_PROXY) – nginx počúva len lokálne, takže inak než cez tunel sa k nej nedá dostať.
+Za nginx a tunelom je REMOTE_ADDR vzdy 127.0.0.1. CF-Connecting-IP sa veri len pri
+BEHIND_PROXY, inak by sa dala podvrhnut.
 """
 
 from django.conf import settings

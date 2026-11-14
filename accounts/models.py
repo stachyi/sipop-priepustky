@@ -4,8 +4,6 @@ from django.db import models
 
 
 class User(AbstractUser):
-    """Používateľ systému. Rola určuje, čo vidí a čo smie robiť."""
-
     class Role(models.TextChoices):
         STUDENT = "student", "Žiak"
         EDUCATOR = "educator", "Vychovávateľ"
@@ -14,7 +12,7 @@ class User(AbstractUser):
         ADMIN = "admin", "Administrátor"
 
     role = models.CharField("rola", max_length=20, choices=Role.choices, default=Role.STUDENT)
-    # Voliteľný PIN pre výber mena v zborovni (uložený ako hash, nie ako text)
+    # PIN pre vyber mena v zborovni, ulozeny ako hash
     staffroom_pin = models.CharField("PIN pre zborovňu", max_length=128, blank=True, default="")
 
     class Meta:
@@ -35,13 +33,11 @@ class User(AbstractUser):
 
     def check_staffroom_pin(self, pin: str) -> bool:
         if not self.staffroom_pin:
-            return True  # PIN nie je nastavený
+            return True
         return check_password(pin, self.staffroom_pin)
 
 
 class Group(models.Model):
-    """Výchovná skupina. Má jedného vlastného vychovávateľa."""
-
     name = models.CharField("názov", max_length=50, unique=True)
     educator = models.ForeignKey(
         User,
@@ -73,8 +69,6 @@ class Room(models.Model):
 
 
 class Student(models.Model):
-    """Profil žiaka – doplnok k používateľovi s rolou student."""
-
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="student")
     group = models.ForeignKey(
         Group, verbose_name="skupina", on_delete=models.PROTECT, related_name="students"
@@ -102,12 +96,11 @@ class Student(models.Model):
 
     @property
     def last_event(self):
-        """Posledný StatusEvent žiaka alebo None."""
         return self.status_events.order_by("-created_at", "-id").first()
 
     @property
     def current_status(self) -> str:
-        """Aktuálny stav = stav z posledného eventu. Bez eventu je žiak na internáte."""
+        """Bez eventu je ziak na internate."""
         from attendance.models import StatusEvent
 
         event = self.last_event
@@ -123,10 +116,7 @@ class CoverageQuerySet(models.QuerySet):
 
 
 class Coverage(models.Model):
-    """Dočasné oprávnenie konať za skupinu (suplovanie, neskôr aj iné poverenia).
-
-    Platí len v intervale <valid_from, valid_to). Po skončení prístup sám zaniká.
-    """
+    """Plati v intervale <valid_from, valid_to), po skonceni pristup sam zanikne."""
 
     class Source(models.TextChoices):
         MANUAL = "manual", "Zvolený vychovávateľom"
@@ -178,8 +168,6 @@ class AbsenceQuerySet(models.QuerySet):
 
 
 class Absence(models.Model):
-    """Neprítomnosť vychovávateľa (zadá on sám, zborovňa alebo admin)."""
-
     educator = models.ForeignKey(
         User, verbose_name="vychovávateľ", on_delete=models.CASCADE, related_name="absences"
     )
@@ -208,8 +196,6 @@ class Absence(models.Model):
 
 
 class PreferredSubstitute(models.Model):
-    """Poradie zástupov, ktorých si vychovávateľ želá pri automatickom pridelení."""
-
     educator = models.ForeignKey(
         User, on_delete=models.CASCADE, related_name="preferred_substitutes"
     )

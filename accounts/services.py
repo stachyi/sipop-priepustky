@@ -1,5 +1,3 @@
-"""Suplovanie: manuálny zástup, neprítomnosť a automatické pridelenie zástupu."""
-
 from datetime import datetime, timedelta
 
 from django.core.exceptions import ValidationError
@@ -19,7 +17,6 @@ def _notify(func_name: str, *args) -> None:
 
 
 def is_available(educator: User, start: datetime, end: datetime) -> bool:
-    """Vychovávateľ môže suplovať, len ak v danom období sám nechýba."""
     return not Absence.objects.filter(educator=educator).overlapping(start, end).exists()
 
 
@@ -39,7 +36,6 @@ def create_coverage(
     absence: Absence | None = None,
     acting_educator: User | None = None,
 ) -> Coverage:
-    """Pridelí zástup pre skupinu na obdobie od–do (zástup môže byť z ľubovoľnej skupiny)."""
     if grantee.role != User.Role.EDUCATOR:
         raise ValidationError("Zástupom môže byť len vychovávateľ.")
     if grantee.pk == group.educator_id:
@@ -75,7 +71,7 @@ def create_coverage(
 
 
 def pick_substitute(educator: User, start: datetime, end: datetime) -> User | None:
-    """Vyberie zástup: prvý dostupný preferovaný, inak najmenej vyťažený (pri zhode abecedne)."""
+    """Prvy volny preferovany, inak najmenej vytazeny (pri zhode abecedne)."""
     for pref in PreferredSubstitute.objects.filter(educator=educator).select_related("substitute"):
         candidate = pref.substitute
         if (
@@ -102,10 +98,7 @@ def pick_substitute(educator: User, start: datetime, end: datetime) -> User | No
 
 
 def _fully_covered(group: Group, start: datetime, end: datetime) -> bool:
-    """Má skupina zástup na CELÉ obdobie, ktorý v tom čase sám nechýba?
-
-    Čiastočné suplovanie alebo zástup, ktorý je sám neprítomný, sa nepočíta.
-    """
+    """Zastup musi pokryt cele obdobie a sam v tom case nechybat."""
     spanning = Coverage.objects.filter(group=group, valid_from__lte=start, valid_to__gte=end)
     return any(is_available(c.grantee, start, end) for c in spanning.select_related("grantee"))
 
@@ -120,7 +113,6 @@ def create_absence(
     note: str = "",
     acting_educator: User | None = None,
 ) -> tuple[Absence, list[Coverage]]:
-    """Zapíše neprítomnosť a skupinám bez zástupu automaticky pridelí zástup."""
     if end <= start:
         raise ValidationError("Koniec neprítomnosti musí byť po jej začiatku.")
     absence = Absence.objects.create(
@@ -140,7 +132,7 @@ def create_absence(
             continue
         substitute = pick_substitute(educator, start, end)
         if substitute is None:
-            continue  # nikto nie je voľný – zborovňa pridelí ručne
+            continue  # nikto nie je volny, zborovna prideli rucne
         created.append(
             create_coverage(
                 group,
@@ -160,7 +152,6 @@ def create_absence(
 def reassign_coverage(
     coverage: Coverage, grantee: User, *, by: User, acting_educator: User | None = None
 ) -> Coverage:
-    """Zborovňa/admin zmení pridelený zástup."""
     if grantee.pk == coverage.group.educator_id or grantee.role != User.Role.EDUCATOR:
         raise ValidationError("Tento vychovávateľ nemôže suplovať túto skupinu.")
     if not is_available(grantee, coverage.valid_from, coverage.valid_to):
@@ -181,7 +172,6 @@ def reassign_coverage(
 
 
 def save_preferred(educator: User, substitutes: list[User]) -> None:
-    """Uloží poradie preferovaných zástupov (prázdne a duplicitné vynechá)."""
     PreferredSubstitute.objects.filter(educator=educator).delete()
     seen: set[int] = set()
     order = 1
@@ -197,17 +187,17 @@ def save_preferred(educator: User, substitutes: list[User]) -> None:
 def cancel_coverage(
     coverage: Coverage, *, by: User, acting_educator: User | None = None
 ) -> Coverage | None:
-    """Zruší suplovanie. Prebiehajúce skončí teraz, plánované sa zmaže."""
+    """Prebiehajuce skonci teraz, planovane sa zmaze."""
     now = timezone.now()
     if coverage.valid_to <= now:
-        # skončené suplovanie je história – „zrušením“ by sa mu spätne predĺžila platnosť
+        # skoncene suplovanie je historia, zrusenim by sa mu predlzila platnost
         raise ValidationError("Toto suplovanie už skončilo.")
     target = str(coverage)
     if coverage.valid_from > now:
         coverage.delete()
         result = None
     else:
-        # DB vyžaduje do > od, preto aspoň o sekundu po začiatku
+        # DB vyzaduje do > od
         coverage.valid_to = max(now, coverage.valid_from + timedelta(seconds=1))
         coverage.save(update_fields=["valid_to"])
         result = coverage

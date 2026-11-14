@@ -24,7 +24,7 @@ class TestWindows:
         ("start", "end", "outside"),
         [
             ((16, 30), (17, 30), False),
-            ((15, 0), (16, 30), False),  # zasahuje do okna 16–18
+            ((15, 0), (16, 30), False),  # zasahuje do okna 16-18
             ((20, 30), (22, 0), False),
             ((10, 0), (11, 0), True),
             ((18, 0), (20, 0), True),

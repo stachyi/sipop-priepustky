@@ -27,7 +27,7 @@ def test_seed_demo_creates_expected_data():
     assert User.objects.filter(role=User.Role.ADMIN, is_superuser=True).count() == 1
     assert Pass.objects.filter(status=Pass.State.PENDING).exists()
     assert Pass.objects.filter(status=Pass.State.APPROVED).exists()
-    # jeden vychovávateľ je bez skupiny (voľný zástup)
+    # jeden vychovavatel je bez skupiny (volny zastup)
     assert User.objects.filter(role=User.Role.EDUCATOR, own_groups__isnull=True).count() == 1
 
 

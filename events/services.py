@@ -1,5 +1,3 @@
-"""Kolektívky a akcie."""
-
 from datetime import date, time
 
 from django.core.exceptions import PermissionDenied
@@ -25,7 +23,7 @@ def create_event(
     description: str,
     groups,
 ) -> Event:
-    """Vytvorí kolektívku/akciu. Vychovávateľ len pre svoje alebo suplované skupiny."""
+    """Vychovavatel len pre svoje alebo suplovane skupiny."""
     allowed = managed_groups(by)
     group_list = list(groups)
     if not group_list or any(not allowed.filter(pk=g.pk).exists() for g in group_list):

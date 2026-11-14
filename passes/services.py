@@ -1,5 +1,3 @@
-"""Biznis logika priepustiek a odchodov domov."""
-
 from datetime import date, datetime, time, timedelta
 
 from django.core.exceptions import ValidationError
@@ -10,16 +8,15 @@ from accounts.models import Student, User
 
 from .models import HomeDeparture, Pass
 
-# Okná, kedy je priepustka potrebná. Mimo nich systém len upozorní, nikdy neblokuje.
+# okna, kedy je priepustka potrebna; mimo nich system len upozorni
 PASS_WINDOWS = [(time(16, 0), time(18, 0)), (time(20, 0), time(23, 59, 59))]
 
-# Kto vytvorením priepustky ju rovno aj schvaľuje
+# kto vytvorenim priepustku rovno schvaluje
 AUTO_APPROVE_ROLES = {User.Role.EDUCATOR, User.Role.STAFFROOM, User.Role.ADMIN}
 
 
 def pass_end(day: date, time_from: time, time_to: time) -> datetime:
-    """Koniec priepustky. Večerná priepustka (od 20:00) môže skončiť po polnoci,
-    napr. 21:00–00:30 – vtedy „do" patrí na nasledujúci deň."""
+    """Vecerna priepustka moze skoncit po polnoci (21:00-00:30), vtedy do patri na dalsi den."""
     end_day = day
     if time_to <= time_from and time_from >= PASS_WINDOWS[1][0]:
         end_day = day + timedelta(days=1)
@@ -27,7 +24,6 @@ def pass_end(day: date, time_from: time, time_to: time) -> datetime:
 
 
 def pass_outside_windows(valid_from: datetime, valid_to: datetime) -> bool:
-    """True, ak sa interval priepustky neprekrýva so žiadnym oknom 16–18 / po 20:00."""
     start = timezone.localtime(valid_from)
     end = timezone.localtime(valid_to)
     day = start.date()
@@ -42,7 +38,7 @@ def pass_outside_windows(valid_from: datetime, valid_to: datetime) -> bool:
 
 
 def _notify(func_name: str, *args) -> None:
-    """Upozornenie sa pošle až po úspešnom uložení (on_commit). Import až tu kvôli cyklom."""
+    """Upozornenie az po ulozeni (on_commit), import tu kvoli cyklickym importom."""
     from notifications import triggers
 
     transaction.on_commit(lambda: getattr(triggers, func_name)(*args))
@@ -58,7 +54,7 @@ def create_pass(
     note: str = "",
     created_by: User,
 ) -> Pass:
-    """Vytvorí priepustku. Od vychovávateľa/zborovne je rovno schválená."""
+    """Od vychovavatela alebo zborovne je rovno schvalena."""
     if valid_to <= valid_from:
         raise ValidationError("Čas „do“ musí byť neskôr ako čas „od“.")
     pass_obj = Pass(
@@ -109,7 +105,7 @@ def report_home_departure(
     note: str = "",
     created_by: User,
 ) -> HomeDeparture:
-    """Žiak nahlási odchod domov. Neschvaľuje sa, vrátnik ho uvidí v prezenčke."""
+    """Neschvaluje sa, vratnik ho uvidi v prezencke."""
     if return_date and return_date < leave_date:
         raise ValidationError("Dátum návratu nemôže byť pred dátumom odchodu.")
     return HomeDeparture.objects.create(

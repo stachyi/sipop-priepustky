@@ -1,4 +1,4 @@
-"""Vygeneruje VAPID kľúče pre Web Push a zapíše ich do .env (súkromný kľúč sa nevypisuje)."""
+"""Vygeneruje VAPID kluce do .env (sukromny kluc sa nevypisuje)."""
 
 import base64
 from pathlib import Path

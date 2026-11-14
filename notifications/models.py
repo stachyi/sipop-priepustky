@@ -3,8 +3,6 @@ from django.db import models
 
 
 class Notification(models.Model):
-    """Upozornenie v aplikácii (zároveň sa posiela e-mail a Web Push)."""
-
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications"
     )
@@ -24,8 +22,6 @@ class Notification(models.Model):
 
 
 class PushSubscription(models.Model):
-    """Odber Web Push notifikácií jedného prehliadača."""
-
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="push_subscriptions"
     )

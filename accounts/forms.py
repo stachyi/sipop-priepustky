@@ -6,8 +6,6 @@ DT = forms.DateTimeInput(attrs={"type": "datetime-local"}, format="%Y-%m-%dT%H:%
 
 
 class EducatorChoiceField(forms.ModelChoiceField):
-    """Výber vychovávateľa aj s jeho skupinou, aby sa dal vybrať zástup z cudzej skupiny."""
-
     def label_from_instance(self, obj):
         groups = ", ".join(g.name for g in obj.own_groups.all())
         return f"{obj} ({groups})" if groups else f"{obj} (bez skupiny)"
@@ -66,8 +64,6 @@ class StaffroomAbsenceForm(AbsenceForm):
 
 
 class PreferredForm(forms.Form):
-    """Poradie preferovaných zástupov (max. 3)."""
-
     def __init__(self, *args, educator: User, **kwargs):
         super().__init__(*args, **kwargs)
         for i in (1, 2, 3):

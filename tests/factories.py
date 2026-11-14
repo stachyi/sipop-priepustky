@@ -1,4 +1,4 @@
-"""Jednoduché pomocné funkcie na vytváranie testovacích dát (namiesto Factory Boy)."""
+"""Pomocne funkcie na testovacie data (namiesto Factory Boy)."""
 
 from datetime import datetime, timedelta
 from itertools import count
@@ -39,6 +39,6 @@ def make_student(group: Group | None = None, room: Room | None = None, **user_kw
 
 
 def at(hour: int, minute: int = 0, days: int = 0) -> datetime:
-    """Dnešný dátum (lokálny čas) posunutý o `days` dní, s danou hodinou."""
+    """Dnesny datum posunuty o `days` dni, s danou hodinou."""
     today = timezone.localdate() + timedelta(days=days)
     return timezone.make_aware(datetime(today.year, today.month, today.day, hour, minute))

@@ -1,6 +1,6 @@
-"""Preklik hlavného toku cez Playwright a screenshoty všetkých obrazoviek do docs/screens/.
+"""Screenshoty hlavneho toku do docs/screens/.
 
-Použitie (server musí bežať na http://127.0.0.1:8000 a DB musí byť naplnená cez seed_demo):
+Pouzitie (server na http://127.0.0.1:8000, data zo seed_demo):
     python scripts/walkthrough.py
 """
 
@@ -27,8 +27,7 @@ def open_as(browser: Browser, username: str, viewport: dict) -> Page:
 
 
 def shot(page: Page, name: str) -> None:
-    """Screenshot celej stránky. Okno sa natiahne na výšku obsahu, aby pevné prvky
-    (spodná lišta, bočné menu) boli na snímke tam, kde ich vidí používateľ."""
+    """Okno sa natiahne na vysku obsahu, aby pevne listy boli tam, kde ich vidi pouzivatel."""
     size = page.viewport_size or DESKTOP
     height = page.evaluate("document.documentElement.scrollHeight")
     page.set_viewport_size({"width": size["width"], "height": max(height, size["height"])})
@@ -38,7 +37,7 @@ def shot(page: Page, name: str) -> None:
 
 
 def pass_times() -> tuple[str, str, str]:
-    """Priepustka o 30 min od teraz (aby vrátnik videl „Ešte neplatí"), trvá 90 min."""
+    """Zacina o 30 min, aby vratnik videl Este neplati."""
     start = (datetime.now() + timedelta(minutes=30)).replace(second=0, microsecond=0)
     if (start + timedelta(minutes=90)).date() != start.date():
         start = (start + timedelta(days=1)).replace(hour=16, minute=0)
@@ -54,13 +53,13 @@ def main() -> None:
     with sync_playwright() as p:
         browser = p.chromium.launch()
 
-        # 0) prihlásenie
+        # prihlasenie
         page = browser.new_page(viewport=MOBILE)
         page.goto(f"{BASE}/prihlasenie/")
         shot(page, "00-prihlasenie")
         page.close()
 
-        # 1) žiak: domov, nová priepustka, odchod domov, profil
+        # ziak
         page = open_as(browser, "ziak01", MOBILE)
         expect(page.get_by_role("heading", name="Ahoj, Adam")).to_be_visible()
         shot(page, "01-ziak-domov")
@@ -79,7 +78,7 @@ def main() -> None:
         shot(page, "05-ziak-profil")
         page.close()
 
-        # 2) vychovávateľ: schváli žiadosť (desktop), mobil prehľad, kontrola, viac
+        # vychovavatel
         page = open_as(browser, "novakova", DESKTOP)
         row = page.locator("article", has_text=DESTINATION)
         expect(row).to_be_visible()
@@ -106,23 +105,23 @@ def main() -> None:
         shot(page, "13-vychovavatel-viac-mobil")
         page.close()
 
-        # 3) vrátnik: odchod a príchod
+        # vratnik
         page = open_as(browser, "vratnik", DESKTOP)
         expect(page.get_by_role("heading", name="Vrátnica")).to_be_visible()
         shot(page, "14-vratnik-prezencka")
         page.fill("#q", "Baláž")
-        expect(page.locator("#gate-rows tr")).to_have_count(1)  # počká na filter
+        expect(page.locator("#gate-rows tr")).to_have_count(1)
         row = page.locator("#gate-rows tr", has_text="Baláž Adam")
         row.get_by_role("button", name="Odišiel").click()
         expect(row.get_by_text("Na priepustke")).to_be_visible()
-        # počty v záložkách sa obnovia bez znovunačítania stránky
+        # pocty v zalozkach sa obnovia bez nacitania stranky
         expect(page.locator("#gate-tabs")).to_contain_text("Na priepustke 1")
         shot(page, "15-vratnik-odisiel")
         row.get_by_role("button", name="Prišiel").click()
         expect(row.get_by_text("Na internáte")).to_be_visible()
         page.close()
 
-        # 4) zborovňa: výber mena, súhrn, suplovanie, uzamknutie
+        # zborovna
         page = open_as(browser, "zborovna", DESKTOP)
         expect(page.get_by_role("heading", name="Kto pracuje v zborovni?")).to_be_visible()
         page.get_by_label("Nováková Jana").check()

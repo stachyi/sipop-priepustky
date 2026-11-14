@@ -1,7 +1,4 @@
-"""PWA: manifest, service worker a offline stránka.
-
-Service worker musí byť na adrese /sw.js (nie /static/), aby mohol riadiť celú aplikáciu.
-"""
+"""Service worker musi byt na /sw.js (nie /static/), aby riadil celu aplikaciu."""
 
 import hashlib
 import json
@@ -42,16 +39,12 @@ def manifest(request):
     )
 
 
-# Súbory, ktoré service worker ukladá do cache (cesty v rámci static/)
+# subory, ktore service worker cachuje
 CACHED_ASSETS = ["css/app.css", "js/htmx.min.js", "js/app.js", "icons/icon-192.png"]
 
 
 def _cache_version():
-    """Krátky hash obsahu cachovaných súborov.
-
-    Pri každej zmene CSS/JS/offline stránky sa zmení sw.js, prehliadač nainštaluje
-    nový service worker a ten zmaže starú cache – používateľ nikdy nevidí starý dizajn.
-    """
+    """Meni sa so zmenou CSS/JS, prehliadac potom nainstaluje novy service worker."""
     digest = hashlib.sha256()
     for path in CACHED_ASSETS:
         found = finders.find(path)

@@ -3,8 +3,6 @@ from django.db import models
 
 
 class Event(models.Model):
-    """Kolektívka alebo akcia pre jednu alebo viac skupín."""
-
     class Kind(models.TextChoices):
         COLLECTIVE = "collective", "Kolektívka"
         ACTION = "action", "Akcia"

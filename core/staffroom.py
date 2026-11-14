@@ -1,5 +1,3 @@
-"""Zborovňa: spoločný účet, výber vychovávateľa, auto-zamknutie a akcie so záznamom v AuditLog."""
-
 import time
 from datetime import datetime
 from functools import wraps
@@ -26,7 +24,6 @@ def is_staffroom_account(user) -> bool:
 
 
 def select_educator(request, educator: User, pin: str) -> bool:
-    """Vyberie vychovávateľa, ak sedí PIN (keď ho má nastavený)."""
     if educator.role != User.Role.EDUCATOR or not educator.check_staffroom_pin(pin):
         return False
     request.session[SESSION_EDUCATOR] = educator.pk
@@ -47,8 +44,6 @@ def get_acting_educator(request) -> User | None:
 
 
 class StaffroomLockMiddleware:
-    """Po nečinnosti dlhšej ako STAFFROOM_LOCK_MINUTES zruší výber vychovávateľa."""
-
     def __init__(self, get_response):
         self.get_response = get_response
 
@@ -63,7 +58,7 @@ class StaffroomLockMiddleware:
 
 
 def staffroom_required(view):
-    """Účet zborovne s vybraným vychovávateľom. Vybraný je v `request.acting_educator`."""
+    """Vybrany vychovavatel je v request.acting_educator."""
 
     @role_required(*STAFFROOM_ROLES)
     @wraps(view)
@@ -75,9 +70,6 @@ def staffroom_required(view):
         return view(request, *args, **kwargs)
 
     return wrapper
-
-
-# ---------- akcie zborovne (vždy so záznamom v AuditLog) ----------
 
 
 @transaction.atomic
@@ -107,7 +99,6 @@ def staffroom_set_pass(
     by: User,
     acting_educator: User,
 ) -> StatusEvent:
-    """Priepustka zadaná zborovňou (s časom „do kedy“ a dôvodom) – žiak je hneď na priepustke."""
     pass_obj = create_pass(
         student, valid_from=valid_from, valid_to=valid_to, destination=reason, created_by=by
     )

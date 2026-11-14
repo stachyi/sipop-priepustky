@@ -1,4 +1,4 @@
-"""Naplní databázu ukážkovými dátami. Spustenie opakovane nič nezdvojí."""
+"""Ukazkove data, opakovane spustenie nic nezdvoji."""
 
 from datetime import datetime, time, timedelta
 
@@ -19,7 +19,7 @@ EDUCATORS = [
     ("novakova", "Jana", "Nováková"),
     ("horvath", "Peter", "Horváth"),
     ("kralova", "Eva", "Kráľová"),
-    ("benko", "Martin", "Benko"),  # bez vlastnej skupiny – voľný zástup
+    ("benko", "Martin", "Benko"),  # bez vlastnej skupiny, volny zastup
 ]
 
 STUDENT_NAMES = [
@@ -131,7 +131,6 @@ class Command(BaseCommand):
         )
 
     def _sample_events_and_statuses(self, educator: User, groups: list[Group]) -> None:
-        """Kolektívky a niekoľko stavov (doma, odchod domov), aby obrazovky neboli prázdne."""
         today = timezone.localdate()
         if not Event.objects.exists():
             collective = Event.objects.create(

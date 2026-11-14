@@ -1,7 +1,4 @@
-"""Všetky pravidlá oprávnení na jednom mieste.
-
-Views sa pýtajú len týchto funkcií, nikdy nekontrolujú roly samy.
-"""
+"""Vsetky pravidla opravneni na jednom mieste."""
 
 from collections.abc import Callable
 from datetime import datetime
@@ -14,9 +11,9 @@ from django.utils import timezone
 
 from accounts.models import Absence, Coverage, Group, Student, User
 
-# Role, ktoré smú meniť stav ľubovoľného žiaka (zborovňa so záznamom v AuditLog)
+# roly, ktore smu menit stav lubovolneho ziaka
 ALL_GROUPS_ROLES = {User.Role.STAFFROOM, User.Role.ADMIN}
-# Role, ktoré vidia zoznam všetkých žiakov (aspoň na čítanie)
+# roly, ktore vidia vsetkych ziakov
 VIEW_ALL_ROLES = {User.Role.EDUCATOR, User.Role.GATEKEEPER, User.Role.STAFFROOM, User.Role.ADMIN}
 
 
@@ -26,10 +23,9 @@ def is_absent(user: User, at: datetime | None = None) -> bool:
 
 
 def managed_groups(user: User, at: datetime | None = None) -> QuerySet[Group]:
-    """Skupiny, za ktoré smie používateľ konať v čase `at`.
+    """Skupiny, za ktore smie pouzivatel konat v case `at`.
 
-    Vychovávateľ: vlastné skupiny + skupiny, ktoré práve supluje.
-    Suplovanie neplatí, kým je zástup sám neprítomný (žiadne reťazenie).
+    Vlastne + suplovane. Suplovanie neplati, kym je zastup sam nepritomny.
     """
     at = at or timezone.now()
     if user.is_superuser or user.role in ALL_GROUPS_ROLES:
@@ -57,7 +53,6 @@ def can_view_all_students(user: User) -> bool:
 
 
 def role_required(*roles: str) -> Callable:
-    """Dekorátor: prihlásený používateľ s jednou z rolí, inak 403."""
 
     def decorator(view):
         @login_required

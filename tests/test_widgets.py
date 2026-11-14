@@ -1,4 +1,4 @@
-"""HTML5 date/time polia musia dostať hodnotu v ISO formáte, inak ich prehliadač zahodí."""
+"""Datum a cas musia byt v ISO formate, inak ich prehliadac zahodi."""
 
 from datetime import date, time
 

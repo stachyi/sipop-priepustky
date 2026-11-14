@@ -3,7 +3,7 @@ from django.db import models
 
 
 class StatusEvent(models.Model):
-    """Jedna zmena stavu žiaka. História sa nikdy neprepisuje, len pribúda."""
+    """Historia sa neprepisuje, zmeny len pribudaju."""
 
     class Status(models.TextChoices):
         IN_DORM = "in_dorm", "Na internáte"
@@ -49,7 +49,7 @@ class StatusEvent(models.Model):
         blank=True,
         related_name="+",
     )
-    # Pri zmene zo zborovne: ktorý vychovávateľ bol vybraný
+    # pri zmene zo zborovne: vybrany vychovavatel
     acting_educator = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         verbose_name="konajúci vychovávateľ",
@@ -71,7 +71,7 @@ class StatusEvent(models.Model):
 
 
 class AttendanceCheck(models.Model):
-    """Odoslaná večerná kontrola skupiny – snapshot, ktorý sa už nemení."""
+    """Snapshot, po odoslani sa uz nemeni."""
 
     group = models.ForeignKey(
         "accounts.Group", verbose_name="skupina", on_delete=models.PROTECT, related_name="checks"
@@ -99,7 +99,7 @@ class AttendanceCheck(models.Model):
 
 
 class AttendanceEntry(models.Model):
-    """Riadok snapshotu. Meno, „do kedy" a dôvod sa kopírujú, aby sa neskôr nemenili."""
+    """Meno, cas a dovod sa kopiruju, aby sa neskor nemenili."""
 
     class Result(models.TextChoices):
         PRESENT = "present", "Prítomný"

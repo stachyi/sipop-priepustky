@@ -25,7 +25,7 @@ class TestManualCoverage:
         absent = make_educator()
         group = make_group(educator=absent)
         foreign = make_educator()
-        make_group(educator=foreign)  # zástup má vlastnú skupinu
+        make_group(educator=foreign)  # zastup ma vlastnu skupinu
 
         coverage = create_coverage(
             group, foreign, *period, by=absent, source=Coverage.Source.MANUAL
@@ -70,7 +70,7 @@ class TestAutoAssignment:
 
     def test_least_loaded_then_alphabetical(self, period):
         absent = make_educator(last_name="Chýbajúci")
-        busy = make_educator(last_name="Aaa")  # abecedne prvý, ale už supluje
+        busy = make_educator(last_name="Aaa")  # abecedne prvy, ale uz supluje
         free_b = make_educator(last_name="Bbb")
         make_educator(last_name="Ccc")
         create_coverage(make_group(), busy, *period, by=busy, source="manual")
@@ -86,7 +86,7 @@ class TestAutoAssignment:
         absence, coverages = create_absence(absent, *period, by=absent)
 
         assert {c.group for c in coverages} == {g1, g2}
-        assert {c.grantee for c in coverages} == {a, b}  # rovnomerne, nie obe jednému
+        assert {c.grantee for c in coverages} == {a, b}  # rovnomerne, nie obe jednemu
         assert all(c.source == Coverage.Source.AUTO and c.absence == absence for c in coverages)
         assert AuditLog.objects.filter(action="absence_create").exists()
 
@@ -172,7 +172,7 @@ class TestViews:
                 "valid_to": (now + timedelta(hours=3)).strftime("%Y-%m-%dT%H:%M"),
             },
         )
-        assert response.status_code == 200  # formulár ponúka len vlastné skupiny
+        assert response.status_code == 200  # formular ponuka len vlastne skupiny
         assert not Coverage.objects.exists()
 
     def test_preferred_substitutes_saved_in_order(self, client):

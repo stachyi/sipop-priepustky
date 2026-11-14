@@ -1,5 +1,3 @@
-"""Obrazovky žiaka a akcie vychovávateľa s priepustkami. Logika je v services.py."""
-
 from datetime import timedelta
 
 from django import forms
@@ -21,7 +19,7 @@ from .forms import HomeDepartureForm, PassForm, ReasonForm
 from .models import Pass
 
 STUDENT = User.Role.STUDENT
-# Zborovňa koná len cez svoje obrazovky (výber vychovávateľa + AuditLog), nie tu.
+# zborovna kona len cez svoje obrazovky (s AuditLog)
 STAFF = (User.Role.EDUCATOR, User.Role.ADMIN)
 
 OUTSIDE_WINDOWS_MSG = (
@@ -34,9 +32,6 @@ def _student_of(request) -> Student:
     return get_object_or_404(
         Student.objects.select_related("group__educator", "user", "room"), user=request.user
     )
-
-
-# ---------- žiak ----------
 
 
 @role_required(STUDENT)
@@ -100,9 +95,6 @@ def my_passes(request):
 @role_required(STUDENT)
 def profile(request):
     return render(request, "student/profile.html", {"student": _student_of(request)})
-
-
-# ---------- vychovávateľ ----------
 
 
 def _manageable_pass(request, pk: int) -> Pass:
@@ -185,8 +177,6 @@ def create_pass_for(request, pk: int):
 
 
 class PassWithStudentForm(PassForm):
-    """Priepustka s výberom žiaka – ponúka len žiakov skupín, za ktoré vychovávateľ koná."""
-
     student = forms.ModelChoiceField(label="Žiak", queryset=Student.objects.none())
     field_order = ["student", "day", "time_from", "time_to", "destination", "note"]
 
@@ -229,7 +219,6 @@ def set_home_view(request, pk: int):
 
 @role_required(*STAFF)
 def educator_passes(request):
-    """Priepustky skupiny: čakajúce, dnešné a nasledujúce, posledný týždeň."""
     managed = managed_groups(request.user)
     group_id = int_or_none(request.GET.get("group"))
     group = (

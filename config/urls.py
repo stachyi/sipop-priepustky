@@ -24,6 +24,6 @@ urlpatterns = [
     path("sw.js", pwa.service_worker, name="service_worker"),
     path("offline/", pwa.offline, name="offline"),
     path("admin/", admin.site.urls),
-    # prehliadače a roboty žiadajú /favicon.ico automaticky – inak by v logoch pribúdali 404
+    # prehliadace ziadaju /favicon.ico automaticky
     path("favicon.ico", RedirectView.as_view(url=static("icons/favicon.png"), permanent=True)),
 ]

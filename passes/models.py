@@ -14,19 +14,16 @@ class PassQuerySet(models.QuerySet):
         return self.filter(status=Pass.State.APPROVED)
 
     def active_at(self, moment: datetime):
-        """Schválené priepustky, ktoré v danom okamihu platia."""
         return self.approved().filter(valid_from__lte=moment, valid_to__gte=moment)
 
     def for_day(self, day: date):
-        """Priepustky, ktorých platnosť zasahuje do daného dňa (lokálny čas)."""
+        """Platnost zasahuje do daneho dna (lokalny cas)."""
         start = timezone.make_aware(datetime.combine(day, datetime.min.time()))
         end = timezone.make_aware(datetime.combine(day, datetime.max.time()))
         return self.filter(valid_from__lte=end, valid_to__gte=start)
 
 
 class Pass(models.Model):
-    """Priepustka žiaka na čas od–do."""
-
     class State(models.TextChoices):
         PENDING = "pending", "Čaká"
         APPROVED = "approved", "Schválená"
@@ -81,7 +78,7 @@ class Pass(models.Model):
 
 
 class HomeDeparture(models.Model):
-    """Nahlásenie odchodu domov. Neschvaľuje sa, ide rovno na vrátnicu."""
+    """Neschvaluje sa, ide rovno na vratnicu."""
 
     student = models.ForeignKey(
         "accounts.Student",

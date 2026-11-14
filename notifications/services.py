@@ -1,5 +1,3 @@
-"""Doručenie upozornenia: záznam v aplikácii + e-mail + Web Push."""
-
 import json
 import logging
 
@@ -18,14 +16,14 @@ BODY_MAX = Notification._meta.get_field("body").max_length
 
 
 def notify(user: User, title: str, body: str = "", url: str = "") -> Notification:
-    """Pošle upozornenie jednému používateľovi. Chyba e-mailu ani pushu nič nezablokuje."""
-    # skrátime na dĺžku stĺpcov – dlhý názov akcie nesmie zhodiť odoslanie upozornenia
+    """Chyba e-mailu ani pushu nic nezablokuje."""
+    # dlhy nazov akcie nesmie zhodit odoslanie
     title, body = title[:TITLE_MAX], body[:BODY_MAX]
     notification = Notification.objects.create(user=user, title=title, body=body, url=url)
     if user.email:
         link = f"\n\n{settings.SITE_URL}{url}" if url else ""
         send_mail(
-            f"SIPOP: {' '.join(title.split())}",  # bez nových riadkov v hlavičke
+            f"SIPOP: {' '.join(title.split())}",  # bez novych riadkov v hlavicke
             f"{body}{link}",
             settings.DEFAULT_FROM_EMAIL,
             [user.email],
@@ -36,9 +34,9 @@ def notify(user: User, title: str, body: str = "", url: str = "") -> Notificatio
 
 
 def send_push(user: User, title: str, body: str = "", url: str = "") -> int:
-    """Pošle Web Push na všetky prehliadače používateľa. Vráti počet úspešných."""
+    """Vrati pocet uspesnych."""
     if not (settings.VAPID_PRIVATE_KEY and settings.VAPID_PUBLIC_KEY):
-        return 0  # push nie je nakonfigurovaný (chýbajú kľúče v .env)
+        return 0  # chybaju VAPID kluce
     payload = json.dumps({"title": title, "body": body, "url": url})
     sent = 0
     for sub in user.push_subscriptions.all():
@@ -57,7 +55,7 @@ def send_push(user: User, title: str, body: str = "", url: str = "") -> int:
         except WebPushException as exc:
             status = getattr(exc.response, "status_code", None)
             if status in (404, 410):
-                sub.delete()  # prehliadač odber zrušil
+                sub.delete()  # prehliadac odber zrusil
             else:
                 logger.warning("Web Push zlyhal pre %s: %s", user, exc)
     return sent

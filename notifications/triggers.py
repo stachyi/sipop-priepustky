@@ -1,4 +1,4 @@
-"""Kedy a komu sa posiela upozornenie. Volá sa po uložení zmien (transaction.on_commit)."""
+"""Vola sa az po ulozeni zmien (transaction.on_commit)."""
 
 from django.urls import reverse
 from django.utils import timezone
@@ -15,7 +15,7 @@ def _when(pass_obj) -> str:
 
 
 def pass_requested(pass_obj) -> None:
-    """Nová žiadosť o priepustku → vychovávateľ skupiny a aktuálne zástupy."""
+    """Vychovavatel skupiny a aktualne zastupy."""
     group = pass_obj.student.group
     grantee_ids = (
         Coverage.objects.active_at(timezone.now()).filter(group=group).values("grantee_id")
@@ -32,7 +32,6 @@ def pass_requested(pass_obj) -> None:
 
 
 def pass_decided(pass_obj) -> None:
-    """Schválená/zamietnutá priepustka → žiak."""
     approved = pass_obj.status == pass_obj.State.APPROVED
     title = "Priepustka schválená" if approved else "Priepustka zamietnutá"
     body = f"{pass_obj.destination}, {_when(pass_obj)}"
@@ -42,7 +41,7 @@ def pass_decided(pass_obj) -> None:
 
 
 def coverage_assigned(coverage) -> None:
-    """Pridelený zástup → zástup aj vychovávateľ skupiny (chýbajúci)."""
+    """Zastup aj chybajuci vychovavatel."""
     until = timezone.localtime(coverage.valid_to).strftime("%d.%m. %H:%M")
     notify(
         coverage.grantee,
@@ -59,7 +58,6 @@ def coverage_assigned(coverage) -> None:
 
 
 def event_created(event) -> None:
-    """Nová kolektívka/akcia → žiaci skupín."""
     when = event.date.strftime("%d.%m.")
     if event.time:
         when += f" o {event.time:%H:%M}"

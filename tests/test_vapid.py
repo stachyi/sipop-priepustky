@@ -15,9 +15,9 @@ def test_generate_vapid_writes_keys_into_env_file(tmp_path, capsys):
 
     values = dict(line.split("=", 1) for line in env.read_text(encoding="utf-8").splitlines())
     assert values["DEBUG"] == "True"
-    assert len(_b64(values["VAPID_PUBLIC_KEY"])) == 65  # nekomprimovaný bod P-256
+    assert len(_b64(values["VAPID_PUBLIC_KEY"])) == 65  # nekomprimovany bod P-256
     assert len(_b64(values["VAPID_PRIVATE_KEY"])) == 32
-    # súkromný kľúč sa nikdy nevypíše
+    # sukromny kluc sa nikdy nevypise
     assert values["VAPID_PRIVATE_KEY"] not in capsys.readouterr().out
 
 

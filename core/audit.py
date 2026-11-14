@@ -11,7 +11,6 @@ def log_action(
     acting_educator: User | None = None,
     details: dict | None = None,
 ) -> AuditLog:
-    """Zapíše záznam do auditného logu."""
     return AuditLog.objects.create(
         actor=actor,
         acting_educator=acting_educator,

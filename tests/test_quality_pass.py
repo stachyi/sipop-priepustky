@@ -1,5 +1,3 @@
-"""Regresné testy z kontroly kvality (2026-11-13): chyby, navigácia, výkon zoznamov."""
-
 from datetime import timedelta
 
 import pytest
@@ -42,7 +40,6 @@ def _query_count(client, url) -> int:
 
 class TestCoverageCancel:
     def test_ended_coverage_is_not_extended(self):
-        """Zrušenie už skončeného suplovania mu nesmie spätne predĺžiť platnosť."""
         group = make_group()
         now = timezone.now()
         coverage = create_coverage(
@@ -147,10 +144,10 @@ class TestWindowsWarning:
 
 class TestNavigation:
     def test_educator_can_log_out_from_more_page(self, client):
-        """Na mobile nie je bočné menu – odhlásenie musí byť aj na stránke Viac."""
+        """Na mobile nie je bocne menu, odhlasenie musi byt aj na stranke Viac."""
         client.force_login(make_group().educator)
         html = client.get(reverse("educator:more")).content.decode()
-        assert html.count(f'action="{reverse("logout")}"') >= 2  # bočné menu + zoznam Viac
+        assert html.count(f'action="{reverse("logout")}"') >= 2  # bocne menu + zoznam Viac
 
     def test_staffroom_pages_have_logout_and_notifications(self, staffroom_client):
         _select(staffroom_client, make_educator())
@@ -195,7 +192,7 @@ class TestNavigation:
 
 
 class TestListQueries:
-    """Počet SQL dotazov zoznamu nesmie rásť s počtom riadkov (N+1)."""
+    """Pocet SQL dotazov nesmie rast s poctom riadkov (N+1)."""
 
     def test_overview_pending_requests(self, client):
         group = make_group()
@@ -240,7 +237,7 @@ class TestListQueries:
         before = _query_count(staffroom_client, url)
         for _ in range(3):
             add_coverage()
-        # pribudnú len vychovávatelia vo výbere, nie dotazy
+        # pribudnu len vychovavatelia vo vybere, nie dotazy
         assert _query_count(staffroom_client, url) == before
 
     def test_staffroom_summary_groups(self, staffroom_client):
@@ -249,12 +246,11 @@ class TestListQueries:
         make_student()
         before = _query_count(staffroom_client, url)
         for _ in range(4):
-            make_student()  # každý v novej skupine
+            make_student()  # kazdy v novej skupine
         assert _query_count(staffroom_client, url) == before
 
 
 def test_evening_check_is_read_only_in_admin(rf):
-    """Snapshot večernej kontroly nesmie zmeniť ani administrátor."""
     request = rf.get("/")
     request.user = make_user(User.Role.ADMIN, is_staff=True, is_superuser=True)
     model_admin = admin.site._registry[AttendanceCheck]
@@ -264,7 +260,6 @@ def test_evening_check_is_read_only_in_admin(rf):
 
 
 def test_gate_row_swap_asks_page_to_refresh_counters(client):
-    """Po Odišiel (HTMX) server pošle udalosť, aby sa obnovili počty a upozornenia."""
     student = make_student()
     client.force_login(make_user(User.Role.GATEKEEPER))
     response = client.post(reverse("gate:depart", args=[student.pk]), HTTP_HX_REQUEST="true")

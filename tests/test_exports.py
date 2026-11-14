@@ -47,7 +47,7 @@ def test_excel_has_correct_numbers(day_data):
     assert wb.sheetnames == ["Súhrn", "Priepustky", "Odchody domov", "Pohyby"]
     summary = list(wb["Súhrn"].iter_rows(values_only=True))
     group_row = next(r for r in summary if r[0] == "Skupina A")
-    # skupina, odovzdaná, celkom, prítomní, doma, na priepustke, chýba
+    # skupina, odovzdana, celkom, pritomni, doma, na priepustke, chyba
     assert group_row[2:] == (3, 1, 0, 1, 1)
     total_row = next(r for r in summary if r[0] == "Spolu")
     assert total_row[3] == 1
@@ -65,7 +65,7 @@ def test_export_views(client, day_data):
     client.force_login(make_user(User.Role.STAFFROOM))
     session = client.session
     session["staffroom_educator_id"] = make_educator().pk
-    session["staffroom_last_seen"] = 9e12  # ďaleko v budúcnosti – nezamkne sa
+    session["staffroom_last_seen"] = 9e12  # daleko v buducnosti, nezamkne sa
     session.save()
 
     xlsx = client.get(reverse("staffroom:export_xlsx"), {"date": day_data.isoformat()})

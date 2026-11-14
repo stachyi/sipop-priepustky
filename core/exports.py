@@ -1,4 +1,4 @@
-"""Export dňa do Excelu (openpyxl) a PDF (reportlab). Nahrádza papierovú knihu."""
+"""Export dna do Excelu a PDF, nahradza papierovu knihu."""
 
 from datetime import date, datetime, time
 from io import BytesIO
@@ -31,7 +31,7 @@ def _hm(value: datetime | None) -> str:
 
 
 def day_report(day: date) -> dict:
-    """Všetky údaje dňa ako jednoduché riadky – spoločný zdroj pre Excel aj PDF."""
+    """Spolocny zdroj dat pre Excel aj PDF."""
     summary = daily_summary(day)
     summary_rows = [
         [
@@ -128,8 +128,9 @@ def export_day_xlsx(day: date) -> bytes:
 
 
 def bold_font_path(regular: Path) -> Path:
-    """Tučný rez k písmu: arial.ttf -> arialbd.ttf (Windows), DejaVuSans.ttf -> DejaVuSans-Bold.ttf
-    (Linux). Ak tučný rez neexistuje, použije sa bežný."""
+    """arial.ttf -> arialbd.ttf, DejaVuSans.ttf -> DejaVuSans-Bold.ttf.
+    Ak tucny rez neexistuje, pouzije sa bezny.
+    """
     for name in (regular.stem + "bd", regular.stem + "-Bold"):
         candidate = regular.with_name(name + regular.suffix)
         if candidate.exists():
@@ -138,10 +139,10 @@ def bold_font_path(regular: Path) -> Path:
 
 
 def _register_font() -> tuple[str, str]:
-    """TTF písmo s diakritikou (štandardné PDF písma nemajú č, ľ, ť...)."""
+    """Standardne PDF pisma nemaju znaky s diakritikou."""
     regular = Path(settings.PDF_FONT_PATH)
     if not regular.exists():
-        return "Helvetica", "Helvetica-Bold"  # núdzové riešenie bez diakritiky
+        return "Helvetica", "Helvetica-Bold"  # nudzovo bez diakritiky
     if "SipopFont" not in pdfmetrics.getRegisteredFontNames():
         pdfmetrics.registerFont(TTFont("SipopFont", str(regular)))
         pdfmetrics.registerFont(TTFont("SipopFont-Bold", str(bold_font_path(regular))))

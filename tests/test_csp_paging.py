@@ -1,5 +1,3 @@
-"""Content-Security-Policy bez inline skriptov a stránkovanie dlhých zoznamov."""
-
 import re
 from datetime import timedelta
 from pathlib import Path
@@ -33,7 +31,7 @@ class TestCsp:
 
     @pytest.mark.parametrize("path", sorted(TEMPLATES.rglob("*.html")), ids=lambda p: p.name)
     def test_templates_have_no_inline_javascript(self, path):
-        # CSP by inline skripty a onchange="…" zablokovala – patria do static/js/app.js
+        # inline skripty patria do static/js/app.js, CSP by ich zablokovala
         html = path.read_text(encoding="utf-8")
 
         assert not re.search(r"<script(?![^>]*\bsrc=)[^>]*>", html)

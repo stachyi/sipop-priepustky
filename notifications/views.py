@@ -13,9 +13,9 @@ from .models import PushSubscription
 
 @login_required
 def notification_list(request):
-    """Upozornenia po stranách; otvorením sa označia ako prečítané."""
+    """Otvorenim sa upozornenia oznacia ako precitane."""
     page = page_of(request, request.user.notifications.all())
-    items = list(page)  # načítať ešte pred označením, aby nové ostali zvýraznené
+    items = list(page)  # nacitat pred oznacenim, aby nove ostali zvyraznene
     request.user.notifications.filter(read_at__isnull=True).update(read_at=timezone.now())
     return render(request, "notifications/list.html", {"items": items, "page": page})
 
@@ -23,7 +23,7 @@ def notification_list(request):
 @require_POST
 @login_required
 def push_subscribe(request):
-    """Uloží odber Web Push z prehliadača (JSON z PushSubscription.toJSON())."""
+    """JSON z PushSubscription.toJSON()."""
     try:
         data = json.loads(request.body)
         endpoint = str(data["endpoint"])

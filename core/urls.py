@@ -1,5 +1,3 @@
-"""URL adresy rozdelené podľa rolí. Každá rola má vlastný menný priestor (namespace)."""
-
 from django.urls import path
 
 from accounts import views as accounts_views

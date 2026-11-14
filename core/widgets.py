@@ -1,8 +1,7 @@
-"""HTML5 polia pre dátum a čas.
+"""Polia pre datum a cas.
 
-Prehliadač prijme v <input type="date"> iba hodnotu RRRR-MM-DD a v type="time" iba HH:MM.
-Django by pri jazyku `sk` vypísal lokalizovaný formát (13.11.2026) a pole by ostalo prázdne.
-Zobrazenie (dd.mm.rrrr) si prehliadač robí sám podľa jazyka zariadenia.
+Prehliadac prijme v type="date" iba RRRR-MM-DD a v type="time" iba HH:MM. Django by
+pri jazyku sk vypisal 13.11.2026 a pole by ostalo prazdne.
 """
 
 from django import forms

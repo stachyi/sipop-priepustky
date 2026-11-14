@@ -1,5 +1,3 @@
-"""Rozhranie bez typických „AI“ prvkov: reklamné texty, krúžky s iniciálami pri žiakoch."""
-
 import pytest
 from django.urls import reverse
 
@@ -33,4 +31,4 @@ def test_educator_overview_keeps_only_own_avatar(client):
 
     html = client.get(reverse("educator:overview")).content.decode()
 
-    assert html.count('class="avatar') == 1  # len vychovávateľ v bočnom menu
+    assert html.count('class="avatar') == 1  # len vychovavatel v bocnom menu

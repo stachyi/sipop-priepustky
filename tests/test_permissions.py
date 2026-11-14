@@ -32,7 +32,7 @@ class TestManagedGroups:
             source=Coverage.Source.MANUAL,
         )
         assert other in managed_groups(educator)
-        # po skončení obdobia prístup zanikne
+        # po skonceni obdobia pristup zanikne
         assert other not in managed_groups(educator, at=now + timedelta(hours=2))
 
     def test_coverage_ignored_while_grantee_is_absent(self):

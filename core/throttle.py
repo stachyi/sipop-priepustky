@@ -1,4 +1,4 @@
-"""Jednoduché obmedzenie pokusov (heslo, PIN) cez cache Djanga – bez ďalšej knižnice."""
+"""Obmedzenie pokusov (heslo, PIN) cez cache Djanga."""
 
 from django.core.cache import cache
 
@@ -19,7 +19,7 @@ def register_failure(scope: str, ident: str) -> None:
     cache.add(key, 0, LOCK_SECONDS)
     try:
         cache.incr(key)
-    except ValueError:  # kľúč medzitým vypršal
+    except ValueError:  # kluc medzitym vyprsal
         cache.set(key, 1, LOCK_SECONDS)
 
 

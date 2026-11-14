@@ -1,5 +1,3 @@
-"""Obrazovky suplovania pre vychovávateľa (mobilná sekcia „Viac“)."""
-
 from django.contrib import messages
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.db.models import Q
@@ -19,7 +17,6 @@ EDUCATOR = User.Role.EDUCATOR
 
 @role_required(EDUCATOR)
 def more(request):
-    """Rozcestník: suplovanie (moje, za mňa), neprítomnosti, preferovaní, kolektívky."""
     now = timezone.now()
     me = request.user
     coverages = (
@@ -41,7 +38,6 @@ def more(request):
 @require_POST
 @role_required(EDUCATOR)
 def coverage_cancel(request, pk: int):
-    """Zrušiť suplovanie môže vychovávateľ skupiny alebo samotný zástup."""
     coverage = get_object_or_404(Coverage.objects.select_related("group"), pk=pk)
     if request.user.pk not in (coverage.group.educator_id, coverage.grantee_id):
         raise PermissionDenied
@@ -55,7 +51,6 @@ def coverage_cancel(request, pk: int):
 
 
 def _save(request, form, action) -> bool:
-    """Spustí službu; chybu z biznis pravidiel zobrazí vo formulári."""
     try:
         action()
     except ValidationError as exc:

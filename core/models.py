@@ -3,7 +3,7 @@ from django.db import models
 
 
 class AuditLog(models.Model):
-    """Záznam o zmene: kto (účet), za koho (vybraný vychovávateľ v zborovni), čo a kedy."""
+    """Kto (ucet), za koho (vychovavatel v zborovni), co a kedy."""
 
     actor = models.ForeignKey(
         settings.AUTH_USER_MODEL,

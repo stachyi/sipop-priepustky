@@ -1,5 +1,3 @@
-"""Typické chyby webov: zámok prihlásenia, vypršané prihlásenie pri HTMX, favicon, potvrdenia."""
-
 import pytest
 from django.test import RequestFactory
 from django.urls import reverse
@@ -12,7 +10,7 @@ pytestmark = pytest.mark.django_db
 
 
 def test_production_cache_is_shared_between_processes():
-    # gunicorn beží vo viacerých procesoch – zámok po zlých heslách musí byť v spoločnej cache
+    # gunicorn bezi vo viacerych procesoch
     from config import settings as project_settings
 
     backend = project_settings.CACHES["default"]["BACKEND"]
@@ -47,7 +45,7 @@ class TestClientIp:
 
 
 def test_lockout_is_per_visitor_not_per_account(client, settings):
-    # päť zlých hesiel z jednej adresy nesmie zamknúť spoločný účet vrátnice pre všetkých
+    # 5 zlych hesiel z jednej IP nesmie zamknut spolocny ucet pre vsetkych
     settings.BEHIND_PROXY = True
     make_user(User.Role.GATEKEEPER, username="vratnik")
     for _ in range(5):

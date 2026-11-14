@@ -1,8 +1,6 @@
-"""HTMX a vypršané prihlásenie, hlavička Content-Security-Policy.
+"""HTMX presmerovanie po vyprsani prihlasenia a hlavicka CSP.
 
-Keď HTMX požiadavku (napr. „Odišiel“ na vrátnici) presmeruje Django na prihlásenie, HTMX by
-presmerovanie poslušne nasledoval a prihlasovaciu stránku vložil do riadku tabuľky. Namiesto
-toho vrátime hlavičku HX-Redirect – HTMX potom presmeruje celú stránku.
+Bez HX-Redirect by HTMX vlozil prihlasovaciu stranku do riadku tabulky.
 """
 
 from django.conf import settings
@@ -23,8 +21,7 @@ class HtmxLoginRedirectMiddleware:
         return response
 
 
-# Prehliadač spustí len naše vlastné skripty zo /static/. Keby sa do stránky niekde dostal
-# podstrčený <script> (napr. cez meno žiaka), nevykoná sa. Písmo ide z Google Fonts.
+# len nase skripty zo /static/, podstrceny <script> sa nevykona
 CONTENT_SECURITY_POLICY = "; ".join(
     [
         "default-src 'self'",

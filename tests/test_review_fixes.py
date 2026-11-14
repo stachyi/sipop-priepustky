@@ -1,5 +1,3 @@
-"""Regresné testy pre nálezy z finálneho code review."""
-
 from datetime import timedelta
 from unittest import mock
 
@@ -30,8 +28,6 @@ def _approved(student, start, end):
 
 
 class TestStaffroomCannotUseEducatorActions:
-    """#1: zdieľaný účet nesmie obísť výber vychovávateľa a AuditLog."""
-
     @pytest.mark.parametrize("name", ["approve", "reject"])
     def test_pass_decisions_forbidden(self, client, name):
         student = make_student()
@@ -55,8 +51,6 @@ class TestStaffroomCannotUseEducatorActions:
 
 
 class TestStaleHomeDeparture:
-    """#2: starý nespracovaný odchod domov nesmie prebiť platnú priepustku."""
-
     def test_old_report_without_return_date_is_ignored(self):
         student = make_student()
         HomeDeparture.objects.create(
@@ -83,8 +77,6 @@ class TestStaleHomeDeparture:
 
 
 class TestPrefillUsesCurrentStatus:
-    """#3: kto sa už vrátil, nesmie byť v kontrole zamknutý ako „na priepustke"."""
-
     def test_returned_student_is_not_locked(self):
         educator = make_educator()
         group = make_group(educator=educator)
@@ -115,8 +107,6 @@ class TestPrefillUsesCurrentStatus:
 
 
 class TestAutoAssignmentGaps:
-    """#4: čiastočné alebo neplatné suplovanie nebráni auto-prideleniu."""
-
     def test_partial_coverage_does_not_block(self):
         absent = make_educator()
         group = make_group(educator=absent)
@@ -155,7 +145,6 @@ class TestAutoAssignmentGaps:
 
 
 def test_staffroom_change_is_atomic():
-    """#5: ak zlyhá zápis do AuditLog, nezostane ani StatusEvent."""
     student = make_student()
     with (
         mock.patch("core.staffroom.log_action", side_effect=RuntimeError("db")),
@@ -168,8 +157,6 @@ def test_staffroom_change_is_atomic():
 
 
 class TestGateIdempotent:
-    """#6: dvojité stlačenie nevytvorí duplicitnú históriu."""
-
     def test_double_arrival_creates_one_event(self):
         student = make_student()
         gate = make_user(User.Role.GATEKEEPER)
@@ -189,7 +176,6 @@ class TestGateIdempotent:
 
 
 def test_evening_pass_can_cross_midnight(client):
-    """#9: priepustka po 20:00 môže skončiť po polnoci."""
     student = make_student()
     client.force_login(student.user)
     client.post(
@@ -202,7 +188,6 @@ def test_evening_pass_can_cross_midnight(client):
 
 
 def test_login_lockout_is_per_client_address(client):
-    """#10: zlé heslá z jedného počítača nezamknú účet pre iný počítač."""
     cache.clear()
     user = make_user(User.Role.GATEKEEPER)
     for _ in range(5):
@@ -215,7 +200,6 @@ def test_login_lockout_is_per_client_address(client):
 
 
 def test_admin_set_home_source_is_staffroom_like(client):
-    """#11: admin nie je „vychovávateľ" – zdroj eventu zodpovedá role."""
     admin = make_user(User.Role.ADMIN)
     student = make_student()
     client.force_login(admin)
