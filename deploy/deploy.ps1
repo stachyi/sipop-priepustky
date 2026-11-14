@@ -11,6 +11,8 @@ param(
     [string]$PasswordFile = "$env:USERPROFILE\.ssh\sipop_vm_heslo.txt"
 )
 $ErrorActionPreference = "Stop"
+# text posielaný do ssh bez BOM (inak by bol BOM súčasťou hesla pre sudo)
+$OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $repo = Split-Path -Parent $PSScriptRoot
 $vbox = "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
 
