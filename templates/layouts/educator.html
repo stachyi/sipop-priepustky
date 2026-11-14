@@ -1,6 +1,5 @@
 {% extends "base.html" %}
 {% load sipop %}
-{# Rozloženie vychovávateľa (a admina): desktop tmavé bočné menu, mobil horná lišta + spodná lišta #}
 {% block body %}
 {% with name=request.resolver_match.url_name %}
 <a class="skip-link" href="#obsah">Preskočiť na obsah</a>
@@ -17,7 +16,7 @@
       {% endif %}
       <a href="{% url 'notifications' %}" {% if name == 'notifications' %}aria-current="page"{% endif %}>{% icon "bell" %}Upozornenia{% if unread_count %}<span class="nav-count">{{ unread_count }}</span>{% endif %}</a>
       {% if not user.is_educator %}
-        {# administrátor: ostatné pracoviská a správa údajov #}
+        {# admin: ostatne pracoviska a sprava #}
         <span class="nav-label">Pracoviská</span>
         <a href="{% url 'gate:board' %}">{% icon "door" %}Vrátnica</a>
         <a href="{% url 'staffroom:select' %}">{% icon "check-list" %}Zborovňa</a>

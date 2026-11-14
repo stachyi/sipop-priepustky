@@ -1,11 +1,7 @@
 #!/usr/bin/env bash
-# Inštalácia a aktualizácia SIPOP Priepustky na Debian 13 (spúšťa sa ako root, opakovane bezpečne).
-#
-#   sudo bash /srv/sipop/app/deploy/setup.sh          # inštalácia / aktualizácia po nahratí kódu
-#   sudo bash /srv/sipop/app/deploy/setup.sh --demo   # navyše naplní demo dáta
-#
-# Kód musí byť v /srv/sipop/app (nahrá ho deploy/deploy.ps1 z Windows).
-# Tajomstvá (.env, heslá) vznikajú až tu na serveri a nikdy neopúšťajú server.
+# instalacia aj aktualizacia na Debian 13, spusta sa ako root, da sa opakovat
+#   sudo bash /srv/sipop/app/deploy/setup.sh [--demo]
+# .env a hesla vznikaju len na serveri
 set -euo pipefail
 
 APP=/srv/sipop/app
@@ -83,7 +79,7 @@ manage check --deploy --fail-level ERROR
 if $DEMO; then
     say "Demo dáta"
     manage seed_demo --force
-    # superadmin nesmie mať známe demo heslo, keď je aplikácia verejne dostupná
+    # superadmin nesmie mat zname demo heslo
     if [[ ! -f $SECRETS/admin-heslo ]]; then rand 18 > "$SECRETS/admin-heslo"; chmod 600 "$SECRETS/admin-heslo"; fi
     ADMIN_PASS=$(cat "$SECRETS/admin-heslo") manage shell -c \
         "import os; from accounts.models import User; u=User.objects.get(username='admin'); u.set_password(os.environ['ADMIN_PASS']); u.save()"

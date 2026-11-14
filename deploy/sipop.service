@@ -1,4 +1,3 @@
-# Django aplikácia cez gunicorn. Inštaluje sa do /etc/systemd/system/ (robí to setup.sh).
 [Unit]
 Description=SIPOP Priepustky (gunicorn)
 After=network.target postgresql.service
@@ -12,7 +11,7 @@ ExecStart=/srv/sipop/venv/bin/gunicorn config.wsgi:application \
     --bind 127.0.0.1:8001 --workers 3 --timeout 60 \
     --access-logfile - --error-logfile -
 Restart=on-failure
-# zabezpečenie: služba nemôže meniť systém ani kód
+# sluzba nemoze menit system ani kod
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=true

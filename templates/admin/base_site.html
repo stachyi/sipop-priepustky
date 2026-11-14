@@ -1,5 +1,4 @@
 {% extends "admin/base.html" %}
-{# Administrácia Djanga s odkazmi späť do aplikácie #}
 {% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | SIPOP – administrácia{% endblock %}
 {% block branding %}
 <div id="site-name"><a href="{% url 'admin:index' %}">SIPOP – administrácia</a></div>

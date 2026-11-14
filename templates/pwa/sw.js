@@ -1,6 +1,4 @@
-{% load static %}// SIPOP Priepustky – service worker
-// Statika: najprv z cache. Stránky: najprv zo siete, bez siete offline stránka.
-// Osobné údaje (stránky aplikácie) sa do cache neukladajú.
+{% load static %}// statika najprv z cache, stranky najprv zo siete (osobne udaje sa necachuju)
 const CACHE = "sipop-{{ cache_version }}";
 const OFFLINE_URL = "/offline/";
 const ASSETS = [
@@ -47,13 +45,12 @@ self.addEventListener("fetch", (event) => {
   }
 });
 
-// Web Push: zobrazenie upozornenia a otvorenie odkazu po kliknutí
+// Web Push
 self.addEventListener("push", (event) => {
   let data = { title: "SIPOP Priepustky", body: "", url: "/" };
   try {
     data = Object.assign(data, event.data.json());
   } catch (e) {
-    /* prázdna alebo neplatná správa – zobrazí sa všeobecný text */
   }
   event.waitUntil(
     self.registration.showNotification(data.title, {

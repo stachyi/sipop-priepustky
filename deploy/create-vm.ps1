@@ -1,9 +1,6 @@
-# Vytvorí VM „sipop-server“ a automaticky do nej nainštaluje Debian (bez grafického prostredia).
-#
+# vytvori VM sipop-server s Debianom (bezobsluzna instalacia, 15-30 min)
 #   powershell -ExecutionPolicy Bypass -File deploy\create-vm.ps1 -Iso C:\cesta\debian-13.x-amd64-netinst.iso
-#
-# Potrebuje: SSH kľúč %USERPROFILE%\.ssh\sipop_vm(.pub) a heslo v %USERPROFILE%\.ssh\sipop_vm_heslo.txt.
-# Inštalácia beží bez okna 15–30 min; VM sa potom sama reštartuje a ohlási IP adresu.
+# treba SSH kluc ~\.ssh\sipop_vm(.pub) a heslo v ~\.ssh\sipop_vm_heslo.txt
 param(
     [Parameter(Mandatory)] [string]$Iso,
     [string]$Name = "sipop-server",
@@ -12,15 +9,14 @@ param(
     [int]$DiskMb = 20480
 )
 $ErrorActionPreference = "Stop"
-# Na tomto PC je zapnutá izolácia jadra (VBS), VirtualBox preto beží cez Hyper-V (NEM).
-# V tomto režime sa inštalátor s 2 CPU zasekával pri delení disku – 1 CPU funguje spoľahlivo.
+# VirtualBox tu bezi cez Hyper-V (VBS), s 2 CPU sa instalator zasekaval
 $vb = "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
 $templates = "C:\Program Files\Oracle\VirtualBox\UnattendedTemplates"
 $dir = Join-Path "$env:USERPROFILE\VirtualBox VMs" $Name
 $pw = (Get-Content "$env:USERPROFILE\.ssh\sipop_vm_heslo.txt" -Raw).Trim()
 $key = (Get-Content "$env:USERPROFILE\.ssh\sipop_vm.pub" -Raw).Trim()
 
-# Šablóna VirtualBoxu + balík sudo (minimálna inštalácia ho nemá)
+# minimalna instalacia nema sudo
 $template = Join-Path $env:TEMP "sipop_debian_preseed.cfg"
 (Get-Content "$templates\debian_preseed.cfg" -Raw) -replace "pkgsel/include string openssh-server", "pkgsel/include string openssh-server sudo" |
     Set-Content -Encoding ascii $template
@@ -33,8 +29,7 @@ $template = Join-Path $env:TEMP "sipop_debian_preseed.cfg"
 & $vb storageattach $Name --storagectl SATA --port 0 --device 0 --type hdd --medium "$dir\$Name.vdi"
 & $vb storagectl $Name --name IDE --add ide
 
-# Príkaz po inštalácii beží v prostredí inštalátora – do nového systému sa dostane cez chroot /target.
-# Skript je v base64, aby ho nepoškodili úvodzovky pri odovzdávaní z PowerShellu.
+# bezi v instalatore, do systemu cez chroot /target; base64 kvoli uvodzovkam v PowerShelli
 $script = @"
 mkdir -p /home/sipop/.ssh
 echo '$key' > /home/sipop/.ssh/authorized_keys

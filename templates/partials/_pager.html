@@ -1,5 +1,4 @@
 {% load sipop %}
-{# Stránkovanie dlhých zoznamov (upozornenia, priepustky). Zobrazí sa len pri viac ako 1 strane. #}
 {% if page.has_other_pages %}
 <nav class="pager" aria-label="Strany">
   {% if page.has_previous %}<a class="btn secondary small" href="?strana={{ page.previous_page_number }}">{% icon "chevron-left" %}Novšie</a>{% else %}<span></span>{% endif %}

@@ -1,3 +1,3 @@
 #!/bin/sh
-# Vypíše aktuálnu verejnú adresu rýchleho tunela.
+# vypise aktualnu verejnu adresu tunela
 journalctl -u cloudflared-quick --no-pager -o cat | grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' | tail -n 1

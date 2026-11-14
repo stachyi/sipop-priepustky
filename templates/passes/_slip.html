@@ -1,4 +1,4 @@
-{% load sipop %}{# Priepustka ako lístok s perforáciou. Parametre: p, show_student (meno a skupina žiaka) #}
+{% load sipop %}{# parametre: p, show_student #}
 <article class="ticket {{ p.status }}" id="slip-{{ p.pk }}">
   <div class="ticket-date">
     <span class="d">{{ p.valid_from|relday }}</span>

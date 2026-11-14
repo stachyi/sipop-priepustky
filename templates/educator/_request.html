@@ -1,4 +1,4 @@
-{% load sipop %}{# Žiadosť o priepustku (karta, HTMX ju po rozhodnutí vymení). Parametre: p, can_decide #}
+{% load sipop %}{# parametre: p, can_decide #}
 <article class="request {% if p.status != 'pending' %}done{% endif %}" id="req-{{ p.pk }}">
   <div class="request-head">
     <div><div class="name">{{ p.student }}</div><div class="meta">{{ p.student.group }}</div></div>

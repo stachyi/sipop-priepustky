@@ -4,7 +4,7 @@
 {% block desk_title %}Vrátnica{% endblock %}
 {% block desk_meta %}{% now "l j. n., H:i" %}{% endblock %}
 {% block content %}
-{# Po zmene stavu (udalosť gate-changed z odpovede servera) sa znova načítajú počty, záložky a upozornenia #}
+{# po udalosti gate-changed zo servera sa obnovia pocty, zalozky a upozornenia #}
 <div class="stats" id="gate-stats" hx-get="{{ request.get_full_path }}" hx-trigger="gate-changed from:body" hx-select="#gate-stats" hx-select-oob="#gate-tabs,#gate-alerts" hx-swap="outerHTML">
   <div class="stat"><span class="ic tone-in_dorm">{% icon "home" %}</span><div><span class="label">Na internáte</span><span class="value">{{ counts.in_dorm }}<span class="of"> / {{ total }}</span></span></div></div>
   <div class="stat"><span class="ic tone-on_pass">{% icon "ticket" %}</span><div><span class="label">Na priepustke</span><span class="value">{{ counts.on_pass }}</span></div></div>

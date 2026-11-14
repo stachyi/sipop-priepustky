@@ -24,7 +24,7 @@
   </nav>
 </div>
 {% endwith %}
-{# po nečinnosti app.js stránku obnoví a server ju zobrazí zamknutú #}
+{# po necinnosti app.js stranku obnovi a server ju zobrazi zamknutu #}
 <span hidden data-idle-reload="{{ staffroom_lock_seconds|default:300 }}"></span>
 {% block staff_content %}{% endblock %}
 {% endblock %}

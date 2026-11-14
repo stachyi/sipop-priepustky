@@ -1,5 +1,4 @@
-# Rýchly Cloudflare Tunnel bez účtu: verejná HTTPS adresa *.trycloudflare.com.
-# Adresa sa pri každom reštarte zmení – zistíš ju príkazom: sudo sipop-url
+# tunel bez uctu, adresa *.trycloudflare.com sa po restarte zmeni (sudo sipop-url)
 [Unit]
 Description=Cloudflare quick tunnel pre SIPOP
 After=network-online.target nginx.service
