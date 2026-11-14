@@ -240,3 +240,19 @@ Cieľ: aby aplikácia nepôsobila ako vygenerovaná. Dizajn ostal, nahradili sa 
   profil). Ostávajú len pri vychovávateľoch. Riadok žiaka (`.person`) má mriežku bez stĺpca pre avatar.
 - Vedome bez zmeny: ikony v tlačidlách, štatistické dlaždice, domov žiaka, hory, písmo, farby.
 - Testy `tests/test_copy.py` strážia texty prihlásenia a že vrátnica ani prehľad nemajú krúžky žiakov.
+
+## Zarovnanie a konzistencia ikon (2026-11-14)
+
+Podľa zásad z dizajnových systémov (jedna hrúbka čiary pre celú sadu ikon, malá stupnica veľkostí,
+ikona pri texte zarovnaná na stred, spoločné zarovnávacie línie):
+
+- **Ikony:** čiara má na obrazovke vždy 1,75 px (`vector-effect: non-scaling-stroke`) – predtým boli
+  28px ikony ťažšie a malé tenšie. Stupnica 16 / 20 / 24 / 28 px (zrušená osamotená 15px). Medzera ikona–text
+  všade 0,5 rem.
+- **Význam ikon:** „Na priepustke“ má ikonu priepustky (nie šípku „Odišiel“), Vrátnica v menu má ikonu dverí,
+  „Vychovávateľ chýba“ ikonu osoby s krížikom (kalendár znamená v aplikácii akcie).
+- **Lišty v línii s obsahom:** logo a tlačidlá hornej lišty (žiak, vychovávateľ na mobile, vrátnica,
+  zborovňa) začínajú a končia tam, kde stĺpec obsahu (premenné `--col`, `--gutter`). Zvonček je
+  zarovnaný opticky – presahuje len jeho dotyková plocha, nie samotná ikona.
+- **Karty:** jedno vnútorné odsadenie 1 rem, takže ikony a texty kariet pod sebou ležia v jednej línii.
+- **Vrátnica:** panel upozornení začína presne pod poslednou dlaždicou štatistík (spoločná 4-stĺpcová mriežka).
