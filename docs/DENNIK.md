@@ -209,3 +209,21 @@ Automatický audit (Playwright): každá stránka každej roly v šírkach 360 /
 - Známe obmedzenia z fázy 4 (#7, #12, #13) ostávajú.
 - `pyright` nie je vo venv nainštalovaný, v tejto kontrole nebežal.
 - Žiadna nová knižnica.
+
+## Nasadenie na server vo VirtualBoxe (2026-11-14)
+
+Aplikácia beží na samostatnej VM `sipop-server` (Debian 13, gunicorn + nginx + PostgreSQL) a verejne cez
+Cloudflare Tunnel s HTTPS. Postup a architektúra sú v `docs/nasadenie.md`.
+
+**Problémy pri nasadzovaní**
+
+| Problém | Príčina | Riešenie |
+|---|---|---|
+| Prvá inštalácia Debianu nainštalovala celé GNOME. | Šablóna VirtualBoxu nechá predvolený výber balíkov. | `--package-selection-adjustment=minimal` a vlastná šablóna s `sudo`. |
+| SSH kľúč sa nezapísal do nového systému. | Príkaz po inštalácii beží v prostredí inštalátora. | `chroot /target`, skript v base64 (PowerShell kazí úvodzovky). |
+| Inštalátor zamrzol pri delení disku. | Izolácia jadra (VBS) → VirtualBox beží cez Hyper-V (NEM), s 2 CPU sa zasekáva. | VM má 1 CPU. |
+| `deploy.ps1` nenašiel IP adresu VM. | `guestproperty get` vo VirtualBoxe 7.2 vracia „No value set!“. | IP sa číta z `guestproperty enumerate`. |
+| sudo odmietalo heslo. | PowerShell 5.1 posiela do rúry BOM a CRLF. | Server ich pred sudo odstráni (`sed`). |
+
+**Overené:** prihlasovacia stránka cez nginx (200), prihlásenie žiaka cez verejnú HTTPS adresu, service worker,
+statické súbory, hlavičky HSTS a `X-Frame-Options`. `check --deploy` hlási len `SECURE_HSTS_PRELOAD`.
