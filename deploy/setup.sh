@@ -76,6 +76,7 @@ say "Python prostredie"
 manage() { (cd "$APP" && "$VENV/bin/python" manage.py "$@"); }
 manage generate_vapid
 manage migrate --noinput
+manage createcachetable
 manage collectstatic --noinput -v 0
 manage check --deploy --fail-level ERROR
 

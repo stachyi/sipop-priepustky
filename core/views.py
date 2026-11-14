@@ -50,13 +50,13 @@ def staffroom_select(request):
         if educator is None:
             error = "Vyberte svoje meno zo zoznamu."
         elif throttle.is_locked("pin", ident):
-            error = "Príliš veľa nesprávnych PIN-ov. Skús to znova o 15 minút."
+            error = "Príliš veľa nesprávnych PIN-ov. Skúste to znova o 15 minút."
         elif staffroom.select_educator(request, educator, request.POST.get("pin", "")):
             throttle.reset("pin", ident)
             return redirect("staffroom:summary")
         else:
             throttle.register_failure("pin", ident)
-            error = "Nesprávny PIN. Skús to znova."
+            error = "Nesprávny PIN. Skúste to znova."
     return render(request, "staffroom/select.html", {"educators": educators, "error": error})
 
 

@@ -1,6 +1,8 @@
 from django.contrib import admin
 from django.contrib.auth import views as auth_views
+from django.templatetags.static import static
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 from accounts.auth import SipopLoginView
 from core import pwa
@@ -22,4 +24,6 @@ urlpatterns = [
     path("sw.js", pwa.service_worker, name="service_worker"),
     path("offline/", pwa.offline, name="offline"),
     path("admin/", admin.site.urls),
+    # prehliadače a roboty žiadajú /favicon.ico automaticky – inak by v logoch pribúdali 404
+    path("favicon.ico", RedirectView.as_view(url=static("icons/favicon.png"), permanent=True)),
 ]

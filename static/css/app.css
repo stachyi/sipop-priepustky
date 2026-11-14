@@ -548,6 +548,15 @@ table.table { width: 100%; border-collapse: collapse; }
 .banner.warn { background: var(--warn-bg); color: #6b3e00; }
 .banner.error { background: var(--bad-bg); color: #8f1923; }
 
+/* Hláška pri neúspešnej HTMX akcii (app.js) – nad spodnou lištou, zmizne sama */
+.net-error {
+  position: fixed; left: 50%; bottom: calc(5.5rem + env(safe-area-inset-bottom)); z-index: 60; transform: translateX(-50%);
+  width: max-content; max-width: calc(100% - 2rem); padding: .75rem 1rem; border-radius: var(--r);
+  background: var(--ink); color: #fff; font-weight: 600; font-size: .93rem; box-shadow: var(--shadow-lg);
+}
+.net-error[hidden] { display: none; }
+@media (min-width: 64rem) { .net-error { bottom: 1.5rem; } }
+
 /* ================= PRIHLÁSENIE ================= */
 
 .login-page { min-height: 100vh; display: grid; background: var(--surface); }

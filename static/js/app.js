@@ -1,4 +1,63 @@
-// SIPOP Priepustky – PWA a Web Push. Bez knižníc, aby sa to dalo vysvetliť riadok po riadku.
+// SIPOP Priepustky – formuláre, chyby siete, PWA a Web Push. Bez knižníc, aby sa to dalo
+// vysvetliť riadok po riadku.
+
+// Formuláre: potvrdenie nevratných akcií a ochrana pred dvojitým odoslaním
+(function () {
+  "use strict";
+
+  document.addEventListener("submit", function (event) {
+    var form = event.target;
+    // <form data-confirm="Naozaj…?"> – nevratná akcia sa spýta pred odoslaním
+    if (form.dataset.confirm && !window.confirm(form.dataset.confirm)) {
+      event.preventDefault();
+      return;
+    }
+    // HTMX formuláre si tlačidlá vypínajú samy (hx-disabled-elt)
+    if (form.hasAttribute("hx-post") || form.hasAttribute("hx-get")) return;
+    // vypnúť až po odoslaní, inak by sa stratila hodnota stlačeného tlačidla
+    setTimeout(function () {
+      form.querySelectorAll("button[type=submit], button:not([type])").forEach(function (b) { b.disabled = true; });
+    }, 0);
+  });
+
+  // Návrat tlačidlom Späť ukáže stránku z pamäte prehliadača – tlačidlá musia znova fungovať
+  window.addEventListener("pageshow", function () {
+    document.querySelectorAll("form button[disabled]").forEach(function (b) {
+      if (!b.hasAttribute("data-keep-disabled")) b.disabled = false;
+    });
+  });
+})();
+
+// HTMX: keď akcia zlyhá (výpadok siete, chyba servera), povedať to – inak by sa nestalo nič
+(function () {
+  "use strict";
+
+  var box;
+  function show(text) {
+    if (!box) {
+      box = document.createElement("div");
+      box.className = "net-error";
+      box.setAttribute("role", "alert");
+      document.body.appendChild(box);
+    }
+    box.textContent = text;
+    box.hidden = false;
+    clearTimeout(box.timer);
+    box.timer = setTimeout(function () { box.hidden = true; }, 6000);
+  }
+
+  document.addEventListener("htmx:sendError", function () {
+    show("Zmena sa neuložila – chýba pripojenie na internet.");
+  });
+  document.addEventListener("htmx:responseError", function (event) {
+    var code = event.detail.xhr.status;
+    show(code === 403
+      ? "Zmena sa neuložila – na túto akciu chýba oprávnenie."
+      : "Zmena sa neuložila (chyba servera " + code + "). Pomôže obnoviť stránku.");
+  });
+})();
+
+// PWA a Web Push
 (function () {
   "use strict";
 
