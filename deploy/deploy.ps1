@@ -4,22 +4,25 @@ param(
     [switch]$Demo,
     [string]$VmName = "sipop-server",
     [string]$Key = "$env:USERPROFILE\.ssh\sipop_vm",
-    [string]$PasswordFile = "$env:USERPROFILE\.ssh\sipop_vm_heslo.txt"
+    [string]$PasswordFile = "$env:USERPROFILE\.ssh\sipop_vm_heslo.txt",
+    # VM ma NAT, SSH je presmerovane na localhost:2222
+    [string]$HostName = "127.0.0.1",
+    [int]$Port = 2222
 )
 $ErrorActionPreference = "Stop"
 $repo = Split-Path -Parent $PSScriptRoot
 $vbox = "C:\Program Files\Oracle\VirtualBox\VBoxManage.exe"
 
-# guestproperty get vo VirtualBoxe 7.2 nefunguje, enumerate ano
-$line = & $vbox guestproperty enumerate $VmName | Select-String "Net/0/V4/IP\s*=" | Select-Object -First 1
-$ip = if ($line -match "'([\d.]+)'") { $Matches[1] } else { "" }
-if ($ip -notmatch "^\d+\.\d+\.\d+\.\d+$") { throw "VM '$VmName' nebeží alebo ešte nemá IP adresu." }
-Write-Host "VM: $ip"
+if (-not (& $vbox showvminfo $VmName --machinereadable | Select-String '^VMState="running"')) {
+    throw "VM '$VmName' nebeží."
+}
+$ip = $HostName
+Write-Host "VM: ${ip}:$Port"
 
 $archive = Join-Path $env:TEMP "sipop-app.tar.gz"
 git -C $repo archive --format=tar.gz -o $archive HEAD
 $ssh = @("-i", $Key, "-o", "StrictHostKeyChecking=accept-new", "-o", "BatchMode=yes")
-scp @ssh $archive "sipop@${ip}:/tmp/sipop-app.tar.gz"
+scp @ssh -P $Port $archive "sipop@${ip}:/tmp/sipop-app.tar.gz"
 Remove-Item $archive
 
 # .env a staticfiles na serveri ostavaju
@@ -28,7 +31,7 @@ $flag = if ($Demo) { "--demo" } else { "" }
 $remote = "sed -e '1s/^\xEF\xBB\xBF//' -e 's/\r$//' | sudo -S -p '' bash -c 'mkdir -p /srv/sipop/app && find /srv/sipop/app -mindepth 1 -maxdepth 1 ! -name .env ! -name staticfiles -exec rm -rf {} + && tar -xzf /tmp/sipop-app.tar.gz -C /srv/sipop/app && rm /tmp/sipop-app.tar.gz && bash /srv/sipop/app/deploy/setup.sh $flag'"
 # varovania zo servera idu na stderr, pri "Stop" by skript skoncil v polovici setup.sh
 $ErrorActionPreference = "Continue"
-(Get-Content $PasswordFile -Raw).Trim() | ssh @ssh "sipop@$ip" $remote 2>&1 | ForEach-Object {
+(Get-Content $PasswordFile -Raw).Trim() | ssh @ssh -p $Port "sipop@$ip" $remote 2>&1 | ForEach-Object {
     if ($_ -is [System.Management.Automation.ErrorRecord]) { $_.Exception.Message } else { $_ }
 }
 if ($LASTEXITCODE -ne 0) { throw "Nasadenie zlyhalo (kód $LASTEXITCODE)." }

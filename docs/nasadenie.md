@@ -40,7 +40,9 @@ Mobil / prehliadač ──HTTPS──► Cloudflare ──tunel──► VM „s
   hardvérovú virtualizáciu (VT-x), takže VirtualBox beží cez Hyper-V (režim NEM – v `VBox.log`:
   „VT-x is not available, fall back to NEM“). V tomto režime sa VM s 2 CPU zasekávala; s 1 CPU
   beží stabilne. Pre malú školskú aplikáciu 1 CPU stačí.
-- Sieť **bridged** (Realtek USB GbE) – VM má vlastnú IP v domácej sieti, kvôli SSH z počítača.
+- Sieť **NAT** s presmerovaním portov: SSH na `127.0.0.1:2222`, web na `127.0.0.1:8080`.
+  Pôvodne bola bridged cez USB ethernet, ale bez zapojeného adaptéra sa VM nedala spustiť.
+  Tunel Cloudflare potrebuje len odchádzajúce spojenie, takže NAT funguje na akejkoľvek sieti.
 - Používateľ `sipop` (sudo). Prihlasovanie cez SSH kľúč `%USERPROFILE%\.ssh\sipop_vm`,
   heslo používateľa je v `%USERPROFILE%\.ssh\sipop_vm_heslo.txt` (len na tomto počítači).
 - Vytvorená automaticky skriptom `deploy/create-vm.ps1` (`VBoxManage unattended install`, Guest Additions).
@@ -63,7 +65,7 @@ powershell -ExecutionPolicy Bypass -File deploy\deploy.ps1
 
 Verejná adresa (mení sa pri každom reštarte tunela / VM):
 ```powershell
-ssh -i $env:USERPROFILE\.ssh\sipop_vm sipop@<IP-VM> sipop-url
+ssh -i $env:USERPROFILE\.ssh\sipop_vm -p 2222 sipop@127.0.0.1 sudo sipop-url
 ```
 
 Logy na serveri:
