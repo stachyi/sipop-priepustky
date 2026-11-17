@@ -1,4 +1,4 @@
-# ruff: noqa: E501 (dlhe riadky su v JavaScripte)
+# ruff: noqa: E501
 """Audit obrazoviek: kazda stranka kazdej roly v piatich sirkach, mys aj dotyk.
 
 Pouzitie (server na http://127.0.0.1:8000, data zo seed_demo):

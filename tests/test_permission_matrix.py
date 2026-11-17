@@ -69,10 +69,10 @@ def test_get_as_every_role(client, world, namespace, name):
         personal = namespace == "educator" and name in EDUCATOR_ONLY
         allowed = role in ALLOWED[namespace] and not (personal and role != User.Role.EDUCATOR)
         if allowed:
-            assert status in OK, f"{role} GET {url} → {status}"
+            assert status in OK, f"{role} GET {url} -> {status}"
         else:
             # adresy len pre POST odmietnu GET este pred kontrolou roly
-            assert status in (403, 405), f"{role} GET {url} → {status} (čakal som 403)"
+            assert status in (403, 405), f"{role} GET {url} -> {status} (čakal som 403)"
 
 
 @pytest.mark.parametrize(("namespace", "name"), list(_routes()))
@@ -82,9 +82,9 @@ def test_empty_post_as_every_role_never_crashes(client, world, namespace, name):
     for role, user in users.items():
         client.force_login(user)
         status = client.post(url).status_code
-        assert status in OK | {403, 404}, f"{role} POST {url} → {status}"
+        assert status in OK | {403, 404}, f"{role} POST {url} -> {status}"
         if role not in ALLOWED[namespace]:
-            assert status == 403, f"{role} POST {url} → {status} (čakal som 403)"
+            assert status == 403, f"{role} POST {url} -> {status} (čakal som 403)"
 
 
 @pytest.mark.parametrize("path", ["/ziak/", "/vychovavatel/", "/vratnica/", "/zborovna/suhrn/"])

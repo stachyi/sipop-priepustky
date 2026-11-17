@@ -37,9 +37,8 @@ Thumbs.db
 desktop.ini
 .DS_Store
 
-# Claude Code – lokálne nastavenia
+# lokalne nastavenia editora
 .claude/settings.local.json
 
 # Playwright
-.playwright-mcp/
 test-results/

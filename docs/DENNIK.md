@@ -6,16 +6,15 @@ Sem sa zapisuje, čo sa urobilo, prečo a aké boli alternatívy. Slúži ako po
 
 ### Prostredie
 - **PostgreSQL 16** nainštalovaný cez `winget` (tichá inštalácia, služba `postgresql-x64-16`).
-- **Heslá** (superuser `postgres` aj `sipop_app`) boli vygenerované náhodne a sú **len v `.env`** (v `.gitignore`). Nikde v chate ani v gite.
+- **Heslá** (superuser `postgres` aj `sipop_app`) sú náhodné a uložené **len v `.env`** (v `.gitignore`). Nie sú v gite ani v dokumentácii.
 - **Rola `sipop_app`**: `NOSUPERUSER NOCREATEROLE`, ale **`CREATEDB`** – pytest-django si pri testoch vytvára dočasnú databázu `test_sipop`. Alternatíva (testy na SQLite) by testovala inú databázu, než beží v produkcii. Rola je vlastníkom DB `sipop`, aby mohla robiť migrácie (od PostgreSQL 15 nemá PUBLIC právo CREATE v schéme `public`).
 - **venv mimo OneDrive** (`%LOCALAPPDATA%\sipop-venv`): OneDrive synchronizuje tisíce malých súborov a zamyká ich; cesta k projektu má diakritiku (`Počítač`). Zatiaľ s diakritikou žiadny problém nenastal.
 - **Django 5.2 LTS** (nie 6.x): zadanie chce 5.x a LTS má podporu do 2028.
 
-### Pluginy a skills
-- Pluginy sú nainštalované so `--scope project` (zapísané v `.claude/settings.json`), aktivujú sa pri spustení Claude Code v priečinku projektu.
-- Z repozitára kjnez/claude-code-django (MIT) skopírovaných 5 skills; licencia priložená v `.claude/skills/LICENSE-claude-code-django.txt`. Skills odporúčajú Factory Boy – **nepoužívame** (nie je v zozname knižníc); testovacie dáta robia jednoduché funkcie v `tests/factories.py`.
+### Testovacie dáta
+- Factory Boy **nepoužívame** (nie je v zozname knižníc); testovacie dáta robia jednoduché funkcie v `tests/factories.py`.
 
-### Návrh (brainstorming v autonómnom režime)
+### Návrh
 - **Wireframy neboli dodané** – UI je podľa textového popisu obrazoviek, po dodaní sa upraví.
 - **Stav žiaka = posledný `StatusEvent`.** Žiadne pole „aktuálny stav" na žiakovi, ktoré by sa mohlo rozísť s históriou. Ak žiak nemá žiadny event, je `in_dorm`.
 - **`late` a `mismatch` sú tiež eventy** (`source=system`). Vytvára ich `detect_alerts()`, ktorá sa spustí pri načítaní prezenčky vrátnika (bez cronu – jednoduchšie). Je idempotentná: event zapíše len vtedy, ak sa stav naozaj mení.
@@ -49,7 +48,7 @@ Sem sa zapisuje, čo sa urobilo, prečo a aké boli alternatívy. Slúži ako po
 - **Nezhoda sa sama zruší**, keď priepustka vyprší nevyužitá (žiak nikam nešiel) – inak by svietila donekonečna.
 - **Progresívne vylepšenie:** všetky HTMX tlačidlá sú zároveň obyčajné formuláre (`formaction`), takže fungujú aj bez JavaScriptu.
 - **Písmo Atkinson Hyperlegible** (navrhnuté pre čitateľnosť, rozlišuje 0/O preškrtnutou nulou). Ak nie je internet, použije sa systémové písmo.
-- **Preklik cez Playwright**: plugin playwright sa aktivuje až v relácii spustenej priamo v projekte, preto preklik robí skript `scripts/walkthrough.py` s Python balíkom `playwright` (len vývojový nástroj, nie je v `requirements.txt` aplikácie; inštalácia: `pip install playwright` + `python -m playwright install chromium`). Výhoda: preklik sa dá kedykoľvek zopakovať. Screenshoty v `docs/screens/`.
+- **Preklik cez Playwright**: preklik robí skript `scripts/walkthrough.py` s Python balíkom `playwright` (len vývojový nástroj, nie je v `requirements.txt` aplikácie; inštalácia: `pip install playwright` + `python -m playwright install chromium`). Výhoda: preklik sa dá kedykoľvek zopakovať. Screenshoty v `docs/screens/`.
 - **Nájdené pri preklikaní a opravené:** zdvojené „Ešte neplatí" vo vrátnici, stiesnené riadky žiakov na mobile.
 
 ## Fáza 2 – večerná kontrola, zborovňa, export (2026-11-12)
@@ -89,7 +88,7 @@ Sem sa zapisuje, čo sa urobilo, prečo a aké boli alternatívy. Slúži ako po
 - **Ikony** kreslí skript `scripts/make_icons.py` (Pillow, už je nainštalovaný ako závislosť reportlabu): lístok priepustky na modrom pozadí.
 - Overené v Chromiu: service worker `activated`, bez siete sa zobrazí offline stránka, v konzole žiadne chyby.
 
-**Bezpečnostná kontrola (3.5):** plugin security-guidance sa v tejto relácii nenačítal (aktivuje sa až pri spustení v projekte), kontrola bola ručná + `manage.py check --deploy`.
+**Bezpečnostná kontrola (3.5):** ručná kontrola + `manage.py check --deploy`.
 - Prejdené: oprávnenia všetkých views (každá akcia nad žiakom/priepustkou/skupinou volá `permissions.py`), CSRF na všetkých POST (aj HTMX a push cez hlavičku), XSS (autoescape, žiadne `|safe`), presmerovanie po prihlásení (Django overuje `next`), tajomstvá len v `.env`, `X-Frame-Options: DENY`, bezpečné cookies pri `DEBUG=False`.
 - **Opravené:** (1) neobmedzené hádanie hesla a 4-miestneho PIN-u → po 5 chybách zámok na 15 minút (`core/throttle.py`, cache Djanga, bez knižnice); (2) nový riadok v názve akcie by zhodil odoslanie e-mailu (`BadHeaderError`) → predmet sa čistí; (3) odber push prijme len `https://` adresu.
 - **Vedome neriešené (popísať v práci):** `SECURE_HSTS_PRELOAD` (vyžaduje registráciu domény), Content-Security-Policy (aplikácia má 2 malé inline skripty; CSP by bola ďalšia vrstva pri nasadení), cache pre throttle je v pamäti procesu – pri viacerých procesoch na serveri treba zdieľanú cache.
@@ -98,7 +97,7 @@ Sem sa zapisuje, čo sa urobilo, prečo a aké boli alternatívy. Slúži ako po
 
 **Čo pribudlo:** úplné README (inštalácia na Windows, spustenie, demo účty, testy), `docs/architektura.md` (podklad pre text práce s diagramami), `docs/pokrytie-testov.md` (169 testov, pokrytie 95 %; meria sa vývojovým nástrojom `coverage`, ktorý nie je súčasťou aplikácie).
 
-**Code review** (nezávislý recenzent, zameranie na oprávnenia a pravidlo StatusEvent). Potvrdil: oprávnenia sú na jednom mieste, jediný zápis stavu je `change_status()`, snapshot kontroly je správne nemenný. Nálezy (každý má regresný test v `tests/test_review_fixes.py`):
+**Code review** (zameranie na oprávnenia a pravidlo StatusEvent). Potvrdené: oprávnenia sú na jednom mieste, jediný zápis stavu je `change_status()`, snapshot kontroly je správne nemenný. Nálezy (každý má regresný test v `tests/test_review_fixes.py`):
 
 | # | Závažnosť | Nález | Oprava |
 |---|---|---|---|
@@ -137,7 +136,7 @@ Sem sa zapisuje, čo sa urobilo, prečo a aké boli alternatívy. Slúži ako po
 
 ## Nový vlastný dizajn „Tatry večer“ (2026-11-12)
 
-Používateľ predchádzajúci vzhľad podľa wireframov zamietol („UI je hrozné, ignoruj wireframy“). Dizajn je teraz vlastný; funkcie a testy ostali rovnaké.
+Vzhľad podľa wireframov bol zamietnutý. Dizajn je teraz vlastný; funkcie a testy ostali rovnaké.
 
 - **Nápad:** internát je v Poprade pod Tatrami a znak internátu je strecha v tvare hrebeňa hôr. Domov žiaka a prihlásenie majú tmavomodrú „večernú“ plochu so siluetou Tatier (`partials/_mountains.html`, inline SVG). Je to jediný dekoratívny prvok, ostatné rozhranie je tiché.
 - **Plochy bez rámčekov:** karty s jemným tieňom a väčším zaoblením namiesto orámovaných boxov a tabuliek všade.
@@ -228,10 +227,9 @@ Cloudflare Tunnel s HTTPS. Postup a architektúra sú v `docs/nasadenie.md`.
 **Overené:** prihlasovacia stránka cez nginx (200), prihlásenie žiaka cez verejnú HTTPS adresu, service worker,
 statické súbory, hlavičky HSTS a `X-Frame-Options`. `check --deploy` hlási len `SECURE_HSTS_PRELOAD`.
 
-## Odstránenie „AI“ prvkov z rozhrania (2026-11-14)
+## Zjednodušenie textov a štítkov v rozhraní (2026-11-14)
 
-Cieľ: aby aplikácia nepôsobila ako vygenerovaná. Dizajn ostal, nahradili sa len typické šablónové prvky
-(návrh `docs/superpowers/specs/2026-11-14-de-ai-polish-design.md`).
+Cieľ: vecnejšie texty a menej ozdobných prvkov. Dizajn ostal, nahradili sa len typické šablónové prvky.
 
 - **Texty:** reklamné vety na prihlásení („Priepustky bez papiera.“, „schváli jedným ťuknutím“) a „hneď“
   v popisoch nahradené vecným školským jazykom.

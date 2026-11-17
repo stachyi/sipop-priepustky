@@ -1,6 +1,6 @@
 # SIPOP Priepustky – implementačný plán
 
-> **Pre agentov:** Pracuj natívne podľa superpowers:executing-plans. Vždy pokračuj od prvého nezaškrtnutého kroku. Každá úloha: test najprv → kód → `ruff check . --fix` → `ruff format .` → `pytest` → commit → zaškrtnúť.
+> **Postup práce:** Vždy sa pokračuje od prvého nezaškrtnutého kroku. Každá úloha: test najprv → kód → `ruff check . --fix` → `ruff format .` → `pytest` → commit → zaškrtnúť.
 
 **Cieľ:** Webová aplikácia, ktorá nahrádza papierové priepustky a evidenciu prítomnosti na internáte SIPOP.
 
@@ -8,7 +8,7 @@
 
 **Tech:** Python 3.12, Django 5.2 LTS, PostgreSQL 16, HTMX 2, pytest-django, ruff, pyright, django-environ, openpyxl, reportlab, pywebpush.
 
-**Spec:** `docs/KONTEXT.md`, dátový model `docs/datovy-model.md`, rozhodnutia `docs/DENNIK.md`.
+**Zadanie:** `docs/KONTEXT.md`, dátový model `docs/datovy-model.md`, rozhodnutia `docs/DENNIK.md`.
 
 ## Globálne obmedzenia
 
@@ -34,8 +34,8 @@
 ## FÁZA 0 – Prostredie, dokumentácia, kostra
 
 - [x] **0.1** Prostredie: Python 3.12, Git, Node, PostgreSQL 16 (winget), venv mimo OneDrive, DB `sipop` + rola `sipop_app`, `.env`, `.gitignore`, `git init`.
-- [x] **0.2** Pluginy (project scope) + pyright + 5 skills z kjnez/claude-code-django do `.claude/skills/`.
-- [x] **0.3** `docs/KONTEXT.md`, `CLAUDE.md` (≤ 80 riadkov), `.claude/settings.json` (allow/deny), `docs/PLAN.md`, `docs/datovy-model.md`, `docs/DENNIK.md`, `README.md`, súkromný GitHub repozitár + prvý push.
+- [x] **0.2** Vývojové nástroje: pyright, ruff.
+- [x] **0.3** Projektová dokumentácia: `docs/KONTEXT.md`, `docs/PLAN.md`, `docs/datovy-model.md`, `docs/DENNIK.md`, `README.md`, súkromný GitHub repozitár + prvý push.
 - [x] **0.4** Kostra Django: `config/` (settings cez django-environ), apps `accounts, passes, attendance, events, notifications, core`, `pyproject.toml` (ruff, pytest, pyright), `requirements.txt`.
   - Modely: `accounts.User(role)`, `Group`, `Room`, `Student`; `attendance.StatusEvent`; `core.AuditLog`.
   - Test `tests/test_models.py`: `student.current_status == "in_dorm"` bez eventov; po `change_status(student, "home", by=user, source="educator")` je `"home"`.

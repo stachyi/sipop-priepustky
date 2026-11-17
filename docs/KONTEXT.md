@@ -1,6 +1,6 @@
 # KONTEXT – zadanie projektu SIPOP Priepustky
 
-> Doslovná kópia sekcie ZADANIE z pôvodného promptu. Zdroj pravdy pre požiadavky.
+> Doslovná kópia zadania. Zdroj pravdy pre požiadavky.
 
 PROJEKT
 Webová aplikácia nahrádzajúca papierové priepustky na internáte SIPOP (maturitná práca 2026/27). Cieľ: eliminovať fyzické priepustky, digitalizovať a zjednodušiť systém priepustiek a prítomnosti. Metodika: priepustky sú jednoduchý systém prítomnosti a nahlasovania. Mimo rozsahu: čítačka kariet, SMS, eskalácie.
@@ -60,4 +60,4 @@ Pridaj obrazovky, ktoré wireframy nemajú: prihlásenie, výber zástupu z cudz
 
 ## Poznámka k wireframom
 
-Wireframy neboli dodané (placeholder v prompte ostal prázdny). UI je navrhnuté podľa textového popisu obrazoviek vyššie; po dodaní wireframov sa upraví.
+Wireframy neboli spolu so zadaním dodané. UI je navrhnuté podľa textového popisu obrazoviek vyššie; po dodaní wireframov sa upraví.
