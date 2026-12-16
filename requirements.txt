@@ -10,3 +10,4 @@ pytest>=8.0
 pytest-django>=4.9
 ruff>=0.6
 django-stubs>=5.2,<6  # len typy pre pyright
+whitenoise
